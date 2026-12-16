@@ -1433,7 +1433,10 @@ const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 
     <path d="${pathD}" stroke="${c}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/></svg>`; };
 const chestSvg = (open, col, dim) => { const W = c => dim ? mix(c,'#000000',.55) : c; col = W(col); return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="50" cy="92" rx="42" ry="7" fill="#000" opacity=".45"/>
-  ${open ? `<path d="M14 50 L8 16 Q8 10 14 10 H86 Q92 10 92 16 L86 50Z" fill="${F(W('#7d5440'))}"/><path d="M18 46 L14 18 H86 L82 46Z" fill="#000" opacity=".45"/>${g(34,6,.8,ICON.star(FI(A.butter)))}` : ''}
+  ${open ? `<path d="M50 44 L22 -4 M50 44 L50 -8 M50 44 L78 -4" stroke="${A.butter}" stroke-width="7" stroke-linecap="round" opacity=".35"/>
+  <path d="M14 50 L8 16 Q8 10 14 10 H86 Q92 10 92 16 L86 50Z" fill="${F(W('#7d5440'))}"/><path d="M18 48 L14 18 H86 L82 48Z" fill="${A.butter}" opacity=".55"/>
+  <rect x="26" y="20" width="22" height="30" rx="4" fill="${A.peach}" transform="rotate(-14 37 35)"/><rect x="52" y="18" width="22" height="30" rx="4" fill="${A.lilac}" transform="rotate(12 63 33)"/>
+  ${g(36,0,.7,ICON.star(FI(A.butter)))}` : ''}
   <path d="M8 48 H92 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="${F(W('#a8714f'))}"/>
   ${open ? '' : `<path d="M8 50 V36 Q8 18 50 18 Q92 18 92 36 V50Z" fill="${F(W('#c38a63'))}"/><path d="M28 19 V50 M72 19 V50" stroke="${col}" stroke-width="7"/>`}
   <path d="M28 48 V90 M72 48 V90" stroke="${col}" stroke-width="7"/><rect x="8" y="46" width="84" height="7" fill="#000" opacity=".25"/>
@@ -1457,8 +1460,7 @@ function screenPath(opt) {
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>{ const got = !!(store.chests||{})[j];
     return `<i class="mdot${j===k?' on':''}${j<here?' done':''}${got?' got':''}" style="${j===k||got?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}">${got?iconSvg('star','#1a1020',1):''}</i>`; }).join('');
-  const dim = !done && !ready && !opened;
-  const chest = `<div class="f chest${ready?' ready':''}${dim?' shut':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, dim)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
+  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
   const locks = nr >= 0 ? `<div class="abs" style="${pos(1360,356,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
