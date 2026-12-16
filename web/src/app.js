@@ -68,6 +68,7 @@ const ICON = {
   donut:c=>`<path d="M20 4 A16 16 0 1 1 19.9 4Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd" opacity=".55"/><path d="M20 7 Q27 6 31 11 Q35 15 33 20 Q35 25 30 27 Q25 31 20 29 Q14 32 10 27 Q5 24 7 19 Q5 13 10 10 Q14 6 20 7Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd"/><path d="M13 12 l2 -1 M26 10 l2 1 M29 19 l1 2 M11 21 l-1 2 M22 26 l2 -1 M16 26 l-2 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   cupcake:c=>`<path d="M8 21 H32 L28 37 H12Z" fill="${c}"/><path d="M15 23 L16.5 35 M20 23 V35 M25 23 L23.5 35" stroke="#000" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M6 21 Q4 14 11 13 Q12 6 20 7 Q28 6 29 13 Q36 14 34 21Z" fill="${c}"/><path d="M8 18 Q20 22 32 18" stroke="#000" stroke-opacity=".38" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="5" r="3.5" fill="${c}"/>`,
   chart:c=>`<rect x="4" y="22" width="8" height="14" rx="3" fill="${c}"/><rect x="16" y="13" width="8" height="23" rx="3" fill="${c}"/><rect x="28" y="4" width="8" height="32" rx="3" fill="${c}"/>`,
+  flag:c=>`<circle cx="9" cy="35" r="3.2" fill="${c}"/><circle cx="18" cy="31" r="3.2" fill="${c}"/><rect x="25" y="4" width="5" height="33" rx="2.5" fill="${c}"/><path d="M30 5 L8 12 L30 20Z" fill="${c}"/>`,
   swap:c=>`<path d="M8 15 H30 L24 9 M32 25 H10 L16 31" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const iconSvg = (n,c,flat) => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${ICON[n](flat?c:FI(c))}</svg>`;
@@ -488,11 +489,12 @@ function screenWake() {
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
     ${collection()}${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
-    <div class="f btn peach" data-act="wake" style="${pos(530,760,540)}" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
+    <div class="f btn peach" data-act="wake" style="${pos(440,760,560)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
+    <div class="f round" data-act="path" style="${pos(1045,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
     <div class="f round" data-act="album" style="${pos(1180,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>
     <div class="f round" data-act="swap" style="${pos(1315,760,110,110)}" data-say="Changer de compagnon">${iconSvg('swap',A.fg,1)}</div>
     <div class="f round" data-act="suivi" style="${pos(1450,760,110,110)}" data-say="Suivi">${iconSvg('chart',A.mint)}</div>`,
-    {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum('miam'), swap:()=>screenChoose(false), suivi:screenSuivi, poke:petPoke}});
+    {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum('miam'), path:()=>screenPath(), swap:()=>screenChoose(false), suivi:screenSuivi, poke:petPoke}});
   later(()=>{ petSay(`Coucou${NOM()} !`); say(`Coucou${NOM()} ! Tu viens jouer avec moi ?`); }, 500);
   later(petIdle, 4200);
 }
@@ -599,7 +601,7 @@ function adapt() {
   save();
 }
 function nextExercise() {
-  if (S.i >= 5) { adapt(); return screenPacks(); }
+  if (S.i >= 5) return missionPath(screenPacks);
   let id = S.mission[S.i];
   if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
     S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
@@ -1006,7 +1008,7 @@ function openPack(i) {
   later(()=>{ sfx.rip(); pk.classList.add('ripped'); }, 1700);
   later(()=>{ pk.style.display='none'; revealCards(); }, 2200);
 }
-function revealCards() {
+function revealCards(onDone) {
   const ids = S.drawn;
   scr.insertAdjacentHTML('beforeend', ids.map((id,k)=>`<div class="f card" id="cd${k}" data-act="play" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(650,280,300,420)}opacity:0">
       <div class="inner">${cardBack()}</div></div>`).join(''));
@@ -1021,6 +1023,7 @@ function revealCards() {
     }, t);
     t += r==='commune' ? 1600 : 2400;
   });
+  if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+200);
   later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';
     setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+200);
   actions.play = id => { hush(); sfx.pop(); S.gift = id; S.snack = false; screenPlay(); };
@@ -1150,7 +1153,7 @@ function screenSuivi(tab) {
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
-      set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; save(); sfx.pop(); screenSuivi(tab);
+      set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
     if (isL) { const l = LECONS[LV[id]]; $('sinfo').innerHTML = `<b>${l[0]==='ccv'?'CCV':l[1].join(' / ')}</b> — ${l[2]}<br><span>${stTxt(id)}</span>`; }
@@ -1161,6 +1164,131 @@ function screenSuivi(tab) {
 }
 let sinfoFn = null;
 document.addEventListener('keyup', ()=>{ const c = $('sinfo') && scr.querySelector('.schip.focus'); if (c && sinfoFn) sinfoFn(c); });
+/* ================= Le chemin de progression ================= */
+/* Un monde par période. Pierres rondes menthe = sons (ordre Kit et Siam), carrés pêche = calcul.
+   Le compagnon se tient sur la leçon de lecture la plus avancée jamais atteinte (store.far) : il ne recule jamais,
+   même si l'ajustement automatique fait réviser une leçon précédente. Chaque mission finie pose une étoile
+   (3 au plus) sur la leçon travaillée. Un coffre attend au bout de chaque monde : un paquet étoile. */
+const MONDES = [
+  {nom:'Le jardin', col:A.mint}, {nom:'La rivière', col:A.blue}, {nom:'La forêt', col:A.lilac},
+  {nom:'La montagne', col:A.peach}, {nom:'Le ciel', col:A.butter}];
+const MLAB = {n10:'5', cmp:'&gt;', add10:'+', n20:'15', add20:'8+5', dix:'10', du59:'42', dbl:'3+3', du99:'99', plus10:'+20',
+  add100:'+100', moins:'−', moins100:'−50', moitie:'½', pb:'?'};
+const STONES = MONDES.map((m,k)=>{ const out = [], P = PERIODES[k], ls = [], ms = [];
+  for (let i=P[0]; i<=P[1]; i++) ls.push({t:'l', i:i, id:LECONS[i][0]});
+  MATHS.forEach((x,i)=>{ if (x[1]===k+1) ms.push({t:'c', i:i, id:x[0]}); });
+  ls.forEach((s,j)=>{ out.push(s); ms.forEach((c,q)=>{ if (Math.round((q+1)*ls.length/(ms.length+1)) === j+1) out.push(c); }); });
+  return out; });
+const monde = i => { for (let k=0;k<5;k++) if (i<=PERIODES[k][1]) return k; return 4; };
+const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()});
+  if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
+const reached = s => s.i <= far()[s.t];
+const nStars = id => Math.min(3, (store.stars||{})[id]||0);
+const chestReady = k => far().l > PERIODES[k][1] && !(store.chests||{})[k];
+/* tracé : 3 rangées en S, de bas en haut */
+const PR = 112.5;
+const pathPts = () => { const segs = [];
+  segs.push({x0:200,y0:710,x1:1330,y1:710}); segs.push({cx:1330,cy:597.5,dir:1}); segs.push({x0:1330,y0:485,x1:270,y1:485});
+  segs.push({cx:270,cy:372.5,dir:-1}); segs.push({x0:270,y0:260,x1:1250,y1:260});
+  segs.forEach(s=>{ s.len = s.cx!=null ? Math.PI*PR : Math.abs(s.x1-s.x0); });
+  return segs; };
+const SEGS = pathPts(), PLEN = SEGS.reduce((a,s)=>a+s.len,0);
+const ptAt = d => { for (let k=0;k<SEGS.length;k++) { const s = SEGS[k];
+    if (d <= s.len || k===SEGS.length-1) { if (s.cx==null) return {x:s.x0+(s.x1-s.x0)*Math.min(1,d/s.len), y:s.y0};
+      const a = Math.PI/2 - d/PR; return {x:s.cx + s.dir*Math.cos(a)*PR, y:s.cy + Math.sin(a)*PR}; }
+    d -= s.len; } };
+const pathD = `M200 710 H1330 A${PR} ${PR} 0 0 0 1330 485 H270 A${PR} ${PR} 0 0 1 270 260 H1380`;
+const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 = mix(c,'#000000',.86); let o = '';
+  let sd = 7+k; const r = ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  if (k===0) { o += `<path d="M0 820 Q300 720 620 800 T1200 780 T1600 760 V900 H0Z" fill="${dk}"/><path d="M0 860 Q400 800 800 860 T1600 840 V900 H0Z" fill="${dk2}"/>`;
+    for (let i=0;i<14;i++) o += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(800+r()*80).toFixed(0)}" r="${(5+r()*6).toFixed(0)}" fill="${pick([A.pink,A.butter,A.mint])}" opacity=".5"/>`; }
+  if (k===1) { for (let i=0;i<4;i++) o += `<path d="M0 ${770+i*36} Q200 ${750+i*36} 400 ${770+i*36} T800 ${770+i*36} T1200 ${770+i*36} T1600 ${770+i*36} V900 H0Z" fill="${i%2?dk2:dk}" opacity=".9"/>`; }
+  if (k===2) { for (let i=0;i<22;i++) { const x = i*78 - 20 + r()*30, h = 140 + r()*160, y = 900;
+      o += `<path d="M${x.toFixed(0)} ${y} L${(x+50).toFixed(0)} ${(y-h).toFixed(0)} L${(x+100).toFixed(0)} ${y}Z" fill="${i%2?dk:dk2}"/>`; } }
+  if (k===3) { o += `<path d="M-50 900 L300 520 L520 760 L800 420 L1080 740 L1330 500 L1650 900Z" fill="${dk2}"/><path d="M300 520 L250 574 L300 560 L345 570Z M800 420 L740 486 L800 470 L860 488Z M1330 500 L1285 548 L1330 538 L1372 550Z" fill="${mix(c,'#ffffff',.3)}" opacity=".25"/>`; }
+  if (k===4) { for (let i=0;i<40;i++) o += g(r()*1600, r()*880, (6+r()*14)/40, ICON.star(A.butter)).replace('<g ', `<g opacity="${(.15+r()*.35).toFixed(2)}" `);
+    o += icon('moon',1460,560,120,A.butter); }
+  return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mglow"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
+    <rect width="1600" height="900" fill="#07060a"/><ellipse cx="800" cy="300" rx="1000" ry="520" fill="url(#mglow)"/>${o}
+    <path d="${pathD}" stroke="#000" stroke-opacity=".45" stroke-width="92" fill="none" stroke-linecap="round" transform="translate(0 10)"/>
+    <path d="${pathD}" stroke="${mix(c,'#1a1420',.72)}" stroke-width="84" fill="none" stroke-linecap="round"/>
+    <path d="${pathD}" stroke="${c}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/></svg>`; };
+const chestSvg = (open, col, dim) => { const W = c => dim ? mix(c,'#000000',.55) : c; col = W(col); return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+  <ellipse cx="50" cy="92" rx="42" ry="7" fill="#000" opacity=".45"/>
+  ${open ? `<path d="M14 50 L8 16 Q8 10 14 10 H86 Q92 10 92 16 L86 50Z" fill="${F(W('#7d5440'))}"/><path d="M18 46 L14 18 H86 L82 46Z" fill="#000" opacity=".45"/>${g(34,6,.8,ICON.star(FI(A.butter)))}` : ''}
+  <path d="M8 48 H92 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="${F(W('#a8714f'))}"/>
+  ${open ? '' : `<path d="M8 50 V36 Q8 18 50 18 Q92 18 92 36 V50Z" fill="${F(W('#c38a63'))}"/><path d="M28 19 V50 M72 19 V50" stroke="${col}" stroke-width="7"/>`}
+  <path d="M28 48 V90 M72 48 V90" stroke="${col}" stroke-width="7"/><rect x="8" y="46" width="84" height="7" fill="#000" opacity=".25"/>
+  <rect x="40" y="42" width="20" height="24" rx="5" fill="${F(W(A.gold))}"/><circle cx="50" cy="52" r="3.5" fill="#5a3a20"/></svg>`; };
+const stoneHtml = (s, k, idx, cur, fresh) => { const p = ptAt(idx*PLEN/(STONES[k].length-1)), on = reached(s), isC = s.t==='c';
+  const L = isC ? null : LECONS[s.i], lab = isC ? MLAB[s.id] : (s.id==='ccv' ? 'fr' : L[1][0]);
+  const col = isC ? A.peach : A.mint, sz = cur ? 120 : 100, n = nStars(s.id);
+  const say = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]));
+  const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh&&j===n-1?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
+  return `<div class="f nonav stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
+    <span class="slab${lab.length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
+/* opt : {k: monde affiché, after: {gained:[ids], moved:bool, next:fn}} */
+function screenPath(opt) {
+  opt = opt || {}; hush(); const f = far(), here = monde(f.l);
+  const rd = [0,1,2,3,4].filter(chestReady); let k = opt.k != null ? opt.k : rd.length ? rd[0] : here;
+  const after = opt.after, M = MONDES[k], list = STONES[k], c = CP();
+  const curIdx = k === here ? list.map(s=>s.t==='l'&&s.i<=f.l).lastIndexOf(true) : -1;
+  const done = k < here, ready = chestReady(k), opened = !!(store.chests||{})[k];
+  const stones = list.map((s,i)=>stoneHtml(s, k, i, i===curIdx, after && has(after.gained, s.id))).join('');
+  const cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx*PLEN/(list.length-1) - 100)) : null;
+  const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
+  const dots = MONDES.map((m,j)=>`<i class="mdot${j===k?' on':''}${j<here?' done':''}" style="${j===k?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}"></i>`).join('');
+  const chest = `<div class="f chest${ready?' ready':''}${!done&&!ready?' shut':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, !done&&!ready)}</div>`;
+  const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
+  const nextBtn = after ? `<div class="f btn ${ready?'butter':'peach'}" data-act="${ready?'chest':'cont'}" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="${ready?'Ouvrir le coffre':'Mes cartes'}">${ready?'Ouvrir le coffre':'Mes cartes !'}</div>` : '';
+  const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" style="${pos(1150,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
+    <div class="f round${k===4?' off':''}" data-act="mk" data-arg="${k+1}" style="${pos(1464,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
+  show(`<div class="layer">${mondeSvg(k)}</div>${after?'':backBtn()}
+    <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
+    <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
+    ${after?'':`<div class="abs mdots" style="${pos(1262,72,190)}">${dots}</div>`}${nav}
+    ${stones}${chest}${comp}
+    ${cp&&after ? bubble('bub', Math.max(30,Math.min(1600-520,cp.x+60)), Math.max(150,cp.y-280), 460, bubTxt, A.mint) : ''}
+    ${nextBtn}`,
+    {focus: after ? '.btn' : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
+      back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<5) { sfx.pop(); screenPath({k:j}); } },
+      stone:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
+      chest:()=>{ if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
+      cont:()=>{ hush(); after.next(); }}});
+  if (after) { later(()=>sfx.good(), 500);
+    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi !' : '');
+    later(()=>say(sp), 600); }
+  else { const s = curIdx>=0 ? list[curIdx] : null;
+    later(()=>say(ready ? `Le coffre du ${M.nom.replace(/^Le |^La /,'')} t'attend ! Ouvre-le.` : s ? `${M.nom}. ${c.name} est ici : le son ${LECONS[s.i][1][0]}.` : done ? `${M.nom}. Tu as fini ce monde !` : `${M.nom}. On y arrivera bientôt !`), 400); }
+}
+/* Fin de mission : une étoile sur la leçon travaillée, puis le compagnon avance si le niveau a monté */
+function missionPath(next) {
+  const st = store.stars || (store.stars = {}), gained = [], f0 = far().l;
+  const ids = []; if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]);
+  ids.forEach(id=>{ if ((st[id]||0) < 3) { st[id] = (st[id]||0)+1; gained.push(id); } });
+  adapt(); const f = far(); save();
+  const ready = [0,1,2,3,4].filter(chestReady);
+  screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, moved: f.l > f0, next:next}});
+}
+/* Paquet étoile du coffre : 3 cartes, au moins rares, la dernière épique ou légendaire */
+const drawStar = () => { const out = [];
+  for (let s=0;s<3;s++) { const r = s<2 ? rollRarity(true) : (Math.random()<.8 ? 'epique' : 'legendaire');
+    let pool = GIFT_IDS.filter(id=>GIFTS[id].r===r && !has(out,id)); const fresh = pool.filter(id=>!owns(id)); if (fresh.length) pool = fresh;
+    if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id)); out.push(pick(pool)); }
+  return out; };
+function openChest(k, next) {
+  (store.chests || (store.chests = {}))[k] = 1;
+  S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
+  show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.butter}">Le coffre ${MONDES[k].nom.replace(/^Le /,'du ').replace(/^La /,'de la ')}</div>
+    <div class="f pack p-star" id="pk0" data-act="x" style="${pos(650,240,300,440)}"><div class="foil"></div><div class="pemb">${compSvg(cid(),'happy','up',[])}</div><div class="plab">Paquet étoile</div></div>
+    <div class="abs small" id="ptxt" style="${pos(0,770,1600)}text-align:center;font-size:42px;color:${A.peach}">Un paquet étoile !</div>`, {actions:{}});
+  sfx.gift(); confetti(60); busy = true;
+  later(()=>say(`Bravo${NOM()} ! Tu as fini ${MONDES[k].nom.toLowerCase()}. Voici un paquet étoile !`), 300);
+  const pk = $('pk0'); later(()=>pk.classList.add('shake'), 1600); later(()=>{ sfx.rip(); pk.classList.add('ripped'); }, 2700);
+  later(()=>{ pk.style.display='none'; revealCards(()=>{
+    scr.insertAdjacentHTML('beforeend', `<div class="f btn peach" id="okc" data-act="ok" style="${pos(560,760,480)}height:100px;line-height:100px;font-size:46px" data-say="Super">Super !</div>`);
+    actions.ok = ()=>{ hush(); next(); }; setFocus($('okc'), true); say('Elles sont rangées dans ton album.'); }); }, 3200);
+}
 /* --- 7. Il s'endort --- */
 function screenSleep() {
   hush(); sfx.night(); const c = CP();
@@ -1172,7 +1300,7 @@ function screenSleep() {
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
-if (/[?&]debug/.test(location.search)) window.__p = {S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};

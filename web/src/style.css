@@ -272,3 +272,27 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 
 .testbadge{background:#ffe08a;color:#1a1020;font-size:28px;font-weight:600;padding:6px 22px;border-radius:30px;z-index:5}
 .sprof{border-radius:16px;font-size:28px;font-weight:600;line-height:50px;text-align:center;box-sizing:border-box;background:#1d1826;color:#ffe08a;border:3px solid #ffe08a}
+
+/* chemin de progression */
+.stone{border-radius:50%;background:#15111b;border:6px solid #3a3444;text-align:center;color:#1a1020;font-weight:600;
+  box-shadow:0 8px 0 rgba(0,0,0,.55),inset 0 3px 0 rgba(255,255,255,.12)}
+.stone.on{border-color:rgba(255,255,255,.35);box-shadow:0 8px 0 rgba(0,0,0,.55),inset 0 5px 0 rgba(255,255,255,.45),inset 0 -8px 0 rgba(0,0,0,.18)}
+.stone.sq{border-radius:28px}
+.stone.cur{border-color:#fff;box-shadow:0 0 0 8px rgba(0,0,0,.6),0 0 46px 14px rgba(255,255,255,.28),inset 0 5px 0 rgba(255,255,255,.45)}
+.stone .slab{position:absolute;left:0;right:0;top:50%;margin-top:-28px;font-size:46px;line-height:50px;white-space:nowrap}
+.stone .slab.sm{font-size:32px}
+.stone.cur .slab{font-size:54px;margin-top:-32px;line-height:58px}
+.stone.cur .slab.sm{font-size:38px}
+.pstars{position:absolute;left:50%;bottom:-34px;width:96px;margin-left:-48px;height:30px;text-align:center;font-size:0}
+.pstar{display:inline-block;width:28px;height:28px;margin:0 2px}
+.pstar svg{width:28px;height:28px}
+.pstar.new{-webkit-animation:popin .8s ease-out .6s both;animation:popin .8s ease-out .6s both}
+.pstar.new svg{-webkit-filter:drop-shadow(0 0 8px #ffe08a);filter:drop-shadow(0 0 8px #ffe08a)}
+.chest svg{position:relative;z-index:1;width:100%;height:100%}
+.chest.ready{-webkit-animation:glow 1.6s ease-in-out infinite;animation:glow 1.6s ease-in-out infinite}
+.chest.ready:before{content:"";position:absolute;left:-40px;top:-40px;right:-40px;bottom:-40px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,138,.45),rgba(255,224,138,0) 70%)}
+.mdots{height:40px;text-align:center;font-size:0}
+.mdot{display:inline-block;width:24px;height:24px;border-radius:12px;margin:8px 6px;background:#2b2533}
+.mdot.on{width:30px;height:30px;border-radius:15px;margin:5px 6px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.round.off{opacity:.25}
+.p-star{background:linear-gradient(135deg,#fff3c4,#ffd25e 50%,#d99a2b)}
