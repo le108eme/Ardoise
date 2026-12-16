@@ -1455,8 +1455,10 @@ function screenPath(opt) {
   const stones = list.map((s,i)=>stoneHtml(s, k, i, i===curIdx, after && has(after.gained, s.id))).join('');
   const cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx*PLEN/(list.length-1) - 100)) : null;
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
-  const dots = MONDES.map((m,j)=>`<i class="mdot${j===k?' on':''}${j<here?' done':''}" style="${j===k?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}"></i>`).join('');
-  const chest = `<div class="f chest${ready?' ready':''}${!done&&!ready?' shut':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, !done&&!ready)}</div>`;
+  const dots = MONDES.map((m,j)=>{ const got = !!(store.chests||{})[j];
+    return `<i class="mdot${j===k?' on':''}${j<here?' done':''}${got?' got':''}" style="${j===k||got?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}">${got?iconSvg('star','#1a1020',1):''}</i>`; }).join('');
+  const dim = !done && !ready && !opened;
+  const chest = `<div class="f chest${ready?' ready':''}${dim?' shut':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, dim)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
   const locks = nr >= 0 ? `<div class="abs" style="${pos(1360,356,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';

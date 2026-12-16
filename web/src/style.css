@@ -292,8 +292,14 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .chest.ready{-webkit-animation:glow 1.6s ease-in-out infinite;animation:glow 1.6s ease-in-out infinite}
 .chest.ready:before{content:"";position:absolute;left:-40px;top:-40px;right:-40px;bottom:-40px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,138,.45),rgba(255,224,138,0) 70%)}
 .mdots{height:40px;text-align:center;font-size:0}
+.chest.open:before{content:"";position:absolute;left:-24px;top:-30px;right:-24px;bottom:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,138,.3),rgba(255,224,138,0) 70%)}
+.cchk{position:absolute;z-index:2;right:-6px;bottom:6px;width:64px;height:64px;border-radius:32px;background:#8fe3cf;border:5px solid #1a1020;box-sizing:border-box}
+.cchk svg{width:100%;height:100%}
 .mdot{display:inline-block;width:24px;height:24px;border-radius:12px;margin:8px 6px;background:#2b2533}
 .mdot.on{width:30px;height:30px;border-radius:15px;margin:5px 6px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.mdot svg{width:100%;height:100%;display:block}
+.mdot.got{width:30px;height:30px;border-radius:15px;margin:5px 3px}
+.mdot.got.on{margin:5px 6px}
 .round.off{opacity:.25}
 .p-star{background:linear-gradient(135deg,#fff3c4,#ffd25e 50%,#d99a2b)}
 /* Appareils : code famille */

@@ -303,8 +303,14 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .chest.ready{-webkit-animation:glow 1.6s ease-in-out infinite;animation:glow 1.6s ease-in-out infinite}
 .chest.ready:before{content:"";position:absolute;left:-40px;top:-40px;right:-40px;bottom:-40px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,138,.45),rgba(255,224,138,0) 70%)}
 .mdots{height:40px;text-align:center;font-size:0}
+.chest.open:before{content:"";position:absolute;left:-24px;top:-30px;right:-24px;bottom:-10px;border-radius:50%;background:radial-gradient(circle,rgba(255,224,138,.3),rgba(255,224,138,0) 70%)}
+.cchk{position:absolute;z-index:2;right:-6px;bottom:6px;width:64px;height:64px;border-radius:32px;background:#8fe3cf;border:5px solid #1a1020;box-sizing:border-box}
+.cchk svg{width:100%;height:100%}
 .mdot{display:inline-block;width:24px;height:24px;border-radius:12px;margin:8px 6px;background:#2b2533}
 .mdot.on{width:30px;height:30px;border-radius:15px;margin:5px 6px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
+.mdot svg{width:100%;height:100%;display:block}
+.mdot.got{width:30px;height:30px;border-radius:15px;margin:5px 3px}
+.mdot.got.on{margin:5px 6px}
 .round.off{opacity:.25}
 .p-star{background:linear-gradient(135deg,#fff3c4,#ffd25e 50%,#d99a2b)}
 /* Appareils : code famille */
@@ -4345,9 +4351,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx * PLEN / (list.length - 1) - 100)) : null;
     var comp = cp ? "<div id=\"pompon\" class=\"".concat(after && after.moved ? 'hop2' : 'breathe', "\" style=\"").concat(pos(cp.x - 60, cp.y - 112, 120, 120 * PB.h / PB.w), "z-index:3\">").concat(compSvg(cid(), after ? 'happy' : 'open', after ? 'up' : '', store.worn), "</div>") : '';
     var dots = MONDES.map(function (m, j) {
-      return "<i class=\"mdot".concat(j === k ? ' on' : '').concat(j < here ? ' done' : '', "\" style=\"").concat(j === k ? "background:".concat(m.col, ";") : j < here ? "background:".concat(mix(m.col, '#000000', .4), ";") : '', "\"></i>");
+      var got = !!(store.chests || {})[j];
+      return "<i class=\"mdot".concat(j === k ? ' on' : '').concat(j < here ? ' done' : '').concat(got ? ' got' : '', "\" style=\"").concat(j === k || got ? "background:".concat(m.col, ";") : j < here ? "background:".concat(mix(m.col, '#000000', .4), ";") : '', "\">").concat(got ? iconSvg('star', '#1a1020', 1) : '', "</i>");
     }).join('');
-    var chest = "<div class=\"f chest".concat(ready ? ' ready' : '').concat(!done && !ready ? ' shut' : '', "\" data-act=\"chest\" data-say=\"").concat(ready ? 'Le coffre ! Ouvre-le' : opened ? 'Coffre ouvert' : 'Le coffre du bout du chemin', "\" style=\"").concat(pos(1360, 150, 200, 200), "\">").concat(chestSvg(opened, M.col, !done && !ready), "</div>");
+    var dim = !done && !ready && !opened;
+    var chest = "<div class=\"f chest".concat(ready ? ' ready' : '').concat(dim ? ' shut' : '').concat(opened ? ' open' : '', "\" data-act=\"chest\" data-say=\"").concat(ready ? 'Le coffre ! Ouvre-le' : opened ? 'Coffre ouvert' : 'Le coffre du bout du chemin', "\" style=\"").concat(pos(1360, 150, 200, 200), "\">").concat(chestSvg(opened, M.col, dim)).concat(opened ? "<i class=\"cchk\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '', "</div>");
     var nr = chestSkipped(k) && !ready ? k === nextSkipped() ? store.rat || 0 : 0 : -1;
     var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1360, 356, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
       return "<i class=\"rlock".concat(i < nr ? ' on' : '', "\" style=\"").concat(i < nr ? "background:".concat(M.col, ";") : '', "\"></i>");
