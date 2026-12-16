@@ -1,0 +1,1207 @@
+/* Ardoise — jeu web (ex Pompon TV, prototype V1)
+   Écrit en JS moderne puis compilé en ES5 (Safari 9) par build.js. */
+(function () {
+'use strict';
+
+/* ================= couleurs Lueur ================= */
+const A = {ink:'#ffe9d6', fg:'#ece8f2', peach:'#ffb38a', mint:'#8fe3cf', lilac:'#b9a6ff', butter:'#ffe08a', pink:'#ff9cb0',
+  card:'#17131c', card2:'#221d29', line:'#2b2533', dim:'#6f6878', muted:'#9a94a6', gold:'#ffd36a', blue:'#8fb0ff'};
+
+/* ================= dégradés (volume) ================= */
+const hex2 = h => [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];
+const mix = (h,t,k) => { const a=hex2(h), b=hex2(t); return '#'+a.map((v,i)=>{ const x=Math.round(v+(b[i]-v)*k).toString(16); return x.length<2?'0'+x:x; }).join(''); };
+const PALETTE = [A.ink,A.fg,A.peach,A.mint,A.lilac,A.butter,A.pink,A.gold,A.blue,A.dim,'#5a6fa8','#46598c','#f6f1ea','#ffb347','#ff8a7a','#fff1e6',
+  '#ff8a4c','#e0733a','#b9825a','#8e5f3e','#d4a47c','#ff9cc8','#ffc4dd','#e0457f','#9c6b50','#f3e3cc','#f2b544','#7d5440','#e0b07a','#e89870','#2a1712','#c98a5e'];
+const GR = {};
+let defs = '';
+PALETTE.forEach(c => { const k=c.substr(1);
+  const st = `<stop offset="0" stop-color="${mix(c,'#ffffff',.38)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${mix(c,'#000000',.32)}"/>`;
+  defs += `<radialGradient id="o${k}" cx=".36" cy=".3" r=".85">${st}</radialGradient>`;
+  defs += `<radialGradient id="i${k}" gradientUnits="userSpaceOnUse" cx="13" cy="11" r="36">${st}</radialGradient>`;
+  GR[c] = 1; });
+defs += `<radialGradient id="shadow"><stop offset="0" stop-color="#000" stop-opacity=".7"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+defs += `<radialGradient id="moonglow"><stop offset="0" stop-color="${A.lilac}" stop-opacity=".45"/><stop offset="1" stop-color="${A.lilac}" stop-opacity="0"/></radialGradient>`;
+defs += `<radialGradient id="warm"><stop offset="0" stop-color="${A.butter}" stop-opacity=".35"/><stop offset="1" stop-color="${A.butter}" stop-opacity="0"/></radialGradient>`;
+defs += `<linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a1426"/><stop offset="1" stop-color="#0b0910"/></linearGradient>`;
+defs += `<linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#231a24"/><stop offset="1" stop-color="#0d0a0f"/></linearGradient>`;
+defs += `<linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${A.lilac}" stop-opacity=".16"/><stop offset="1" stop-color="${A.lilac}" stop-opacity="0"/></linearGradient>`;
+defs += `<radialGradient id="rug" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#4a2c3a"/><stop offset="1" stop-color="#25161f"/></radialGradient>`;
+defs += `<radialGradient id="sky" cx=".7" cy=".25" r=".9"><stop offset="0" stop-color="#2a2150"/><stop offset="1" stop-color="#0b0818"/></radialGradient>`;
+(function(){ const d=document.createElement('div'); d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0"><defs>${defs}</defs></svg>`; document.body.insertBefore(d, document.body.firstChild); })();
+const F = c => GR[c] ? `url(#o${c.substr(1)})` : c;   // remplissage en volume (forme)
+const FI = c => GR[c] ? `url(#i${c.substr(1)})` : c;  // remplissage en volume (icône 40 px)
+
+/* ================= primitives SVG ================= */
+const g = (x,y,s,inner) => `<g transform="translate(${x} ${y}) scale(${s})">${inner}</g>`;
+const blk = 'fill="#000" fill-opacity=".38"';
+const range = n => { const a=[]; for(let i=0;i<n;i++) a.push(i); return a; };
+const shine = (x,y,rx,ry,rot,op) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="#fff" opacity="${op||.3}" transform="rotate(${rot||-25} ${x} ${y})"/>`;
+const ICON = {
+  read:c=>`<path d="M2 11 Q11 5 20 10 Q29 5 38 11 V35 Q29 30 20 35 Q11 30 2 35Z" fill="${c}"/><path d="M20 11 V34" stroke="#000" stroke-opacity=".38" stroke-width="2.5" stroke-linecap="round"/>`,
+  abacus:c=>{ const o=c.replace('url(#i','url(#o'); return `<rect x="2.5" y="2" width="6.5" height="36" rx="3.2" fill="${o}"/><rect x="31" y="2" width="6.5" height="36" rx="3.2" fill="${o}"/><rect x="8" y="9" width="24" height="2.6" fill="${c}"/><rect x="8" y="19" width="24" height="2.6" fill="${c}"/><rect x="8" y="29" width="24" height="2.6" fill="${c}"/>${[[13.6,10.3],[22.4,10.3],[17.6,20.3],[26.4,20.3],[13.6,30.3],[22.4,30.3]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4.2" fill="${o}"/>`).join('')}`; },
+  bag:c=>`<path d="M14 12 V9 Q14 3 20 3 Q26 3 26 9 V12" stroke="${c}" stroke-width="4" fill="none"/><path d="M5 18 Q5 10 13 10 H27 Q35 10 35 18 V32 Q35 37 30 37 H10 Q5 37 5 32Z" fill="${c}"/><rect x="11" y="24" width="18" height="10" rx="3" ${blk}/><path d="M5 19 Q20 25 35 19" stroke="#000" stroke-opacity=".38" stroke-width="2.5" fill="none"/>`,
+  calc:c=>`<path fill-rule="evenodd" fill="${c}" d="M9 4 H31 Q36 4 36 9 V31 Q36 36 31 36 H9 Q4 36 4 31 V9 Q4 4 9 4Z M10 13 H14 V9 H17 V13 H21 V16 H17 V20 H14 V16 H10Z M23 13 H31 V16 H23Z M10 26 H21 V29 H10Z M23 23.5 H31 V26.5 H23Z M23 29 H31 V32 H23Z"/>`,
+  apple:c=>`<circle cx="14" cy="24" r="11" fill="${c}"/><circle cx="26" cy="24" r="11" fill="${c}"/><path d="M20 14 Q21 7 26 4" stroke="#7d5440" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M22 10 Q30 4 34 9 Q28 14 22 10Z" fill="${FI(A.mint)}"/>${shine(11,19,4,2.5)}`,
+  heart:c=>`<path d="M20 35 C6 26 2 19 2 13 C2 7 7 3 11 3 C15 3 18 6 20 9 C22 6 25 3 29 3 C33 3 38 7 38 13 C38 19 34 26 20 35Z" fill="${c}"/>${shine(10,10,4,2.5)}`,
+  ball:c=>`<circle cx="20" cy="20" r="16" fill="${c}"/><path d="M6 14 Q20 22 34 14 M8 28 Q20 20 32 28" stroke="#000" stroke-opacity=".3" stroke-width="3" fill="none"/>${shine(13,11,5,3)}`,
+  moon:c=>`<path d="M26 4 A17 17 0 1 0 36 28 A14 14 0 1 1 26 4Z" fill="${c}"/>`,
+  sun:c=>`<circle cx="20" cy="20" r="9" fill="${c}"/>${range(8).map(i=>{const a=i*Math.PI/4;return `<line x1="${(20+Math.cos(a)*13).toFixed(1)}" y1="${(20+Math.sin(a)*13).toFixed(1)}" x2="${(20+Math.cos(a)*18).toFixed(1)}" y2="${(20+Math.sin(a)*18).toFixed(1)}" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`}).join('')}${shine(17,17,3,2)}`,
+  bell:c=>`<path d="M20 5 C13 5 9 10 9 17 V25 L5 30 H35 L31 25 V17 C31 10 27 5 20 5Z" fill="${c}"/><circle cx="20" cy="34" r="3.5" fill="${c}"/>${shine(14,13,3,5,10)}`,
+  book:c=>`<path d="M3 9 Q12 4 20 10 Q28 4 37 9 V33 Q28 28 20 34 Q12 28 3 33Z" fill="${c}"/><path d="M20 10 V34" stroke="#000" stroke-opacity=".4" stroke-width="2.5"/>`,
+  school:c=>`<path d="M5 18 L20 6 L35 18 V35 H5Z" fill="${c}"/><rect x="15" y="23" width="10" height="12" rx="2" ${blk}/><circle cx="20" cy="15" r="3" ${blk}/>`,
+  star:c=>{const p=[];for(let i=0;i<10;i++){const r=i%2?7.5:18,a=Math.PI/5*i-Math.PI/2;p.push((20+r*Math.cos(a)).toFixed(1)+','+(21+r*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`},
+  fish:c=>`<path d="M3 20 Q16 6 30 20 Q16 34 3 20Z" fill="${c}"/><path d="M28 20 L38 11 V29Z" fill="${c}"/><circle cx="11" cy="18" r="2.4" fill="#000"/>${shine(16,15,5,2,-10)}`,
+  cake:c=>`<rect x="6" y="18" width="28" height="16" rx="4" fill="${c}"/><path d="M6 24 Q13 28 20 24 Q27 28 34 24" stroke="#fff" stroke-opacity=".6" stroke-width="3" fill="none"/><rect x="18" y="9" width="4" height="9" rx="2" fill="${FI(A.pink)}"/><path d="M20 2 Q24 6 20 8 Q16 6 20 2Z" fill="${FI(A.butter)}"/>`,
+  bowl:c=>`<path d="M4 18 H36 Q34 34 20 34 Q6 34 4 18Z" fill="${c}"/><path d="M14 13 Q12 9 14 5 M22 13 Q20 9 22 5" stroke="${A.fg}" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  pencil:c=>`<path d="M8 32 L10 24 L28 6 L34 12 L16 30Z" fill="${c}"/><path d="M8 32 L10 24 L16 30Z" fill="${FI(A.ink)}"/>`,
+  gift:c=>`<rect x="5" y="16" width="30" height="20" rx="3" fill="${c}"/><rect x="3" y="11" width="34" height="7" rx="2" fill="${c}"/><rect x="18" y="11" width="4" height="25" fill="${FI(A.butter)}"/><path d="M20 11 Q12 2 9 8 Q10 12 20 11 Q28 2 31 8 Q30 12 20 11Z" fill="${FI(A.butter)}"/>`,
+  mic:c=>`<rect x="13" y="3" width="14" height="22" rx="7" fill="${c}"/><path d="M8 19 Q8 31 20 31 Q32 31 32 19" stroke="${c}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M20 31 V37 M13 37 H27" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>${shine(17,9,2,4,0)}`,
+  mail:c=>`<rect x="3" y="8" width="34" height="25" rx="5" fill="${c}"/><path d="M5 11 L20 23 L35 11" stroke="#000" stroke-opacity=".35" stroke-width="3" fill="none" stroke-linejoin="round"/>`,
+  shirt:c=>`<path d="M13 5 L3 11 L8 20 L12 18 V35 H28 V18 L32 20 L37 11 L27 5 Q20 11 13 5Z" fill="${c}"/>`,
+  lock:c=>`<rect x="7" y="17" width="26" height="20" rx="5" fill="${c}"/><path d="M13 17 V12 A7 7 0 0 1 27 12 V17" stroke="${c}" stroke-width="4" fill="none"/>`,
+  speaker:c=>`<path d="M5 15 H13 L23 6 V34 L13 25 H5Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M28 13 Q33 20 28 27 M32 8 Q41 20 32 32" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
+  check:c=>`<path d="M7 21 L16 30 L33 10" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  back:c=>`<path d="M25 6 L11 20 L25 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  next:c=>`<path d="M15 6 L29 20 L15 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  album:c=>`<rect x="6" y="6" width="20" height="28" rx="4" fill="${c}" transform="rotate(-10 16 20)"/><rect x="14" y="6" width="20" height="28" rx="4" fill="${c}" stroke="#000" stroke-opacity=".4" stroke-width="2" transform="rotate(8 24 20)"/>`,
+  donut:c=>`<path d="M20 4 A16 16 0 1 1 19.9 4Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd" opacity=".55"/><path d="M20 7 Q27 6 31 11 Q35 15 33 20 Q35 25 30 27 Q25 31 20 29 Q14 32 10 27 Q5 24 7 19 Q5 13 10 10 Q14 6 20 7Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd"/><path d="M13 12 l2 -1 M26 10 l2 1 M29 19 l1 2 M11 21 l-1 2 M22 26 l2 -1 M16 26 l-2 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+  cupcake:c=>`<path d="M8 21 H32 L28 37 H12Z" fill="${c}"/><path d="M15 23 L16.5 35 M20 23 V35 M25 23 L23.5 35" stroke="#000" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M6 21 Q4 14 11 13 Q12 6 20 7 Q28 6 29 13 Q36 14 34 21Z" fill="${c}"/><path d="M8 18 Q20 22 32 18" stroke="#000" stroke-opacity=".38" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="5" r="3.5" fill="${c}"/>`,
+  chart:c=>`<rect x="4" y="22" width="8" height="14" rx="3" fill="${c}"/><rect x="16" y="13" width="8" height="23" rx="3" fill="${c}"/><rect x="28" y="4" width="8" height="32" rx="3" fill="${c}"/>`,
+  swap:c=>`<path d="M8 15 H30 L24 9 M32 25 H10 L16 31" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+};
+const iconSvg = (n,c,flat) => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${ICON[n](flat?c:FI(c))}</svg>`;
+const icon = (n,x,y,size,c) => g(x,y,size/40,ICON[n](FI(c)));
+
+/* ================= compagnons ================= */
+const E = (x1,x2,y,m,r,col) => { r=r||5.2; col=col||'#1d1730'; return m==='happy'
+  ? `<path d="M${x1-7} ${y+2} Q${x1} ${y-7} ${x1+7} ${y+2} M${x2-7} ${y+2} Q${x2} ${y-7} ${x2+7} ${y+2}" stroke="${col}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`
+  : m==='sleep'
+  ? `<path d="M${x1-7} ${y-1} Q${x1} ${y+6} ${x1+7} ${y-1} M${x2-7} ${y-1} Q${x2} ${y+6} ${x2+7} ${y-1}" stroke="${col}" stroke-width="4" fill="none" stroke-linecap="round"/>`
+  : m==='wow'
+  ? `<circle cx="${x1}" cy="${y}" r="${r*1.3}" fill="${col}"/><circle cx="${x2}" cy="${y}" r="${r*1.3}" fill="${col}"/><circle cx="${x1+2}" cy="${y-3}" r="2.4" fill="#fff"/><circle cx="${x2+2}" cy="${y-3}" r="2.4" fill="#fff"/>`
+  : `<ellipse cx="${x1}" cy="${y}" rx="${r}" ry="${r*1.18}" fill="${col}"/><ellipse cx="${x2}" cy="${y}" rx="${r}" ry="${r*1.18}" fill="${col}"/><circle cx="${x1+r*.35}" cy="${y-r*.45}" r="${r*.36}" fill="#fff"/><circle cx="${x2+r*.35}" cy="${y-r*.45}" r="${r*.36}" fill="#fff"/>`; };
+const flip = d => `<g transform="translate(100 0) scale(-1 1)">${d}</g>`;
+const has = (arr,x) => arr.indexOf(x) >= 0;
+const cheeks = (y,dx) => `<ellipse cx="${50-dx}" cy="${y}" rx="6" ry="3.5" fill="#ff9cb0" opacity=".75"/><ellipse cx="${50+dx}" cy="${y}" rx="6" ry="3.5" fill="#ff9cb0" opacity=".75"/>`;
+
+const COMP = {
+  pingouin:{name:'Pompon', art:'Pompon le pingouin', main:'#5a6fa8', arm:'#46598c', belly:'#f6f1ea', feet:'#ffb347', eyes:[37,63,51],
+    head:m=>`<circle cx="50" cy="48" r="40" fill="${F('#5a6fa8')}"/>
+      <circle cx="37" cy="52" r="18" fill="${F('#f6f1ea')}"/><circle cx="63" cy="52" r="18" fill="${F('#f6f1ea')}"/><ellipse cx="50" cy="68" rx="24" ry="18" fill="${F('#f6f1ea')}"/>
+      ${E(37,63,51,m)}${cheeks(66,24)}${m==='wow'?`<ellipse cx="50" cy="74" rx="5" ry="6" fill="#1d1730"/>`:''}<path d="M43 63 L57 63 L50 73Z" fill="${F('#ffb347')}"/>${shine(30,22,11,6)}`},
+  renard:{name:'Roux', art:'Roux le renard', main:'#ff8a4c', arm:'#e0733a', belly:'#fff1e6', feet:'#2a1712', eyes:[36,64,52], tail:'#ff8a4c',
+    head:m=>`<path d="M12 48 L23 4 L47 30Z" fill="${F('#ff8a4c')}"/><path d="M88 48 L77 4 L53 30Z" fill="${F('#ff8a4c')}"/><path d="M19 36 L24 14 L36 28Z M81 36 L76 14 L64 28Z" fill="#2a1712" opacity=".55"/>
+      <path d="M7 50 Q50 12 93 50 Q90 76 50 93 Q10 76 7 50Z" fill="${F('#ff8a4c')}"/><path d="M17 62 Q34 55 50 66 Q66 55 83 62 Q73 85 50 93 Q27 85 17 62Z" fill="${F('#fff1e6')}"/>
+      ${E(36,64,52,m,5.5,'#2a1712')}${cheeks(68,28)}<ellipse cx="50" cy="74" rx="6" ry="4.5" fill="#2a1712"/>${m==='wow'?`<ellipse cx="50" cy="84" rx="4" ry="5" fill="#2a1712"/>`:''}${shine(32,36,10,5)}`},
+  capybara:{name:'Caramel', art:'Caramel le capybara', main:'#b9825a', arm:'#8e5f3e', belly:'#d4a47c', feet:'#8e5f3e', eyes:[32,68,47],
+    head:m=>`<ellipse cx="22" cy="30" rx="9" ry="8" fill="${F('#8e5f3e')}"/><ellipse cx="78" cy="30" rx="9" ry="8" fill="${F('#8e5f3e')}"/><rect x="12" y="24" width="76" height="68" rx="32" fill="${F('#b9825a')}"/><rect x="24" y="56" width="52" height="34" rx="17" fill="${F('#d4a47c')}"/>
+      ${E(32,68,47,m,4.6,'#2a1712')}${cheeks(58,30)}<ellipse cx="42" cy="66" rx="3.5" ry="2.6" fill="#4a2e1c"/><ellipse cx="58" cy="66" rx="3.5" ry="2.6" fill="#4a2e1c"/>${m==='wow'?`<ellipse cx="50" cy="80" rx="4" ry="5" fill="#4a2e1c"/>`:''}${shine(30,34,11,5)}`},
+  axolotl:{name:'Lotti', art:'Lotti l’axolotl', main:'#ff9cc8', arm:'#e0457f', belly:'#ffc4dd', feet:'#ff9cc8', eyes:[30,70,50], tail:'#ff9cc8',
+    head:m=>{ const gl=`<g stroke="#e0457f" stroke-width="7" stroke-linecap="round" fill="none"><path d="M16 40 Q4 30 6 16"/><path d="M12 54 Q0 50 -1 38"/><path d="M14 66 Q2 70 0 80"/></g>`;
+      return `${gl}${flip(gl)}<ellipse cx="50" cy="54" rx="40" ry="32" fill="${F('#ff9cc8')}"/>${E(30,70,50,m,5.2,'#2a1712')}${cheeks(62,28)}
+      ${m==='wow'?`<ellipse cx="50" cy="68" rx="5" ry="6" fill="#7a2048"/>`:`<path d="M42 66 Q50 73 58 66" stroke="#7a2048" stroke-width="3" fill="none" stroke-linecap="round"/>`}${shine(32,36,11,5)}`; }},
+  chouette:{name:'Plume', art:'Plume la chouette', main:'#9c6b50', arm:'#7d5440', belly:'#f3e3cc', feet:'#f2b544', eyes:[33,67,51],
+    head:m=>`<path d="M14 32 L18 4 L40 20Z" fill="${F('#9c6b50')}"/>${flip(`<path d="M14 32 L18 4 L40 20Z" fill="${F('#9c6b50')}"/>`)}<ellipse cx="50" cy="50" rx="42" ry="38" fill="${F('#9c6b50')}"/>
+      <circle cx="33" cy="50" r="17" fill="${F('#f3e3cc')}"/><circle cx="67" cy="50" r="17" fill="${F('#f3e3cc')}"/>${E(33,67,51,m,7,'#1b1410')}<path d="M44 61 L56 61 L50 73Z" fill="${F('#f2b544')}"/>${m==='wow'?`<ellipse cx="50" cy="80" rx="4" ry="5" fill="#1b1410"/>`:''}${shine(30,22,11,5)}`},
+};
+const COMP_IDS = ['pingouin','renard','capybara','axolotl','chouette'];
+
+const accHead = (cid, acc, m) => { const e=COMP[cid].eyes; let o='';
+  if (has(acc,'lunettes') && m!=='sleep') o += `<g stroke="${A.butter}" stroke-width="3.5" fill="none"><circle cx="${e[0]}" cy="${e[2]}" r="11"/><circle cx="${e[1]}" cy="${e[2]}" r="11"/><path d="M${e[0]+11} ${e[2]-1} H${e[1]-11}"/></g>`;
+  acc.forEach(a=>{ if (WEAR[a]) o += WEAR[a](); });
+  return o; };
+const headOf = (cid,m,acc) => COMP[cid].head(m||'open') + accHead(cid, acc||[], m);
+const bodyOf = (cid,m,acc,pose) => {
+  const c = COMP[cid]; acc = acc||[];
+  const fl = pose==='up' ? `<path d="M24 92 Q2 74 8 58 Q20 74 30 88Z" fill="${F(c.arm)}"/>` : `<path d="M22 90 Q4 106 12 122 Q22 110 28 98Z" fill="${F(c.arm)}"/>`;
+  const tail = c.tail ? (cid==='renard'
+      ? `<path d="M72 118 Q112 112 104 74 Q96 92 74 100Z" fill="${F(c.tail)}"/><path d="M104 74 Q108 86 100 92 Q98 82 104 74Z" fill="#fff1e6"/>`
+      : `<path d="M70 120 Q104 128 108 100 Q96 110 72 108Z" fill="${F(c.tail)}"/>`) : '';
+  const owlFeathers = cid==='chouette' ? `<path d="M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0" stroke="#c98a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : '';
+  const scarf = has(acc,'echarpe') ? `<rect x="22" y="80" width="56" height="13" rx="6.5" fill="${F(A.mint)}"/><rect x="58" y="86" width="12" height="26" rx="5" fill="${F(A.mint)}"/>` : '';
+  return `<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>${has(acc,'cape')?`<g transform="translate(5 76) scale(.9 .6)">${CAPE()}</g>`:''}${tail}${fl}${flip(fl)}
+    <ellipse cx="50" cy="104" rx="32" ry="28" fill="${F(c.main)}"/><ellipse cx="50" cy="108" rx="21" ry="22" fill="${F(c.belly)}"/>${owlFeathers}
+    <ellipse cx="38" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/><ellipse cx="62" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/>
+    ${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${headOf(cid,m,acc)}`;
+};
+const PB = {x:-12,y:-16,w:124,h:154};
+const compSvg = (cid,m,pose,acc) => `<svg viewBox="${PB.x} ${PB.y} ${PB.w} ${PB.h}" xmlns="http://www.w3.org/2000/svg">${bodyOf(cid,m,acc,pose)}</svg>`;
+const zz = (x,y,c,op) => `<text x="${x}" y="${y}" font-family="Fredoka, sans-serif" font-weight="600" fill="${c}" opacity="${op}"><tspan font-size="40">z</tspan><tspan font-size="54" dx="8" dy="-30">z</tspan><tspan font-size="70" dx="8" dy="-40">z</tspan></text>`;
+
+/* ================= cadeaux = cartes ================= */
+/* emplacements des tenues : une seule tenue par emplacement */
+const SLOT = {bonnet:'tete',casquette:'tete',chapeau:'tete',couronne:'tete',noeud:'oreille',fleur:'oreille',echarpe:'cou',lunettes:'yeux',cape:'dos',bottes:'pieds'};
+const WEAR = {
+  bonnet:()=>`<path d="M15 34 Q50 -8 85 34Z" fill="${F('#ff8a7a')}"/><rect x="12" y="26" width="76" height="13" rx="6.5" fill="${F('#fff1e6')}"/><circle cx="50" cy="4" r="8" fill="${F('#fff1e6')}"/>`,
+  casquette:()=>`<path d="M18 34 Q50 -2 82 34Z" fill="${F(A.mint)}"/><path d="M48 30 Q80 24 100 36 Q80 42 48 36Z" fill="${F('#46598c')}"/><circle cx="50" cy="12" r="4" fill="${F('#46598c')}"/>`,
+  chapeau:()=>`<path d="M28 30 L52 -34 L74 30Z" fill="${F(A.lilac)}"/><ellipse cx="50" cy="30" rx="36" ry="8" fill="${F('#46598c')}"/>${g(40,-10,.4,ICON.star(FI(A.butter)))}${g(55,6,.28,ICON.star(FI(A.butter)))}`,
+  couronne:()=>`<g transform="translate(0 -6)"><path d="M26 30 L22 6 L37 18 L50 0 L63 18 L78 6 L74 30Z" fill="${F(A.gold)}"/><circle cx="50" cy="16" r="4" fill="${F(A.pink)}"/><circle cx="35" cy="23" r="3" fill="${F(A.mint)}"/><circle cx="65" cy="23" r="3" fill="${F(A.lilac)}"/></g>`,
+  noeud:()=>`<g transform="translate(58 -2) scale(.42)">${BOW()}</g>`,
+  fleur:()=>`<g transform="translate(2 2) scale(.36)">${FLOWER()}</g>`,
+};
+const BOW = () => `<path d="M50 40 L88 16 L88 64Z M50 40 L12 16 L12 64Z" fill="${F(A.pink)}"/><circle cx="50" cy="40" r="11" fill="${F('#e0457f')}"/>`;
+const FLOWER = () => `${range(6).map(i=>{const a=i*Math.PI/3;return `<circle cx="${(50+Math.cos(a)*24).toFixed(1)}" cy="${(50+Math.sin(a)*24).toFixed(1)}" r="18" fill="${F(A.pink)}"/>`}).join('')}<circle cx="50" cy="50" r="15" fill="${F(A.butter)}"/>`;
+const BOOTS = () => `<path d="M22 20 H44 V70 H56 Q62 70 62 78 V86 H22Z" fill="${F(A.butter)}"/><path d="M52 20 H74 V70 H86 Q92 70 92 78 V86 H52Z" fill="${F(A.butter)}" opacity=".9"/><path d="M22 30 H44 M52 30 H74" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`;
+const CAPE = () => `<path d="M30 14 L8 92 Q50 100 92 92 L70 14Z" fill="${F('#ff8a7a')}"/><path d="M26 10 H74 Q74 24 50 24 Q26 24 26 10Z" fill="${F(A.gold)}"/>${g(38,40,.6,ICON.star(FI(A.butter)))}`;
+const RAR = {
+  commune:{label:'Commune', n:1},
+  rare:{label:'Rare', n:2},
+  epique:{label:'Épique', n:3},
+  legendaire:{label:'Légendaire', n:4},
+};
+const GIFTS = {
+  /* ---- Miam : consommables ---- */
+  poisson:{type:'miam',r:'commune',cat:'manger',art:'le poisson',name:'Poisson',verb:'Donner',line:"Miam ! Le poisson, c'est mon préféré !",
+    svg:()=>g(6,6,2.2,ICON.fish(FI(A.peach)))},
+  gateau:{type:'miam',r:'commune',cat:'manger',art:'le gâteau',name:'Gâteau',verb:'Donner',line:'Miam, un gâteau ! Merci !',
+    svg:()=>g(8,8,2.1,ICON.cake(FI(A.butter)))},
+  pomme:{type:'miam',r:'commune',cat:'manger',art:'la pomme',name:'Pomme',verb:'Donner',line:'Crac ! Elle est toute croquante !',
+    svg:()=>g(8,8,2.1,ICON.apple(FI(A.pink)))},
+  biscuit:{type:'miam',r:'commune',cat:'manger',art:'le biscuit',name:'Biscuit',verb:'Donner',line:'Un biscuit aux pépites, miam miam !',
+    svg:()=>`<circle cx="50" cy="52" r="38" fill="${F('#e0b07a')}"/>${[[36,38],[60,34],[48,56],[30,62],[66,62],[52,76]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#5a3a26"/>`).join('')}`},
+  bulles:{type:'miam',r:'commune',cat:'jouer',art:'les bulles',name:'Bulles',verb:'Souffler',line:'Des bulles partout ! Attrape-les !',
+    svg:()=>`<circle cx="38" cy="60" r="26" fill="${A.mint}" fill-opacity=".2" stroke="${A.mint}" stroke-width="4"/><circle cx="72" cy="30" r="17" fill="${A.lilac}" fill-opacity=".2" stroke="${A.lilac}" stroke-width="4"/><circle cx="76" cy="76" r="11" fill="${A.butter}" fill-opacity=".2" stroke="${A.butter}" stroke-width="4"/><path d="M26 48 Q30 42 37 41 M64 24 Q67 21 71 20" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>`},
+  glace:{type:'miam',r:'rare',cat:'manger',art:'la glace',name:'Glace',verb:'Donner',line:"Brrr, c'est froid… mais c'est trop bon !",
+    svg:()=>`<path d="M33 50 L50 96 L67 50Z" fill="${F('#e0b07a')}"/><path d="M38 60 L62 60 M42 72 L58 72" stroke="#000" stroke-opacity=".25" stroke-width="3"/><circle cx="40" cy="44" r="16" fill="${F(A.pink)}"/><circle cx="60" cy="44" r="16" fill="${F(A.mint)}"/><circle cx="50" cy="28" r="15" fill="${F('#fff1e6')}"/>`},
+  chocolat:{type:'miam',r:'rare',cat:'manger',art:'le chocolat chaud',name:'Chocolat chaud',verb:'Donner',line:'Un chocolat chaud, ça réchauffe le ventre !',
+    svg:()=>`<path d="M40 30 Q34 20 40 10 M54 30 Q48 20 54 10" stroke="${A.fg}" stroke-opacity=".6" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M76 46 Q94 46 92 62 Q90 76 72 74" stroke="${F(A.peach)}" stroke-width="8" fill="none"/><path d="M18 36 H80 L74 88 Q72 94 64 94 H34 Q26 94 24 88Z" fill="${F(A.peach)}"/><ellipse cx="49" cy="38" rx="30" ry="6" fill="#5a3a26"/><circle cx="40" cy="36" r="5" fill="#fff1e6"/><circle cx="54" cy="37" r="4" fill="#fff1e6"/>`},
+  crepe:{type:'miam',r:'rare',cat:'manger',art:'la crêpe',name:'Crêpe',verb:'Donner',line:'Une crêpe ! C’est la fête !',
+    svg:()=>`<path d="M10 70 Q50 14 90 70 Q50 86 10 70Z" fill="${F('#ffd08a')}"/>${[[34,58],[58,50],[70,66],[44,72]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="4" fill="#c98a5e" opacity=".7"/>`).join('')}<path d="M44 40 Q50 30 58 40 Q60 52 50 56 Q40 52 44 40Z" fill="${F(A.pink)}"/><path d="M46 34 L50 28 L54 34" stroke="${A.mint}" stroke-width="3" fill="none"/>`},
+  sucette:{type:'miam',r:'epique',cat:'manger',art:"la sucette arc-en-ciel",name:'Sucette',verb:'Donner',line:'Une sucette arc-en-ciel ! Elle a toutes les couleurs !',
+    svg:()=>`<rect x="47" y="54" width="7" height="44" rx="3" fill="${F(A.fg)}"/>${[[34,A.pink],[27,A.peach],[20,A.butter],[13,A.mint],[6,A.lilac]].map(c=>`<circle cx="50" cy="36" r="${c[0]}" fill="${F(c[1])}"/>`).join('')}`},
+  feu:{type:'miam',r:'legendaire',cat:'jouer',art:"le feu d'artifice",name:"Feu d'artifice",verb:'Allumer',line:'Waouh ! Regarde toutes ces étoiles !',
+    svg:()=>`<path d="M44 40 H56 V86 H44Z" fill="${F('#ff8a7a')}"/><path d="M44 40 L50 26 L56 40Z" fill="${F(A.gold)}"/><path d="M50 86 V98" stroke="${A.butter}" stroke-width="3"/>${range(8).map(i=>{const a=i*Math.PI/4;return `<line x1="${(50+Math.cos(a)*30).toFixed(1)}" y1="${(22+Math.sin(a)*18).toFixed(1)}" x2="${(50+Math.cos(a)*44).toFixed(1)}" y2="${(22+Math.sin(a)*26).toFixed(1)}" stroke="${[A.pink,A.butter,A.mint,A.lilac][i%4]}" stroke-width="5" stroke-linecap="round"/>`}).join('')}`},
+  /* ---- Tenues ---- */
+  echarpe:{type:'tenue',r:'commune',cat:'habits',art:"l'écharpe",name:'Écharpe',verb:'Mettre',line:"Une écharpe toute douce, je n'ai plus froid !",
+    svg:()=>`<rect x="8" y="28" width="84" height="22" rx="11" fill="${F(A.mint)}"/><rect x="56" y="38" width="20" height="54" rx="9" fill="${F(A.mint)}"/><path d="M60 92 V98 M66 92 V98 M72 92 V98" stroke="${A.mint}" stroke-width="3" stroke-linecap="round"/><path d="M20 30 V48 M34 30 V48" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`},
+  noeud:{type:'tenue',r:'commune',cat:'habits',art:'le nœud',name:'Nœud',verb:'Mettre',line:'Un joli nœud rose !',
+    svg:()=>`<g transform="translate(0 10)">${BOW()}</g>`},
+  fleur:{type:'tenue',r:'commune',cat:'habits',art:'la fleur',name:'Fleur',verb:'Mettre',line:'Une fleur sur l’oreille, je sens bon !',
+    svg:()=>FLOWER()},
+  casquette:{type:'tenue',r:'commune',cat:'habits',art:'la casquette',name:'Casquette',verb:'Mettre',line:'Avec ma casquette, je suis un champion !',
+    svg:()=>`<g transform="translate(0 30)">${WEAR.casquette()}</g>`},
+  bottes:{type:'tenue',r:'commune',cat:'habits',art:'les bottes',name:'Bottes',verb:'Mettre',line:'Des bottes pour sauter dans les flaques !',
+    svg:()=>BOOTS()},
+  bonnet:{type:'tenue',r:'rare',cat:'habits',art:'le bonnet',name:'Bonnet',verb:'Mettre',line:'Mon bonnet tout chaud ! Je suis beau ?',
+    svg:()=>`<g transform="translate(0 36)">${WEAR.bonnet()}</g>`},
+  cape:{type:'tenue',r:'rare',cat:'habits',art:'la cape',name:'Cape',verb:'Mettre',line:'Avec ma cape, je suis un super-héros !',
+    svg:()=>CAPE()},
+  chapeau:{type:'tenue',r:'rare',cat:'habits',art:'le chapeau de magicien',name:'Chapeau magique',verb:'Mettre',line:'Abracadabra ! Je suis un magicien !',
+    svg:()=>`<g transform="translate(0 44)">${WEAR.chapeau()}</g>`},
+  lunettes:{type:'tenue',r:'epique',cat:'habits',art:'les lunettes',name:'Lunettes',verb:'Mettre',line:'Avec mes lunettes, je vois tout !',
+    svg:()=>`<g transform="translate(50 50) scale(1.75) translate(-50 -51)"><circle cx="37" cy="51" r="9" fill="${A.blue}" opacity=".25"/><circle cx="63" cy="51" r="9" fill="${A.blue}" opacity=".25"/><g stroke="${A.butter}" stroke-width="3.5" fill="none"><circle cx="37" cy="51" r="11"/><circle cx="63" cy="51" r="11"/><path d="M48 50 H52"/></g></g>`},
+  couronne:{type:'tenue',r:'legendaire',cat:'habits',art:'la couronne',name:'Couronne',verb:'Mettre',line:'Une couronne ! Je suis le roi de la chambre !',
+    svg:()=>`<g transform="translate(0 14)"><path d="M14 66 L6 14 L32 38 L50 6 L68 38 L94 14 L86 66Z" fill="${F(A.gold)}"/><rect x="12" y="62" width="76" height="12" rx="6" fill="${F(A.gold)}"/><circle cx="50" cy="40" r="7" fill="${F(A.pink)}"/><circle cx="28" cy="52" r="5" fill="${F(A.mint)}"/><circle cx="72" cy="52" r="5" fill="${F(A.lilac)}"/></g>`},
+  /* ---- Déco : reste dans la chambre ---- */
+  balle:{type:'deco',r:'commune',cat:'jouer',art:'la balle',name:'Balle',verb:'Lancer',line:'Hop ! Hop ! Je rattrape la balle !',slot:[1010,730,80],
+    svg:()=>g(8,8,2.1,ICON.ball(FI(A.mint)))},
+  plante:{type:'deco',r:'commune',cat:'chambre',art:'la plante',name:'Plante',verb:'Poser',line:"Une plante ! Je vais bien m'en occuper.",slot:[40,560,170],
+    svg:()=>`<path d="M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z" fill="${F(A.mint)}"/><path d="M28 60 H72 L66 98 H34Z" fill="${F(A.peach)}"/><rect x="24" y="56" width="52" height="10" rx="5" fill="${F('#e89870')}"/>`},
+  coussin:{type:'deco',r:'commune',cat:'chambre',art:'le coussin',name:'Coussin',verb:'Poser',line:'Un coussin tout moelleux pour m’asseoir !',slot:[300,700,130],
+    svg:()=>`<path d="M14 30 Q14 14 30 14 H70 Q86 14 86 30 V70 Q86 86 70 86 H30 Q14 86 14 70Z" fill="${F(A.pink)}"/><circle cx="50" cy="50" r="5" fill="#e0457f"/><path d="M14 30 L6 22 M86 30 L94 22 M14 70 L6 78 M86 70 L94 78" stroke="${A.pink}" stroke-width="5" stroke-linecap="round"/>`},
+  doudou:{type:'deco',r:'commune',cat:'chambre',art:'le doudou',name:'Doudou ours',verb:'Poser',line:'Un doudou pour faire des câlins la nuit !',slot:[1170,410,120],
+    svg:()=>`<circle cx="28" cy="22" r="12" fill="${F('#c98a5e')}"/><circle cx="72" cy="22" r="12" fill="${F('#c98a5e')}"/><ellipse cx="50" cy="76" rx="28" ry="22" fill="${F('#c98a5e')}"/><circle cx="50" cy="40" r="28" fill="${F('#c98a5e')}"/><ellipse cx="50" cy="50" rx="12" ry="9" fill="#f3e3cc"/><circle cx="40" cy="36" r="4" fill="#2a1712"/><circle cx="60" cy="36" r="4" fill="#2a1712"/><ellipse cx="50" cy="47" rx="4" ry="3" fill="#2a1712"/><ellipse cx="50" cy="78" rx="14" ry="12" fill="#f3e3cc"/>`},
+  cadre:{type:'deco',r:'commune',cat:'chambre',art:'le tableau',name:'Tableau',verb:'Accrocher',line:'Un beau tableau avec des montagnes !',slot:[560,90,140],
+    svg:()=>`<rect x="8" y="16" width="84" height="68" rx="10" fill="${F('#9c6b50')}"/><rect x="16" y="24" width="68" height="52" rx="6" fill="#2a2150"/><path d="M16 76 L38 44 L52 62 L64 50 L84 76Z" fill="${F(A.mint)}"/><circle cx="68" cy="36" r="7" fill="${F(A.butter)}"/>`},
+  lampe:{type:'deco',r:'rare',cat:'chambre',art:'la lampe étoile',name:'Lampe étoile',verb:'Poser',line:'Une étoile qui brille pour la nuit !',slot:[760,190,110],
+    svg:()=>`<circle cx="50" cy="40" r="40" fill="url(#warm)"/>${g(18,8,1.6,ICON.star(FI(A.butter)))}<rect x="46" y="72" width="8" height="18" rx="3" fill="${A.dim}"/><rect x="30" y="88" width="40" height="10" rx="5" fill="${F(A.dim)}"/>`},
+  guirlande:{type:'deco',r:'rare',cat:'chambre',art:'la guirlande',name:'Guirlande',verb:'Accrocher',line:'Ma chambre est toute belle !',slot:[960,10,100],special:true,
+    svg:()=>`<path d="M4 30 Q27 62 50 30 Q73 62 96 30" stroke="${A.dim}" stroke-width="3" fill="none"/>${[[14,40,A.peach],[30,50,A.butter],[50,32,A.mint],[70,50,A.lilac],[86,40,A.pink]].map(p=>`<circle cx="${p[0]}" cy="${p[1]+8}" r="8" fill="${F(p[2])}"/>`).join('')}`},
+  bocal:{type:'deco',r:'rare',cat:'chambre',art:'le poisson rouge',name:'Poisson rouge',verb:'Poser',line:'Bonjour petit poisson ! Tu t’appelles Bulle ?',slot:[655,205,98],
+    svg:()=>`<path d="M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z" fill="${A.blue}" fill-opacity=".25" stroke="${A.blue}" stroke-width="4"/><path d="M14 46 H86" stroke="${A.blue}" stroke-width="3" opacity=".6"/>${g(28,50,1.1,ICON.fish(FI('#ff8a7a')))}${shine(28,36,8,4)}`},
+  cerfvolant:{type:'deco',r:'epique',cat:'jouer',art:'le cerf-volant',name:'Cerf-volant',verb:'Faire voler',line:'Regarde, il vole tout en haut !',slot:[1190,110,170],
+    svg:()=>`<path d="M50 4 L80 40 L50 76 L20 40Z" fill="${F(A.lilac)}"/><path d="M50 4 V76 M20 40 H80" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M50 76 Q38 84 50 90 Q62 96 46 102" stroke="${A.fg}" stroke-width="3" fill="none"/><path d="M44 84 l-8 -5 v10z M54 94 l8 -5 v10z" fill="${A.pink}"/>`},
+  ciel:{type:'deco',r:'legendaire',cat:'chambre',art:'le ciel étoilé',name:'Ciel étoilé',verb:'Allumer',line:'Waouh, il y a des étoiles partout dans ma chambre !',slot:[740,40,140],special:true,
+    svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
+};
+const GIFT_IDS = Object.keys(GIFTS);
+const TYPES = {miam:{ico:'cupcake',art:'glace',label:'Miam',long:'À manger et à souffler',col:A.peach,say:'Les choses à manger'},
+  tenue:{ico:'shirt',art:'noeud',label:'Tenues',long:'Pour se faire beau',col:A.lilac,say:'Les tenues'},
+  deco:{ico:'school',art:'plante',label:'Déco',long:'Pour la chambre',col:A.mint,say:'La déco de la chambre'}};
+const typeIco = k => `<span class="tart" style="background:radial-gradient(circle at 50% 45%,${TYPES[k].col}66,rgba(0,0,0,0) 70%),rgba(0,0,0,.35)">${giftSvg(TYPES[k].art)}</span>`;
+const giftSvg = id => `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${GIFTS[id].svg()}</svg>`;
+
+/* ================= mémoire ================= */
+/* Profils : « pomponV1b » = profil de l'enfant (clé historique, ne jamais la renommer),
+   « pomponV1b_admin » = profil Admin du parent (essais). Le profil actif est dans « ardoiseProfil ». */
+let store, profil = 'main';
+try { if (localStorage.getItem('ardoiseProfil') === 'admin') profil = 'admin'; } catch (e) {}
+const SKEY = () => profil === 'admin' ? 'pomponV1b_admin' : 'pomponV1b';
+const loadStore = () => {
+  store = {comp:null, cards:{}, worn:[], seen:{}};
+  try {
+    const s = JSON.parse(localStorage.getItem(SKEY()) || 'null'); if (s && s.cards) { store = s; if (!store.seen) { store.seen = {}; for (const k in store.cards) if (store.cards[k] > 0) store.seen[k] = true; } }
+  } catch (e) {}
+};
+try { if (/[?&]reset/.test(location.search) || location.hash==='#reset') { localStorage.removeItem(SKEY()); } } catch (e) {}
+loadStore();
+const setProfil = p => { profil = p; try { if (p === 'admin') localStorage.setItem('ardoiseProfil', 'admin'); else localStorage.removeItem('ardoiseProfil'); } catch (e) {} loadStore(); };
+const NOM = () => store.child ? ' '+store.child : '';
+const save = () => { try { localStorage.setItem(SKEY(), JSON.stringify(store)); } catch (e) {} };
+const setLecon = () => { const m = /lecon=([^&?#]+)/.exec(location.hash + location.search); if (m) { store.lecon = decodeURIComponent(m[1]); save(); } };
+const SHOW_ALL = /[?&]toutes/.test(location.search) || location.hash==='#toutes';
+const owns = id => !!store.seen[id];
+const inAlbum = id => SHOW_ALL || owns(id);
+const stock = id => store.cards[id]||0;
+const ownedCount = () => GIFT_IDS.filter(owns).length;
+const cid = () => store.comp || 'pingouin';
+const CP = () => COMP[cid()];
+
+/* ================= chambre ================= */
+const guirlandeRoom = () => { let o=`<path d="M500 30 Q630 110 760 30 Q890 110 1020 30 Q1150 110 1280 30 Q1410 110 1540 30" stroke="#3a3444" stroke-width="5" fill="none"/>`;
+  const cols=[A.peach,A.butter,A.mint,A.lilac,A.pink];
+  for(let i=0;i<16;i++){ const x=500+i*1040/15, fr=((x-500)%260)/260, y=30+160*fr*(1-fr); o+=`<circle class="blink" style="-webkit-animation-delay:${(i%4)*.25}s;animation-delay:${(i%4)*.25}s" cx="${x.toFixed(0)}" cy="${(y+14).toFixed(0)}" r="13" fill="${F(cols[i%5])}"/>`; }
+  return o; };
+const starrySky = () => { let o=''; let sd=3; const r=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  for(let i=0;i<34;i++){ const x=480+r()*1100, y=20+r()*240, s=10+r()*22; o+=`<g class="blink" style="-webkit-animation-delay:${(i%6)*.3}s;animation-delay:${(i%6)*.3}s">${g(x,y,s/40,ICON.star(FI(A.butter)))}</g>`; }
+  return `<rect x="460" width="1140" height="320" fill="url(#moonglow)" opacity=".5"/>`+o; };
+/* horloge murale : vraie heure */
+const CLK = [1460,120,58];
+const clkAngles = () => { const d=new Date(), m=d.getMinutes()+d.getSeconds()/60; return [((d.getHours()%12)+m/60)*30, m*6]; };
+const clockSvg = () => { const [cx,cy,r]=CLK, a=clkAngles();
+  return `<g><circle cx="${cx+6}" cy="${cy+10}" r="${r}" fill="#000" opacity=".35"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${F(A.lilac)}"/><circle cx="${cx}" cy="${cy}" r="${r-11}" fill="${F('#fff1e6')}"/>
+    ${range(12).map(i=>{ const t=i*Math.PI/6, big=i%3===0, r1=r-17, r2=r1-(big?9:5);
+      return `<line x1="${(cx+Math.sin(t)*r1).toFixed(1)}" y1="${(cy-Math.cos(t)*r1).toFixed(1)}" x2="${(cx+Math.sin(t)*r2).toFixed(1)}" y2="${(cy-Math.cos(t)*r2).toFixed(1)}" stroke="#5f4cb0" stroke-width="${big?5:3}" stroke-linecap="round"/>`; }).join('')}
+    <line class="clk-h" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-24}" stroke="#2a1f3d" stroke-width="7" stroke-linecap="round" transform="rotate(${a[0].toFixed(1)} ${cx} ${cy})"/>
+    <line class="clk-m" x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-38}" stroke="#2a1f3d" stroke-width="4.5" stroke-linecap="round" transform="rotate(${a[1].toFixed(1)} ${cx} ${cy})"/>
+    <circle cx="${cx}" cy="${cy}" r="6" fill="${A.peach}"/></g>`; };
+setInterval(()=>{ const a=clkAngles(), set=(cls,v)=>{ const l=document.querySelectorAll('.'+cls); for(let i=0;i<l.length;i++) l[i].setAttribute('transform',`rotate(${v.toFixed(1)} ${CLK[0]} ${CLK[1]})`); };
+  set('clk-h',a[0]); set('clk-m',a[1]); }, 10000);
+const roomSvg = (o) => {
+  o=o||{}; const sleep=!!o.sleep, skip=o.skip||'';
+  const deco = id => owns(id) && id!==skip && GIFTS[id].slot;
+  const lamp = deco('lampe');
+  let back = `<rect width="1600" height="720" fill="url(#wall)"/>
+    <path d="M150 390 L470 390 L760 720 L-80 720Z" fill="url(#beam)"/>
+    <rect y="720" width="1600" height="180" fill="url(#floor)"/>
+    ${range(7).map(i=>`<path d="M${i*260-40} 720 L${i*300-200} 900" stroke="#000" stroke-opacity=".25" stroke-width="3"/>`).join('')}
+    <path d="M0 720 H1600" stroke="#2e2433" stroke-width="5"/>
+    <ellipse cx="760" cy="822" rx="420" ry="66" fill="#000" opacity=".35"/>
+    <ellipse cx="760" cy="815" rx="400" ry="62" fill="url(#rug)"/><ellipse cx="760" cy="815" rx="330" ry="42" fill="none" stroke="${A.peach}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="2 20" stroke-linecap="round"/>
+    ${lamp?`<circle cx="815" cy="260" r="260" fill="url(#warm)"/>`:''}
+    <rect x="540" y="300" width="340" height="20" rx="10" fill="${F('#7d5440')}"/>
+    <rect x="565" y="226" width="26" height="74" rx="6" fill="${F(A.mint)}"/><rect x="597" y="240" width="26" height="60" rx="6" fill="${F(A.peach)}"/><rect x="629" y="232" width="22" height="68" rx="6" fill="${F(A.lilac)}" transform="rotate(8 640 300)"/>
+    <ellipse cx="1320" cy="728" rx="250" ry="22" fill="#000" opacity=".45"/>
+    <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
+    <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
+    <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>
+    ${clockSvg()}`;
+  if (deco('ciel')) back += starrySky();
+  GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
+  if (deco('guirlande')) back += guirlandeRoom();
+  let bed = '';
+  if (sleep) bed += g(1366,362,1.42,headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille')));
+  const r = sleep?1428:1468, r2 = sleep?1400:1440;
+  bed += `<path d="M1110 548 H${r2} Q${r} 548 ${r} 578 V660 Q${r} 690 ${r2} 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
+    ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${600+(i%2)*40}" r="7" fill="#fff" opacity=".35"/>`).join('')}`;
+  const win = `<circle cx="290" cy="250" r="300" fill="url(#moonglow)"/>
+    <rect x="122" y="102" width="336" height="296" rx="50" fill="${F('#7d5440')}"/>
+    <rect x="134" y="114" width="312" height="272" rx="40" fill="url(#sky)"/>
+    ${icon('moon',300,140,100,A.butter)}<circle cx="190" cy="180" r="5" fill="${A.butter}"/><circle cx="230" cy="300" r="4" fill="${A.butter}"/><circle cx="390" cy="330" r="6" fill="${A.butter}"/><circle cx="170" cy="350" r="3" fill="${A.butter}"/>
+    <path d="M290 114 V386 M134 250 H446" stroke="#7d5440" stroke-width="9"/>`;
+  return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#000"/>
+    <g opacity="${sleep?.45:1}">${back}</g>${win}<g opacity="${sleep?.6:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>`;
+};
+
+/* ================= son et voix ================= */
+let ac = null;
+const audio = () => { try { if(!ac){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) ac=new AC(); } if(ac&&ac.state==='suspended') ac.resume(); } catch(e){} return ac; };
+const tones = (notes, type, vol) => { const c=audio(); if(!c) return; let t=c.currentTime+.02;
+  notes.forEach(n=>{ const o=c.createOscillator(), gn=c.createGain(); o.type=type||'sine'; o.frequency.value=n[0];
+    gn.gain.setValueAtTime(0,t); gn.gain.linearRampToValueAtTime(vol||.18,t+.02); gn.gain.exponentialRampToValueAtTime(.001,t+n[1]);
+    o.connect(gn); gn.connect(c.destination); o.start(t); o.stop(t+n[1]+.05); t+=n[2]!=null?n[2]:n[1]*.7; }); };
+const sfx = {
+  good:()=>tones([[660,.25,.1],[880,.25,.1],[1320,.5]],'sine',.16),
+  oops:()=>tones([[392,.25,.18],[330,.4]],'triangle',.12),
+  gift:()=>tones([[523,.2,.12],[659,.2,.12],[784,.2,.12],[1047,.6]],'sine',.15),
+  pop:()=>tones([[880,.1]],'sine',.08),
+  tick:()=>tones([[1200,.06]],'sine',.06),
+  rip:()=>tones([[200,.08,.04],[260,.08,.04],[320,.08,.04],[420,.3]],'sawtooth',.05),
+  card:r=>{ const n=RAR[r].n; tones(n===1?[[700,.2]]:n===2?[[700,.15,.1],[1050,.35]]:n===3?[[600,.15,.1],[900,.15,.1],[1200,.5]]:[[523,.15,.1],[659,.15,.1],[784,.15,.1],[1047,.15,.1],[1319,.8]],'sine',.15); },
+  night:()=>tones([[784,.5,.35],[659,.5,.35],[523,.9]],'sine',.1),
+};
+const synth = window.speechSynthesis;
+let frVoice = null;
+const pickVoice = () => { if(!synth) return; const vs=synth.getVoices()||[]; let best=null;
+  vs.forEach(v=>{ const l=(v.lang||'').toLowerCase().replace('_','-'); if(l.indexOf('fr')===0){ let sc=l==='fr-fr'?2:1; if(/amélie|amelie|thomas|google|audrey|marie/i.test(v.name)) sc+=1; if(!best||sc>best.sc) best={v:v,sc:sc}; } });
+  frVoice = best ? best.v : null; };
+if (synth) { pickVoice(); if ('onvoiceschanged' in synth) synth.onvoiceschanged = pickVoice; }
+let sayId = 0;
+const say = (text, cb) => {
+  const id = ++sayId; let done=false; const fin=()=>{ if(done||id!==sayId) return; done=true; if(cb) cb(); };
+  if (!text) { fin(); return; }
+  if (!synth || !window.SpeechSynthesisUtterance) { setTimeout(fin, 600 + text.length*55); return; }
+  try { synth.cancel(); } catch(e){}
+  setTimeout(()=>{ if(id!==sayId) return;
+    const u=new SpeechSynthesisUtterance(text.replace(/[«»]/g,'')); u.lang='fr-FR'; if(frVoice) u.voice=frVoice; u.rate=.9; u.pitch=1.15;
+    u.onend=fin; u.onerror=fin; synth.speak(u);
+    setTimeout(fin, 2500 + text.length*90);
+  }, 80);
+};
+/* signale l'absence de voix (navigateur TV sans synthèse vocale) */
+setTimeout(()=>{ const ok = synth && window.SpeechSynthesisUtterance && synth.getVoices && synth.getVoices().length;
+  if (ok) return; const n=document.createElement('div'); n.id='novoice';
+  n.innerHTML = synth ? 'Aucune voix française installée sur cet appareil' : 'Ce navigateur ne sait pas lire à voix haute';
+  document.getElementById('stage').appendChild(n); }, 2500);
+const hush = () => { sayId++; try { if(synth) synth.cancel(); } catch(e){} };
+
+/* ================= scène, focus, entrées ================= */
+const stage = document.getElementById('stage');
+const scr = document.getElementById('screen');
+const fit = () => { const W=window.innerWidth, H=window.innerHeight, s=Math.min(W/1600,H/900);
+  const tr=`translate(${Math.round((W-1600*s)/2)}px,${Math.round((H-900*s)/2)}px) scale(${s})`; stage.style.webkitTransform=tr; stage.style.transform=tr; };
+window.addEventListener('resize', fit); window.addEventListener('orientationchange', ()=>setTimeout(fit,300)); fit();
+
+let actions = {}, onBack = null, cur = null, armed = null, busy = false, timers = [], onSide = null;
+const later = (fn, ms) => { const t=setTimeout(fn, ms); timers.push(t); return t; };
+const $ = id => document.getElementById(id);
+const all = sel => Array.prototype.slice.call(scr.querySelectorAll(sel));
+const focusables = () => all('.f').filter(el=>!el.classList.contains('off') && !el.classList.contains('nonav') && el.style.display!=='none');
+const isKbd = () => document.body.classList.contains('kbd');
+/* sélectionner = lire à voix haute ; valider = OK ou second appui */
+const arm = el => { if (armed && armed!==el) armed.classList.remove('armed'); armed = el; if (el) { el.classList.add('armed'); say(el.getAttribute('data-say')); } };
+const disarm = () => { if (armed) armed.classList.remove('armed'); armed = null; };
+const setFocus = (el, quiet) => {
+  if (cur) cur.classList.remove('focus'); cur = el || null; if (!cur) return; cur.classList.add('focus');
+  if (quiet) return;
+  if (cur.classList.contains('sel2')) arm(cur);
+  else { disarm(); if (isKbd() && cur.getAttribute('data-say')) say(cur.getAttribute('data-say')); }
+};
+const center = el => { const r=el.getBoundingClientRect(); return {x:r.left+r.width/2, y:r.top+r.height/2}; };
+const move = (dx, dy) => {
+  const list = focusables(); if (!list.length) return;
+  if (!cur || list.indexOf(cur) < 0) { setFocus(list[0]); return; }
+  const c = center(cur); let best=null, bs=Infinity;
+  list.forEach(el=>{ if(el===cur) return; const p=center(el), vx=p.x-c.x, vy=p.y-c.y, main=dx?vx*dx:vy*dy; if(main<=4) return;
+    const s = main + (dx?Math.abs(vy):Math.abs(vx))*2.2; if(s<bs){bs=s;best=el;} });
+  if (best) { setFocus(best); sfx.tick(); }
+};
+const activate = el => {
+  if (!el || busy || el.classList.contains('off')) return;
+  if (el.classList.contains('sel2') && armed !== el) { setFocus(el, true); arm(el); sfx.tick(); return; }
+  const fn = actions[el.getAttribute('data-act')]; if (fn) fn(el.getAttribute('data-arg'), el);
+};
+const saveName = () => { const i = document.getElementById('kidname'); if (i) { const v = i.value.replace(/^\s+|\s+$/g,''); if (v !== (store.child||'')) { store.child = v; save(); } } };
+document.addEventListener('input', saveName); document.addEventListener('change', saveName);
+const show = (html, opt) => {
+  opt = opt || {}; timers.forEach(clearTimeout); timers=[]; busy=false; cur=null; armed=null; onSide=opt.side||null;
+  scr.className=''; scr.innerHTML = html; void scr.offsetWidth; scr.className='fade';
+  actions = opt.actions || {}; onBack = opt.back || null;
+  const first = (opt.focus && scr.querySelector(opt.focus)) || focusables()[0]; setFocus(first, true);
+};
+document.addEventListener('keydown', e => {
+  const k = e.keyCode; let used = true;
+  const ae = document.activeElement;
+  if (ae && ae.tagName === 'INPUT') { if (k===13 || k===27 || k===40 || k===38) { ae.blur(); e.preventDefault(); } return; }
+  if (!isKbd()) document.body.classList.add('kbd');
+  if ((k===37||k===39) && onSide && cur && cur.getAttribute('data-side')) { if(!busy) onSide(k===37?-1:1); }
+  else if (k===37) move(-1,0); else if (k===39) move(1,0); else if (k===38) move(0,-1); else if (k===40) move(0,1);
+  else if (k===13 || k===32 || k===23) { audio(); activate(cur); }
+  else if (k===27 || k===8 || k===4 || k===10009 || k===461) { if (onBack && !busy) onBack(); }
+  else used = false;
+  if (used) e.preventDefault();
+});
+const touchMode = () => document.body.classList.remove('kbd');
+document.addEventListener('touchstart', touchMode, true);
+document.addEventListener('mousedown', touchMode, true);
+scr.addEventListener('click', e => {
+  let el = e.target; while (el && el !== scr && !(el.classList && el.classList.contains('f'))) el = el.parentNode;
+  if (el && el !== scr) { audio(); if (!el.classList.contains('sel2')) setFocus(el, true); activate(el); }
+});
+document.addEventListener('touchmove', e => { if (!document.body.classList.contains('boardmode')) e.preventDefault(); }, {passive:false});
+
+/* ================= éléments d'interface ================= */
+const pos = (x,y,w,h) => `left:${x}px;top:${y}px;width:${w}px;${h!=null?`height:${h}px;`:''}`;
+const backBtn = () => `<div class="f round" data-act="back" style="${pos(40,40,110,110)}" data-say="Retour">${iconSvg('back',A.fg,1)}</div>`;
+const speakBtn = (x,y) => `<div class="f round fill" data-act="repeat" style="${pos(x,y,110,110)}" data-say="">${iconSvg('speaker','#000',1)}</div>`;
+const compDiv = (x,y,w,m,pose,cls) => `<div id="pompon" class="${cls||''}" style="${pos(x,y,w,w*PB.h/PB.w)}">${compSvg(cid(),m,pose,store.worn)}</div>`;
+const setMood = (m,pose,anim) => { const p=$('pompon'); if(!p) return; p.innerHTML=compSvg(cid(),m,pose,store.worn);
+  if (anim) { p.classList.remove('hop','hop2','wiggle','breathe'); void p.offsetWidth; p.classList.add(anim); } };
+const bubble = (id,x,y,w,txt,col,hide) => `<div id="${id}" class="bubble${hide?' hide':''}" style="${pos(x,y,w)}${col?`border-color:${col};`:''}">${txt}</div>`;
+const setBubble = (txt,col) => { const b=$('bub'); if(!b) return; b.innerHTML=txt; if(col) b.style.borderColor=col; b.classList.remove('hide'); };
+const sparkle = (x,y,n) => { n=n||6; for(let i=0;i<n;i++){ const d=document.createElement('div'); const a=i/n*Math.PI*2, r=90+Math.random()*60, s=40+Math.random()*30;
+  d.className='obj spark'; d.style.cssText=pos(x+Math.cos(a)*r-s/2, y+Math.sin(a)*r-s/2, s, s)+`-webkit-animation-delay:${i*.06}s;animation-delay:${i*.06}s`;
+  d.innerHTML=iconSvg('star',[A.butter,A.peach,A.mint,A.lilac][i%4]); scr.appendChild(d); setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 1600); } };
+const confetti = n => { const cols=[A.peach,A.mint,A.lilac,A.butter,A.pink]; for(let i=0;i<(n||40);i++){ const d=document.createElement('div'), du=2.2+Math.random()*1.6, de=Math.random()*1.2;
+  d.className='confetti'; d.style.cssText=`left:${Math.random()*1600}px;top:-40px;background:${cols[i%5]};-webkit-animation-delay:${de}s;animation-delay:${de}s;-webkit-animation-duration:${du}s;animation-duration:${du}s`;
+  scr.appendChild(d); setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 5000); } };
+const collection = () => `<div class="abs pill" style="${pos(40,40,250,84)}"><div class="abs" style="${pos(18,12,60,60)}">${iconSvg('album',A.peach)}</div><div class="abs" style="left:92px;top:18px;font-size:40px;font-weight:600;color:${A.peach}">${ownedCount()} / ${GIFT_IDS.length}</div></div>`;
+
+/* ================= cartes ================= */
+const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
+const cardFace = (id,small) => { const G=GIFTS[id], r=G.r;
+  return `<div class="face"><div class="art"><div class="glowbg"></div>${giftSvg(id)}</div><div class="cname" style="font-size:${G.name.length>10?(small?22:30):(small?30:40)}px">${G.name}</div>
+    ${small?'':`<div class="rar">${RAR[r].label}</div>`}<div class="gems">${gems(r)}</div>${GIFTS[id].type==='miam'?`<div class="dup${stock(id)?'':' empty'}">×${stock(id)}</div>`:(stock(id)>1&&!small?`<div class="dup">×${stock(id)}</div>`:'')}</div>`; };
+const cardBack = () => `<div class="back"><div class="emb">${compSvg(cid(),'happy','up',[])}</div></div>`;
+
+/* ================= utilitaires ================= */
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
+
+/* ================= session ================= */
+const S = {kind:'mix', mission:[], i:0, ex:null, err:0, gift:null, plays:0, drawn:[]};
+
+/* --- 0. Choisir son compagnon (carrousel : 3 boutons seulement) --- */
+let compIdx = 0;
+function screenChoose(firstTime) {
+  compIdx = Math.max(0, COMP_IDS.indexOf(cid()));
+  const draw = () => { const id=COMP_IDS[compIdx], c=COMP[id];
+    $('cc').innerHTML = `<div class="abs" style="${pos(90,40,340,340*PB.h/PB.w)}">${compSvg(id,'happy','up',[])}</div><div class="abs cname2">${c.name}</div>`;
+    $('cc').setAttribute('data-say', c.art);
+    all('.pdot').forEach((d,i)=>{ d.className='pdot'+(i===compIdx?' on':''); });
+    ['l','r'].forEach((s,k)=>{ const j=(compIdx+(k?1:-1)+5)%5; $('peek'+s).innerHTML=compSvg(COMP_IDS[j],'open','',[]); }); };
+  const side = d => { compIdx=(compIdx+d+5)%5; draw(); sfx.tick(); const c=$('cc'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); say(COMP[COMP_IDS[compIdx]].art); };
+  show(`<div class="layer bgex"></div>
+    <div class="abs title" style="${pos(0,40,1600)}text-align:center;color:${A.peach}">Choisis ton compagnon</div>
+    <div class="f namebox" data-act="name" data-say="Ton prénom" style="${pos(1170,40,390,96)}"><span class="nlab">Prénom</span><input id="kidname" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="…" value="${(store.child||'').replace(/"/g,'')}"></div>
+    <div class="abs peek" id="peekl" style="${pos(150,330,220,220*PB.h/PB.w)}"></div>
+    <div class="abs peek" id="peekr" style="${pos(1230,330,220,220*PB.h/PB.w)}"></div>
+    <div class="f round big" data-act="prev" style="${pos(370,400,130,130)}" data-say="Précédent">${iconSvg('back',A.fg,1)}</div>
+    <div class="f ccard" id="cc" data-act="pick" data-side="1" style="${pos(540,150,520,620)}"></div>
+    <div class="f round big" data-act="next" style="${pos(1100,400,130,130)}" data-say="Suivant">${iconSvg('next',A.fg,1)}</div>
+    <div class="abs" style="${pos(700,805,220,30)}">${range(5).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
+    ${firstTime?'':backBtn()}`,
+    {focus:'#cc', side:side, back:firstTime?null:screenWake, actions:{
+      prev:()=>side(-1), next:()=>side(1), back:screenWake, name:()=>{ const i=$('kidname'); if (i) i.focus(); },
+      pick:()=>{ const id=COMP_IDS[compIdx]; store.comp=id; save(); sfx.gift(); hush(); busy=true;
+        $('cc').classList.add('chosen'); sparkle(800,420,10); say(`Super ! Moi c'est ${COMP[id].name}. On va bien s'amuser !`);
+        later(()=>screenWake(), 2400); } }});
+  draw();
+  later(()=>say(firstTime?`Bonjour${NOM()} ! Choisis ton compagnon avec les flèches. Voici ${COMP[COMP_IDS[compIdx]].art}.`:`Voici ${COMP[COMP_IDS[compIdx]].art}.`), 400);
+}
+
+/* --- 1. Accueil : le compagnon vit sa petite vie --- */
+const PET_W = 280, PET_Y = 430, PET_MIN = 180, PET_MAX = 1150;
+const mine = a => a.replace(/^les /,'mes ').replace(/^le /,'mon ').replace(/^la /,'ma ').replace(/^l’/,'mon ');
+const THOUGHTS = ['La la la…', 'Tiens, un papillon !', 'Je compte : 1, 2, 3…', 'Qu’est-ce qu’on fait aujourd’hui ?', 'Hop, une petite danse !', 'J’aime bien ma chambre.'];
+const POKES = ['Hihi ! Ça chatouille !', 'Coucou !', 'Tu viens jouer avec moi ?', 'Hé ! Tu m’as trouvé !'];
+let pet = {x:600, dir:1, last:''};
+function screenWake() {
+  if (!store.comp) return screenChoose(true);
+  hush(); const c = CP();
+  pet.x = rnd(400, 900);
+  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
+    <div id="walker" class="f pet" data-act="poke" data-say="${c.name}" style="${pos(pet.x,PET_Y,PET_W,PET_W*PB.h/PB.w)}">
+      <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
+    ${bubble('bub',0,250,520,'',null,true)}
+    ${collection()}${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
+    <div class="f btn peach" data-act="wake" style="${pos(530,760,540)}" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
+    <div class="f round" data-act="album" style="${pos(1180,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>
+    <div class="f round" data-act="swap" style="${pos(1315,760,110,110)}" data-say="Changer de compagnon">${iconSvg('swap',A.fg,1)}</div>
+    <div class="f round" data-act="suivi" style="${pos(1450,760,110,110)}" data-say="Suivi">${iconSvg('chart',A.mint)}</div>`,
+    {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum('miam'), swap:()=>screenChoose(false), suivi:screenSuivi, poke:petPoke}});
+  later(()=>{ petSay(`Coucou${NOM()} !`); say(`Coucou${NOM()} ! Tu viens jouer avec moi ?`); }, 500);
+  later(petIdle, 4200);
+}
+const petSay = (txt, col, ms) => { const b=$('bub'); if(!b) return;
+  const x = Math.max(30, Math.min(1600-560, pet.x + PET_W/2 - 90)); b.style.left = x+'px';
+  setBubble(txt, col||A.peach); later(()=>{ if($('bub')) $('bub').classList.add('hide'); }, ms||2600); };
+const petWalk = (x, cb) => { const w=$('walker'), f=$('flip'); if(!w) return;
+  x = Math.max(PET_MIN, Math.min(PET_MAX, x)); const d = x > pet.x ? 1 : -1, dist = Math.abs(x - pet.x);
+  pet.dir = d; f.className = 'flip walk' + (d<0?' left':''); setMood('open','');
+  const t = Math.max(.8, dist/320); w.style.webkitTransition = w.style.transition = `left ${t}s ease-in-out`;
+  w.style.left = x+'px'; pet.x = x;
+  later(()=>{ if($('flip')) $('flip').className = 'flip' + (d<0?' left':''); if (cb) cb(); }, t*1000); };
+function petIdle() {
+  if (!$('walker')) return;
+  const deco = GIFT_IDS.filter(id=>GIFTS[id].type==='deco' && owns(id) && GIFTS[id].slot && !GIFTS[id].special);
+  const miam = GIFT_IDS.filter(id=>GIFTS[id].type==='miam' && stock(id)>0);
+  const opts = ['walk','walk','dance','think','nap'];
+  if (deco.length) opts.push('deco','deco');
+  if (store.worn.length) opts.push('outfit');
+  if (miam.length) opts.push('hungry');
+  let k = pick(opts); if (k===pet.last && k!=='walk') k='walk'; pet.last = k;
+  let next = rnd(3800, 6000);
+  if (k==='walk') petWalk(pet.x + (Math.random()<.5?-1:1)*rnd(220,520));
+  else if (k==='dance') { setMood('happy','up','wiggle'); petSay('La la la ♪', A.butter); later(()=>setMood('happy','up','wiggle'), 900); later(()=>setMood('open',''), 2000); }
+  else if (k==='think') { setMood('wow','','hop'); petSay(pick(THOUGHTS), A.lilac); later(()=>setMood('open',''), 1800); }
+  else if (k==='nap') { setMood('sleep',''); petSay('Zzz…', A.lilac, 3200); later(()=>setMood('open','','hop'), 3600); next += 2000; }
+  else if (k==='deco') { const id=pick(deco), s=GIFTS[id].slot;
+    petWalk(s[0] + s[2]/2 > 800 ? s[0] - PET_W + 10 : s[0] + s[2] - 10, ()=>{ setMood('happy','up','hop'); sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 6); petSay(`J’aime bien ${mine(GIFTS[id].art)} !`); }); next += 1500; }
+  else if (k==='outfit') { const id=pick(store.worn); setMood('happy','up','wiggle'); petSay(`Tu as vu ${mine(GIFTS[id].art)} ?`, A.mint); }
+  else if (k==='hungry') { setMood('open','up'); petSay('J’ai un petit creux…', A.peach); }
+  later(petIdle, next);
+}
+function petPoke() {
+  const t = pick(POKES); setMood('happy','up','hop'); sfx.pop(); sparkle(pet.x+PET_W/2, PET_Y+120, 5); petSay(t); say(t);
+  later(()=>setMood('open',''), 1400);
+}
+
+/* --- 1b. Goûter : donner un Miam du stock --- */
+function afterWake() {
+  const inStock = GIFT_IDS.filter(id=>GIFTS[id].type==='miam' && stock(id)>0).sort((a,b)=>stock(b)-stock(a)).slice(0,3);
+  if (!inStock.length) return screenRoom();
+  const speech = `Bonjour${NOM()} ! J'ai un petit creux… Tu me donnes quelque chose ?`;
+  const cards = inStock.map((id,k)=>`<div class="f card up r-${GIFTS[id].r}" data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(560+k*310,340,260,364)}"><div class="inner">${cardFace(id)}</div></div>`).join('');
+  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div><div class="layer veil"></div>
+    ${compDiv(150,330,300,'open','up','hop')}
+    ${bubble('bub',450,80,640,"J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>")}
+    ${cards}
+    ${speakBtn(40,760)}
+    <div class="f btn ghost" data-act="later" style="${pos(1180,760,380)}font-size:44px" data-say="Plus tard">Plus tard</div>`,
+    {focus:'.card', back:screenWake, actions:{repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
+  later(()=>say(speech), 400);
+}
+
+/* --- 2. Chambre : l'envie et le type de séance --- */
+const ENVIES = ["J'ai envie d'une nouvelle carte !", 'On gagne un paquet de cartes ?', "Je me demande ce qu'il y a dans les paquets…"];
+function screenRoom() {
+  const env = pick(ENVIES);
+  const speech = `Bonjour${NOM()} ! ${env} Fais 5 exercices avec moi et tu pourras ouvrir un paquet. Tu veux faire de la lecture, du calcul, ou un mélange des deux ?`;
+  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
+    ${compDiv(600,370,310,'happy','up','hop')}
+    ${bubble('bub',900,190,600,env)}
+    ${collection()}
+    ${speakBtn(40,760)}
+    <div class="f btn mint seg" data-act="go" data-arg="read" style="${pos(200,760,420)}" data-say="Lecture"><span class="tico ion">${iconSvg('read','#1a1020',1)}</span><span class="tico ioff">${iconSvg('read',A.mint)}</span>Lecture</div>
+    <div class="f btn butter seg" data-act="go" data-arg="mix" style="${pos(650,760,420)}" data-say="Mélange"><span class="tico ion">${iconSvg('bag','#1a1020',1)}</span><span class="tico ioff">${iconSvg('bag',A.butter)}</span>Mélange</div>
+    <div class="f btn peach seg" data-act="go" data-arg="calc" style="${pos(1100,760,420)}" data-say="Calcul"><span class="tico ion">${iconSvg('abacus','#1a1020',1)}</span><span class="tico ioff">${iconSvg('abacus',A.peach)}</span>Calcul</div>`,
+    {focus:'[data-arg=mix]', back:screenWake, actions:{repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
+  later(()=>say(speech), 500);
+}
+
+/* --- 3. Mission --- */
+const READ = ['son','syllabe','mot'];
+let flipStart = false;
+/* Première mission avec de la lecture : test discret. Le compagnon demande de l'aide pour des sons
+   de plus en plus avancés (ordre commun à la plupart des méthodes) et s'arrête dès qu'elle hésite. */
+const PALIERS = [
+  {t:'son', tg:['a','i','o','u'], pool:['a','i','o','u','é','e'], pass:'u/e'},
+  {t:'syllabe', c:['l','r','f','v','p'], v:['a','i','o','u'], pass:'ccv'},
+  {t:'syllabe', c:['m','t','n','d','b','ch'], v:['a','i','o','u','é'], pass:'d'},
+  {t:'son', tg:['ou','on','au','eu','an'], pool:['ou','on','au','eu','an','o','u','in'], pass:'an'},
+  {t:'son', tg:['in','oi','ai','gn'], pool:['in','oi','ai','gn','on','an','ou','eu'], pass:'ai'}];
+function startMission() {
+  const r = shuffle(READ), c = calcPicks(3);
+  const test = !store.placed && S.kind !== 'calc';
+  S.place = test ? {steps: S.kind==='read' ? [0,1,2,3,4] : [0,2,4], k:0, done:false} : null;
+  if (test) r[0] = r[1] = r[2] = 'P';
+  if (S.kind==='read') S.mission = test ? ['P','P','P','P','P'] : r.concat(shuffle(READ).slice(0,2));
+  else if (S.kind==='calc') S.mission = calcPicks(5);
+  else { flipStart = !flipStart; S.mission = flipStart ? [r[0],c[0],r[1],c[1],r[2]] : [c[0],r[0],c[1],r[1],c[2]]; }
+  S.res = []; S.i = 0; nextExercise();
+}
+const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; save(); };
+/* Après chaque séance : 2 séances sans faute => leçon suivante ; 2 séances difficiles => leçon précédente */
+function adapt() {
+  const ad = store.adapt || (store.adapt = {});
+  [['lect', LECONS, lecon, 'lecon'], ['calc', MATHS, leconMath, 'leconMath']].forEach(([k, list, cur, key])=>{
+    const rs = (S.res||[]).filter(x=>x.a===k); if (rs.length < 2) return;
+    const ok = rs.filter(x=>x.ok).length / rs.length, a = ad[k] || (ad[k] = {up:0, down:0});
+    if (ok === 1) { a.up++; a.down = 0; } else if (ok < .5) { a.down++; a.up = 0; } else { a.up = a.down = 0; }
+    const L = cur();
+    if (a.up >= 2 && L < list.length-1) { store[key] = list[L+1][0]; a.up = 0; }
+    if (a.down >= 2 && L > 0) { store[key] = list[L-1][0]; a.down = 0; }
+  });
+  save();
+}
+function nextExercise() {
+  if (S.i >= 5) { adapt(); return screenPacks(); }
+  let id = S.mission[S.i];
+  if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
+    S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
+  else { if (id === 'P') id = pick(READ); S.ex = GEN[id](); }
+  S.err = 0; renderExercise(S.ex);
+}
+
+const PICS = {
+  lune:['moon',A.lilac,'la lune'], livre:['book',A.mint,'le livre'], lettre:['mail',A.butter,'la lettre'], soleil:['sun',A.butter,'le soleil'],
+  pomme:['apple',A.pink,'la pomme'], poisson:['fish',A.peach,'le poisson'], balle:['ball',A.mint,'la balle'], bol:['bowl',A.mint,'le bol'],
+  cadeau:['gift',A.peach,'le cadeau'], cloche:['bell',A.butter,'la cloche'], 'cœur':['heart',A.pink,'le cœur'], 'gâteau':['cake',A.butter,'le gâteau'],
+  micro:['mic',A.peach,'le micro'], 'étoile':['star',A.butter,"l'étoile"], crayon:['pencil',A.butter,'le crayon'], chemise:['shirt',A.lilac,'la chemise'],
+  'école':['school',A.mint,"l'école"], cadenas:['lock',A.lilac,'le cadenas'],
+};
+/* ================= Lecture : progression Kit et Siam (Hachette, éd. 2024) ================= */
+/* Chaque leçon : id, graphèmes, mot(s)-repère(s). L'ordre est celui du sommaire du manuel. */
+const LECONS = [
+  ['a/é',['a','é'],'abricot / épée'], ['i/o',['i','o'],'pile / orange / pomme'], ['l',['l'],'lapin'], ['r',['r'],'robe'],
+  ['u/e',['u','e'],'tulipe / cerise'], ['f',['f'],'fée'], ['j',['j'],'jus'], ['ou',['ou'],'hibou'], ['v',['v'],'vélo'], ['p',['p'],'parapluie'],
+  ['ccv',[],'frites'], ['es/et',['es','et'],'volet'],
+  ['m',['m'],'main'], ['t',['t'],'tasse'], ['ch',['ch'],'cheminée'], ['b',['b'],'biberon'], ['n',['n'],'natte'], ['è',['è','ê','ë'],'chèvre / forêt / Noël'],
+  ['d',['d'],'dragon'], ['au',['au','eau'],'gaufre / chapeau'], ['on',['on','om'],'ballon / pompier'], ['eu',['eu'],'fleur / feu'],
+  ['s',['s'],'stylo'], ['s-z',['s'],'rose'], ['an',['an','am','en','em'],'tente / lampe'], ['c-k',['c'],'carotte'], ['c-s',['c'],'ciseaux'],
+  ['g',['g'],'gâteau'], ['g-j',['g'],'girafe'], ['in',['in','im','un','um'],'dauphin / parfum'], ['ph',['ph'],'photographe'],
+  ['z',['z'],'zèbre'], ['oi',['oi'],'roi'], ['gn',['gn'],'montagne'], ['k',['k','q','ch'],'kiwi / quille / orchidée'], ['ti',['ti'],'potion'],
+  ['e-è',['e'],'sel / escargot'], ['ai',['ai','ei','er','ez'],'lait / reine / potager'], ['ill',['ill','ail','eil','ouil','euil'],'billes'], ['oin',['oin','ouin'],'coin / pingouin'],
+  ['ain',['ain','ein','ym','yn'],'pain / ceinture / cymbales'], ['ui',['ui'],'nuit'], ['y',['y'],'cygne / tuyau'], ['ç',['ç','sc'],'scie / hameçon'],
+  ['œ',['œ','œu'],'œil / œuf'], ['ien',['ien'],'chien'], ['x',['x'],'taxi / xylophone'], ['w',['w'],'wapiti / wagon']];
+const LV = {}; LECONS.forEach((l,i)=>{ LV[l[0]] = i; });
+/* leçon atteinte : par défaut la fin de la période 2 (eu), réglable avec #lecon=xx */
+/* Sans réglage : niveau supposé d'après le mois de l'année scolaire (sept. = 0 … juin = 9, été = début) */
+const moisCP = () => { const m = new Date().getMonth(); return m >= 8 ? m-8 : m <= 5 ? m+4 : 0; };
+const LECON_MOIS = ['u/e','p','n','eu','s-z','g-j','oi','ai','ain','w'];
+const lecon = () => { const v = store.lecon; return LV[v]!=null ? LV[v] : LV[LECON_MOIS[moisCP()]]; };
+
+/* Niveau d'un mot = la leçon la plus avancée qu'il demande (null si illisible pour la méthode). */
+const VOY = 'aeiouyéèêëàâîïôûœ';
+const isV = ch => ch && VOY.indexOf(ch) >= 0;
+function motNiveau(w) {
+  w = w.toLowerCase().replace(/[âà]/g,'a').replace(/[îï]/g,'i').replace(/ô/g,'o').replace(/û/g,'u');
+  let i = 0, lv = 0; const n = w.length;
+  const up = k => { const v = LV[k]; if (v == null) throw 0; if (v > lv) lv = v; };
+  const nasal = j => !isV(w[j]) && w[j] !== 'n' && w[j] !== 'm';
+  try {
+    while (i < n) {
+      const r = w.slice(i), c = w[i], nx = w[i+1];
+      if (i === n-2 && (r === 'es' || r === 'et') && i > 0) { up('es/et'); i += 2; continue; }
+      if (i === n-2 && (r === 'er' || r === 'ez') && i > 0) { up('ai'); i += 2; continue; }
+      if (i === n-1 && i > 0 && 'stdpx'.indexOf(c) >= 0 && !(c === 's' && false)) { up('es/et'); i++; continue; }
+      let m;
+      if ((m = /^(ouil|euil|ill|ail|eil)/.exec(r)) && (m[1] !== 'ill' || i > 0)) { up('ill'); i += m[1].length; continue; }
+      if (/^ien/.test(r) && nasal(i+3)) { up('ien'); i += 3; continue; }
+      if (/^(oin|ouin)/.test(r)) { up('oin'); i += r[1]==='u'?4:3; continue; }
+      if (/^(ain|ein)/.test(r) && nasal(i+3)) { up('ain'); i += 3; continue; }
+      if (/^eau/.test(r)) { up('au'); i += 3; continue; }
+      if (/^œu/.test(r)) { up('œ'); i += 2; continue; }
+      if (/^(au|ou|eu|oi|ui|ai|ei|ch|ph|gn|qu)/.test(r)) {
+        const g = r.slice(0,2); up({au:'au',ou:'ou',eu:'eu',oi:'oi',ui:'ui',ai:'ai',ei:'ai',ch:'ch',ph:'ph',gn:'gn',qu:'k'}[g]); i += 2; continue; }
+      if (/^(on|om)/.test(r) && nasal(i+2)) { up('on'); i += 2; continue; }
+      if (/^(an|am|en|em)/.test(r) && nasal(i+2)) { up('an'); i += 2; continue; }
+      if (/^(in|im|un|um|yn|ym)/.test(r) && nasal(i+2)) { up(c==='y'?'ain':'in'); i += 2; continue; }
+      if (/^ti[aoe]/.test(r) && i > 0) { up('ti'); i += 2; continue; }
+      if (isV(c)) {
+        const v = {a:'a/é','é':'a/é',i:'i/o',o:'i/o',u:'u/e','è':'è','ê':'è','ë':'è',y:'y','œ':'œ'}[c];
+        if (c === 'e') {
+          const a1 = w[i+1], a2 = w[i+2];
+          if (i === n-1) { up('u/e'); i++; continue; }
+          if (a1 && a2 && !isV(a1) && !isV(a2) && !(a1 !== a2 && 'lr'.indexOf(a2) >= 0) ) { up('e-è'); i++; continue; }
+          if (a1 && !isV(a1) && i+2 === n && 'stdpz'.indexOf(a1) < 0) { up('e-è'); i++; continue; }
+          up('u/e'); i++; continue; }
+        up(v); i++; continue; }
+      if (c === 'h') { i++; continue; }
+      const dbl = nx === c ? 2 : 1;
+      if (c === 's') up(isV(w[i-1]) && isV(w[i+1]) && dbl === 1 ? 's-z' : 's');
+      else if (c === 'c') up('eiyéèê'.indexOf(nx) >= 0 ? 'c-s' : 'c-k');
+      else if (c === 'g') up('eiyéèê'.indexOf(nx) >= 0 ? 'g-j' : 'g');
+      else if (c === 'ç') up('ç');
+      else up({l:'l',r:'r',f:'f',j:'j',v:'v',p:'p',m:'m',t:'t',b:'b',n:'n',d:'d',z:'z',k:'k',x:'x',w:'w'}[c]);
+      const after = w[i+dbl]; if ((after === 'l' || after === 'r') && after !== c && i+dbl < n-0 && isV(w[i+dbl+1])) up('ccv');
+      i += dbl;
+    }
+  } catch(e) { return null; }
+  return lv;
+}
+
+/* Banque de mots (sans article). Le niveau est calculé, rien à tenir à jour à la main. */
+const MOTS = ('lire rire rue lila rôle ira ' +
+  'fée fil file four fou foule joli jolie jus joue jour loupe roue roule ' +
+  'vélo vole vue rive lave vie ravi olive louve avion livre vivre ' +
+  'papa pile purée pull pou poule pur parole épée pipe lapin pirate ' +
+  'frite trou plume prune bravo arbre fleur ' +
+  'volet poulet jouet filet ' +
+  'ami mal mur mule lime rime mari moule mamie pomme fumée rame ' +
+  'tortue tomate tulipe tirelire patte tapis moto rapide pâte ' +
+  'chat chou vache ruche mouche niche riche bouche cheval chéri ' +
+  'bébé bol balle robe bulle boule bobo biberon barbe ' +
+  'lune une natte menu minute numéro nature ' +
+  'mère père frère chèvre rêve tête fête forêt bête fève élève ' +
+  'dé date dame malade dodo domino dune dur idée ride radis madame ' +
+  'auto chapeau bateau rideau taureau beau peau eau marteau poteau taupe épaule jaune chaud ' +
+  'ballon bouton mouton melon pompon nombre ombre rond monde ronde jupon lion bonbon pont ' +
+  'feu jeu bleu peur beurre cheveu neveu meuble peluche deux ' +
+  'sac stylo salade sapin rose valise tente lampe enfant maman ' +
+  'carotte canard café gâteau girafe lapin dauphin parfum ' +
+  'zèbre roi poire montagne kiwi potion lait reine billes coin pain nuit chien taxi').split(' ');
+const MOTS_LV = {}; MOTS.forEach(w=>{ const l = motNiveau(w); if (l != null) MOTS_LV[w] = l; });
+
+/* Comment dire un graphème : le son, ou la lettre + son mot-repère */
+const GSAY = {a:'a',é:'é',i:'i',o:'o',u:'u',e:'e',ou:'ou',au:'au',eau:'eau',on:'on',om:'om',eu:'eu',è:'è',ê:'è',ë:'è',
+  an:'an',am:'am',en:'en',em:'em',in:'in',oi:'oi',ui:'ui',ai:'ai',ei:'ei'};
+const REP = {ail:'éventail', eil:'soleil', ouil:'grenouille', euil:'feuille', ez:'nez', e:'cerise'};
+LECONS.forEach(l=>{ const ws = l[2].split(' / '); l[1].forEach((g,k)=>{ if (REP[g]) return; const hit = ws.filter(w=>w.toLowerCase().indexOf(g)>=0)[0]; REP[g] = hit || ws[Math.min(k, ws.length-1)]; }); });
+const gSay = g => GSAY[g] ? `${GSAY[g]}, comme dans ${REP[g]}` : `${g}, comme dans ${REP[g]}`;
+/* graphèmes connus (sans doublons de son trop rares) */
+const known = () => { const out = []; LECONS.slice(0, lecon()+1).forEach(l=>l[1].forEach(g=>{ if (out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out; };
+const recent = () => { const out = []; LECONS.slice(Math.max(0,lecon()-5), lecon()+1).forEach(l=>l[1].forEach(g=>{ if(out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out.length ? out : known(); };
+const GL = {}; LECONS.forEach(l=>l[1].forEach(g=>{ if (GL[g]==null) GL[g] = l[0]; }));
+const SV = ['a','é','i','o','u','ou','au','on','eu','è','an','in','oi'];
+const SC = ['l','r','f','j','v','p','m','t','ch','b','n','d','s','g','z'];
+const COLS = [A.peach, A.mint, A.lilac, A.butter];
+const OBJS = [['fish',A.peach,'poissons'],['star',A.butter,'étoiles'],['apple',A.pink,'pommes'],['ball',A.mint,'balles']];
+const numOpts = (n, lo, hi) => shuffle([n].concat(shuffle([n-2,n-1,n+1,n+2].filter(v=>v>=lo&&v<=hi)).slice(0,3)));
+
+/* barres de dizaines + unités (centrées sur cx) */
+const rods = (d, u, cx, y, col) => { col = col || A.peach; const w = d*46 + (u?20+Math.ceil(u/5)*40:0); let x = cx - w/2, h = '';
+  for (let i=0;i<d;i++) { h += `<div class="rod" style="left:${x+i*46}px;top:${y}px;background:${col}">${range(10).map(()=>'<i></i>').join('')}</div>`; }
+  x += d*46 + 20;
+  for (let i=0;i<u;i++) h += `<div class="unit" style="left:${x+Math.floor(i/5)*40}px;top:${y+(i%5)*44}px;background:${col}"></div>`;
+  return h; };
+const bigOpts = (n, alt) => { const c = [alt, n+1, n-1, n+10, n-10].filter((v,i,a)=>v!==n && v>=0 && v<=120 && a.indexOf(v)===i); return shuffle([n].concat(c.slice(0,3))); };
+const GEN = {
+  son(P) {
+    const tg = pick(P ? P.tg : recent()), pool = (P ? P.pool : known()).filter(g=>g!==tg);
+    const opts = shuffle([tg].concat(shuffle(pool).slice(0,3)));
+    return { track:GL[tg], color:A.mint, prompt:'Écoute le son.<br>Quelles lettres l’écrivent ?',
+      speech:`Écoute : ${gSay(tg)}. Quelles lettres font ce son ? Touche les lettres pour les écouter.`,
+      visual:`<div class="f round fill big2" data-act="speak" data-say="${gSay(tg)}" style="${pos(840,220,240,240)}">${iconSvg('speaker','#000',1)}</div>`,
+      opts: opts.map(g=>({html:`<div class="t" style="font-size:${g.length>2?96:120}px">${g}</div>`, say:gSay(g), good:g===tg})),
+      hint1:()=>`Écoute encore : ${gSay(tg)}. Essaie encore !`,
+      hint2:()=>`Ce sont les lettres ${tg.split('').join(', ')}. Trouve-les !` };
+  },
+  syllabe(P) {
+    const K = known(), cs = P ? P.c : SC.filter(c=>K.indexOf(c)>=0), vs0 = P ? P.v : SV.filter(v=>K.indexOf(v)>=0);
+    const cons = pick(cs.length ? cs : ['l']), voy = pick(vs0), good = cons+voy;
+    const vs = shuffle(vs0.filter(v=>v!==voy)), c2 = shuffle(cs.filter(c=>c!==cons))[0] || cons;
+    const opts = shuffle([good, cons+vs[0], cons+(vs[1]||vs[0]), c2+voy].filter((x,i,a)=>a.indexOf(x)===i));
+    const fs = Math.max(cons.length + voy.length, 2) > 3 ? 96 : 120;
+    return { track:(LV[GL[cons]]>LV[GL[voy]]?GL[cons]:GL[voy]), color:A.mint, prompt:'Assemble les lettres.<br>Quelle syllabe ça fait ?',
+      speech:`Écoute : ${gSay(cons)}. Et ${gSay(voy)}. Ensemble, ça fait quelle syllabe ?`,
+      visual:`<div id="l1" class="f letter" data-act="speak" data-say="${gSay(cons)}" style="${pos(560,195,200,220)}color:${A.peach};font-size:${cons.length>1?120:170}px">${cons}</div>
+        <div id="lp" class="big" style="${pos(760,230,100)}font-size:130px;color:${A.dim}">+</div>
+        <div id="l2" class="f letter" data-act="speak" data-say="${gSay(voy)}" style="${pos(860,195,200,220)}color:${A.butter};font-size:${voy.length>1?120:170}px">${voy}</div>
+        <div id="le" class="big" style="${pos(1060,230,100)}font-size:130px;color:${A.dim}">=</div>
+        <div class="abs qbox" style="${pos(1180,210,180,190)}"><div class="big" style="${pos(0,10,168)}font-size:130px">?</div></div>`,
+      opts: opts.map(s=>({html:`<div class="t" style="font-size:${s.length>3?84:fs}px">${s}</div>`, say:s, good:s===good})),
+      hint1:()=>{ $('lp').style.opacity=0; $('l1').style.left='650px'; $('l2').style.left='770px';
+        return `Colle les lettres et lis-les ensemble, sans t'arrêter. Essaie encore !`; },
+      hint2:()=>`Ça fait « ${good} ». Trouve « ${good} ».` };
+  },
+  mot() {
+    const L = lecon(), pool = Object.keys(MOTS_LV).filter(w=>MOTS_LV[w]<=L);
+    const fresh = pool.filter(w=>MOTS_LV[w]>=L-5);
+    const good = pick(fresh.length && Math.random()<.65 ? fresh : pool);
+    const near = shuffle(pool.filter(w=>w!==good && (w[0]===good[0] || Math.abs(w.length-good.length)<=1)));
+    const others = near.concat(shuffle(pool.filter(w=>w!==good && near.indexOf(w)<0))).slice(0,3);
+    const opts = shuffle([good].concat(others));
+    return { track:LECONS[MOTS_LV[good]][0], color:A.mint, prompt:'Écoute le mot.<br>Trouve-le !',
+      speech:`Écoute bien : ${good}. Trouve le mot ${good}. Touche un mot pour l'écouter.`,
+      visual:`<div class="f round fill big2" data-act="speak" data-say="${good}" style="${pos(840,220,240,240)}">${iconSvg('speaker','#000',1)}</div>`,
+      opts: opts.map(w=>({html:`<div class="t" style="font-size:${w.length<=4?84:w.length===5?70:w.length===6?60:52}px">${w}</div>`, say:w, good:w===good})),
+      hint1:()=>`Écoute encore : ${good}. Lis chaque mot doucement. Essaie encore !`,
+      hint2:()=>`Le mot ${good} commence par la lettre ${good.charAt(0)}. Trouve-le !` };
+  },
+  compter(P) {
+    P = P || {lo:3,hi:10}; const n = rnd(P.lo,P.hi), o = pick(OBJS);
+    const cells = shuffle(range(18)).slice(0,n);
+    const objs = cells.map(c=>{ const col=c%6, row=Math.floor(c/6); return {x:400+col*185+rnd(0,60), y:185+row*120+rnd(0,20)}; });
+    return { track:'compter', color:A.peach, prompt:`Combien de ${o[2]} ?`,
+      speech:`Combien y a-t-il de ${o[2]} ?`,
+      visual: objs.map(p=>`<div class="obj cnt" style="${pos(p.x,p.y,100,100)}">${iconSvg(o[0],o[1])}</div>`).join(''),
+      opts: numOpts(n,1,12).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>{ all('.cnt').forEach((el,i)=>{ const r=Math.floor(i/5), c=i%5; el.style.left=(660+c*130)+'px'; el.style.top=(210+r*150)+'px'; });
+        return `Je les range par 5. Compte avec ton doigt. Essaie encore !`; },
+      hint2:()=>`Il y a ${n} ${o[2]}. Trouve le ${n}.` };
+  },
+  ajouter(P) {
+    P = P || {hi:10}; let a, b;
+    if (P.over) { a = rnd(5,9); b = rnd(11-a, 9); } else { a = rnd(1,5); b = rnd(1, Math.min(5, P.hi-a)); }
+    const n = a+b, o = pick(OBJS);
+    const o2 = OBJS[(OBJS.indexOf(o)+1)%4];
+    let vis = '';
+    const W = a+b > 10 ? 62 : 96;
+    for (let i=0;i<a;i++) vis += `<div class="obj addA" style="${pos(900-a*W+i*W,230,W-10,W-10)}">${iconSvg(o[0],o[1])}</div>`;
+    for (let i=0;i<b;i++) vis += `<div class="obj addB" style="${pos(1060+i*W,230,W-10,W-10)}">${iconSvg(o[0],o2[1])}</div>`;
+    vis += `<div id="plus" class="big" style="${pos(940,200,120)}font-size:120px;color:${A.dim}">+</div>
+      <div class="big" style="${pos(360,380,1200)}font-size:120px">${a} + ${b} = <span style="color:${A.mint}">?</span></div>`;
+    return { track:'ajouter', color:A.peach, prompt:'Ça fait combien en tout ?',
+      speech:`${a} ${o[2]}, et encore ${b}. Ça fait combien en tout ?`,
+      visual:vis,
+      opts: numOpts(n,1,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>{ $('plus').style.opacity=0; const els=all('.addA').concat(all('.addB')), x0=960-els.length*W/2;
+        els.forEach((el,i)=>{ el.style.left=(x0+i*W)+'px'; }); return `Mets-les tous ensemble et compte-les. Essaie encore !`; },
+      hint2:()=>`${a} et ${b}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  comparer(P) {
+    const big = Math.random()<.5, ns = shuffle(range(P.hi+1).slice(1)).slice(0,4), good = big ? Math.max.apply(null,ns) : Math.min.apply(null,ns);
+    const w = big ? 'le plus grand' : 'le plus petit';
+    return { color:A.peach, prompt:`Quel est ${w} nombre ?`, speech:`Quel est ${w} nombre ? Touche un nombre pour l'écouter.`,
+      visual:`<div class="big" style="${pos(360,250,1200)}font-size:110px;color:${big?A.butter:A.mint}">${big?'+ grand':'+ petit'}</div>`,
+      opts: ns.map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===good})),
+      hint1:()=>`Compte dans ta tête : 1, 2, 3… Le ${big?'plus grand arrive en dernier':'plus petit arrive en premier'}. Essaie encore !`,
+      hint2:()=>`C'est ${good}. Trouve le ${good}.` };
+  },
+  compter20(P) {
+    const n = rnd(P.lo,P.hi), o = pick(OBJS);
+    let vis = `<div class="abs panel2" style="${pos(560,175,800,250)}"></div>`;
+    for (let i=0;i<20;i++){ const c=i%10, r=Math.floor(i/10); vis += i<n ? `<div class="obj cnt" style="${pos(585+c*76,195+r*110,66,66)}">${iconSvg(o[0],o[1])}</div>` : `<div class="cell s empty" style="left:${589+c*76}px;top:${199+r*110}px"></div>`; }
+    return { color:A.peach, prompt:`Combien de ${o[2]} ?`, speech:`Combien y a-t-il de ${o[2]} ? Une rangée pleine, c'est une dizaine.`,
+      visual:vis, opts: numOpts(n,10,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`La rangée du haut est pleine : ça fait 10. Compte la suite : 11, 12… Essaie encore !`,
+      hint2:()=>`Il y en a ${n}. Trouve le ${n}.` };
+  },
+  dizaines(P) {
+    const d = rnd(1, Math.floor(P.hi/10)), u = rnd(0, 9), n = Math.min(P.hi, d*10+u), uu = n-d*10;
+    return { color:A.peach, prompt:'Quel nombre ça fait ?', speech:`Chaque barre, c'est une dizaine. Les ronds tout seuls, ce sont les unités. Quel nombre ça fait ?`,
+      visual: rods(d, uu, 960, 175), opts: bigOpts(n, uu*10+d).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Compte les barres de 10 en 10 : 10, 20… puis ajoute les ronds. Essaie encore !`,
+      hint2:()=>`${d} dizaine${d>1?'s':''} et ${uu} unité${uu>1?'s':''}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  doubles() {
+    const a = rnd(1,10), n = 2*a, o = pick(OBJS); let vis = '';
+    for (let i=0;i<a;i++) { vis += `<div class="obj" style="${pos(560+(i%5)*72,190+Math.floor(i/5)*72,62,62)}">${iconSvg(o[0],o[1])}</div>`;
+      vis += `<div class="obj" style="${pos(1010+(i%5)*72,190+Math.floor(i/5)*72,62,62)}">${iconSvg(o[0],o[1])}</div>`; }
+    vis += `<div class="big" style="${pos(360,380,1200)}font-size:110px">${a} + ${a} = <span style="color:${A.mint}">?</span></div>`;
+    return { color:A.peach, prompt:'Le double, ça fait combien ?', speech:`${a} plus ${a}. Le double de ${a}, ça fait combien ?`,
+      visual:vis, opts: numOpts(n,2,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Compte tous les ${o[2]}, des deux côtés. Essaie encore !`, hint2:()=>`${a} plus ${a}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  plusdiz() {
+    const a = rnd(11,59), t = 10*rnd(1, Math.min(3, Math.floor((99-a)/10))), n = a+t;
+    return { color:A.peach, prompt:'Ajoute les dizaines.', speech:`${a} plus ${t}. Ça fait combien ?`,
+      visual: rods(Math.floor(a/10), a%10, 760, 175) + rods(t/10, 0, 1240, 175, A.mint) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} + ${t} = <span style="color:${A.mint}">?</span></div>`,
+      opts: bigOpts(n, a+t/10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Les unités ne bougent pas. Ajoute seulement les dizaines : ${Math.floor(a/10)} dizaines et ${t/10} de plus. Essaie encore !`,
+      hint2:()=>`${a} plus ${t}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  ajouter100() {
+    const a = rnd(12,59), b = rnd(11, Math.min(39, 99-a)), n = a+b;
+    return { color:A.peach, prompt:'Ça fait combien en tout ?', speech:`${a} plus ${b}. Ça fait combien ?`,
+      visual: rods(Math.floor(a/10), a%10, 760, 175) + rods(Math.floor(b/10), b%10, 1240, 175, A.mint) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} + ${b} = <span style="color:${A.mint}">?</span></div>`,
+      opts: bigOpts(n, n%10===0?n-10:n+10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Ajoute les dizaines ensemble, puis les unités. Si les unités font plus de 10, ça fait une dizaine de plus. Essaie encore !`,
+      hint2:()=>`${a} plus ${b}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  soustraire(P) {
+    const a = rnd(4, P.hi), b = rnd(1, Math.min(a-1, 9)), n = a-b, o = pick(OBJS), W = a > 10 ? 64 : 96; let vis = '';
+    for (let i=0;i<a;i++) vis += `<div class="obj${i>=n?' gone':''}" style="${pos(960-a*W/2+i*W,220,W-10,W-10)}">${iconSvg(o[0],o[1])}</div>`;
+    vis += `<div class="big" style="${pos(360,380,1200)}font-size:110px">${a} − ${b} = <span style="color:${A.mint}">?</span></div>`;
+    return { color:A.peach, prompt:'Combien en reste-t-il ?', speech:`Il y a ${a} ${o[2]}. On en enlève ${b}. Combien en reste-t-il ?`,
+      visual:vis, opts: numOpts(n,0,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>{ all('.gone').forEach(el=>{ el.style.opacity=0; }); return `J'enlève les ${o[2]} barrés. Compte ceux qui restent. Essaie encore !`; },
+      hint2:()=>`${a} moins ${b}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  soustraire100() {
+    const a = 10*rnd(2,9) + rnd(0,4), b = rnd(5,9), n = a-b;
+    return { color:A.peach, prompt:'Combien en reste-t-il ?', speech:`${a} moins ${b}. Ça fait combien ?`,
+      visual: rods(Math.floor(a/10), a%10, 960, 175) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} − ${b} = <span style="color:${A.mint}">?</span></div>`,
+      opts: bigOpts(n, n+10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Il n'y a pas assez d'unités : casse une dizaine en 10 unités, puis enlève ${b}. Essaie encore !`,
+      hint2:()=>`${a} moins ${b}, ça fait ${n}. Trouve le ${n}.` };
+  },
+  moitie() {
+    const h = rnd(1,10), n = 2*h, o = pick(OBJS); let vis = '';
+    for (let i=0;i<n;i++) vis += `<div class="obj" style="${pos(960-Math.min(n,10)*36+(i%10)*72,190+Math.floor(i/10)*80,62,62)}">${iconSvg(o[0],o[1])}</div>`;
+    vis += `<div class="big" style="${pos(360,400,1200)}font-size:90px">La moitié de ${n} ?</div>`;
+    return { color:A.peach, prompt:'Partage en deux parts égales.', speech:`On partage ${n} ${o[2]} en deux parts égales. Combien dans chaque part ?`,
+      visual:vis, opts: numOpts(h,1,12).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===h})),
+      hint1:()=>`Quel nombre, ajouté à lui-même, fait ${n} ? Essaie encore !`, hint2:()=>`${h} plus ${h}, ça fait ${n}. La moitié, c'est ${h}.` };
+  },
+  probleme() {
+    const nm = CP().name, k = rnd(0,2); let a, b, n, txt, o;
+    if (k===0) { a = rnd(3,9); b = rnd(2,9); n = a+b; o = OBJS[0]; txt = `${nm} a ${a} poissons. Tu lui en donnes ${b}. Combien en a-t-il maintenant ?`; }
+    else if (k===1) { a = rnd(6,15); b = rnd(2,Math.min(5,a-1)); n = a-b; o = OBJS[3]; txt = `${nm} a ${a} balles. Il en perd ${b}. Combien lui en reste-t-il ?`; }
+    else { a = rnd(3,9); b = rnd(3,9); n = a+b; o = OBJS[1]; txt = `Il y a ${a} étoiles jaunes et ${b} étoiles roses. Combien d'étoiles en tout ?`; }
+    return { color:A.peach, prompt:'Écoute l’histoire.', speech:txt,
+      visual:`<div class="abs" style="${pos(560,200,800)}font-size:46px;line-height:1.35;color:${A.ink}">${txt}</div>`,
+      opts: numOpts(n,0,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      hint1:()=>`Écoute encore : ${txt} Tu peux compter sur tes doigts. Essaie encore !`, hint2:()=>`Ça fait ${n}. Trouve le ${n}.` };
+  },
+  dix() {
+    const n = rnd(3,9), m = 10-n;
+    let vis = `<div class="abs panel2" style="${pos(672,157,588,246)}"></div>`;
+    for (let i=0;i<10;i++){ const c=i%5, r=Math.floor(i/5); vis += `<div class="cell ${i<n?'full':'empty'}" style="left:${690+c*114}px;top:${175+r*114}px"></div>`; }
+    vis += `<div class="big" style="${pos(360,420,1200)}font-size:110px">${n} + <span style="color:${A.mint}">?</span> = 10</div>`;
+    return { track:'dix', color:A.peach, prompt:'Combien pour faire 10 ?',
+      speech:`Il y a ${n} ronds. Combien en manque-t-il pour faire 10 ?`,
+      visual:vis,
+      opts: numOpts(m,1,9).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===m})),
+      hint1:()=>{ all('.cell.empty').forEach(el=>el.classList.add('hint')); return 'Compte les cases vides. Essaie encore !'; },
+      hint2:()=>`Il manque ${m}. Trouve le ${m}.` };
+  },
+};
+
+/* ================= Calcul : progression CP (programme 2024, repères Éduscol) ================= */
+/* id, période, intitulé court, intitulé long, générateur, paramètres */
+const MATHS = [
+  ['n10',1,'Jusqu’à 10','Dénombrer jusqu’à 10','compter',{lo:3,hi:10}],
+  ['cmp',1,'Comparer','Comparer deux quantités','comparer',{hi:10}],
+  ['add10',1,'+ jusqu’à 10','Additionner, résultat jusqu’à 10','ajouter',{hi:10}],
+  ['n20',1,'Jusqu’à 20','Dénombrer jusqu’à 20 avec la dizaine','compter20',{lo:11,hi:20}],
+  ['add20',1,'+ qui passe 10','Additionner en passant la dizaine (7 + 6)','ajouter',{hi:18,over:true}],
+  ['dix',2,'Compléments à 10','Combien pour faire 10 ?','dix',{}],
+  ['du59',2,'Dizaines jusqu’à 59','Dizaines et unités jusqu’à 59','dizaines',{hi:59}],
+  ['dbl',2,'Doubles','Les doubles jusqu’à 10 + 10','doubles',{}],
+  ['du99',3,'Jusqu’à 100','Dizaines et unités jusqu’à 99','dizaines',{hi:99}],
+  ['plus10',3,'+ des dizaines','Ajouter des dizaines (13 + 20)','plusdiz',{}],
+  ['add100',3,'+ jusqu’à 100','Additionner deux nombres jusqu’à 100','ajouter100',{}],
+  ['moins',4,'Soustraire','Retirer, chercher une partie (jusqu’à 20)','soustraire',{hi:20}],
+  ['moins100',4,'− jusqu’à 100','Soustraire en cassant une dizaine','soustraire100',{}],
+  ['moitie',5,'Moitiés','Les moitiés des nombres pairs jusqu’à 20','moitie',{}],
+  ['pb',5,'Problèmes','Petits problèmes racontés','probleme',{}]];
+const MV = {}; MATHS.forEach((m,i)=>{ MV[m[0]] = i; });
+const MATH_MOIS = ['n10','add10','dix','du59','du99','add100','moins','moins100','moitie','pb'];
+const leconMath = () => { const v = store.leconMath; return MV[v]!=null ? MV[v] : MV[MATH_MOIS[moisCP()]]; };
+MATHS.forEach(m=>{ GEN['m:'+m[0]] = () => { const ex = GEN[m[4]](m[5]); ex.track = m[0]; return ex; }; });
+/* n exercices de calcul : surtout les 3 dernières leçons vues */
+const calcPicks = n => { const L = leconMath(), out = [];
+  for (let k=0;k<n;k++) { const i = Math.random()<.65 ? rnd(Math.max(0,L-2), L) : rnd(0, L); out.push('m:'+MATHS[i][0]); }
+  return out; };
+
+function renderExercise(ex) {
+  const tileH = ex.big ? 270 : 230, tileY = 870 - tileH;
+  const dots = range(5).map(i=>`<div class="dot${i<S.i?' on':''}${i===S.i?' now':''}" style="left:${1300+i*58}px;top:73px"></div>`).join('');
+  const tiles = ex.opts.map((o,i)=>`<div class="f sel2 tile ans" data-act="ans" data-arg="${i}" data-say="${o.say}"
+      style="${pos(380+i*300,tileY,270,tileH)}border-color:${COLS[i]};color:${COLS[i]}">${o.html}<div class="chk">${iconSvg('check','#000',1)}</div><div class="okb">OK ?</div></div>`).join('');
+  show(`<div class="layer bgex"></div><div class="abs panel" style="${pos(350,160,1220,420)}"></div>
+    ${backBtn()}${speakBtn(180,40)}
+    <div class="abs prompt" style="${pos(320,40,960)}color:${ex.color}">${ex.prompt}</div>${dots}
+    ${ex.visual}${tiles}
+    ${compDiv(40,560,230,'open','','breathe')}
+    ${bubble('bub',30,410,310,'',null,true)}`,
+    {focus:'.ans', back:()=>{ hush(); screenRoom(); }, actions:{
+      back:()=>{ hush(); screenRoom(); },
+      repeat:()=>say(ex.speech),
+      speak:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
+      ans:(i,el)=>answer(+i, el) }});
+  later(()=>say(ex.speech), 350);
+}
+
+const PRAISE = ['Bravo !','Super !','Génial !','Bien joué !',"Oui, c'est ça !"];
+function answer(i, el) {
+  const ex = S.ex, o = ex.opts[i];
+  disarm();
+  if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; save(); }
+  if (o.good && S.ex.palier == null && ex.track) S.res.push({a: MV[ex.track]!=null ? 'calc' : 'lect', ok: !S.err});
+  if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
+    store.lecon = PALIERS[ex.palier].pass; S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
+  if (!o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
+    const k = S.place.k; placeEnd(k ? PALIERS[S.place.steps[k-1]].pass : 'i/o'); }
+  if (o.good) {
+    busy = true; el.classList.remove('pulse'); el.classList.add('good'); el.style.background = COLS[i];
+    sfx.good(); const p = pick(PRAISE); setMood('happy','up','hop2'); setBubble(p, A.mint); say(p);
+    sparkle(parseInt(el.style.left,10)+135, parseInt(el.style.top,10)+60, 6);
+    const d = all('.dot')[S.i]; if (d) d.classList.add('on');
+    later(()=>{ S.i++; nextExercise(); }, 2000);
+  } else {
+    S.err++; el.classList.add('off'); sfx.oops();
+    setMood('open','', 'wiggle'); setBubble('Presque !', A.lilac);
+    const speech = S.err === 1 ? ex.hint1(o.say) : ex.hint2();
+    if (S.err >= 2) all('.ans').forEach((t,k)=>{ if(ex.opts[k].good) t.classList.add('pulse'); });
+    say(speech);
+    if (cur === el) { const next = focusables().filter(f=>f.classList.contains('ans'))[0]; setFocus(next, true); }
+  }
+}
+
+/* --- 4. Les paquets de cartes --- */
+const rollRarity = luck => { const t = luck ? {rare:70,epique:24,legendaire:6} : {commune:70,rare:22,epique:7,legendaire:1};
+  let x = Math.random()*100; for (const k in t) { x -= t[k]; if (x < 0) return k; } return 'rare'; };
+const drawPack = () => { const out=[];
+  for (let s=0;s<3;s++) { const r = rollRarity(s===2);
+    let pool = GIFT_IDS.filter(id=>GIFTS[id].r===r && !has(out,id));
+    const fresh = pool.filter(id=>!owns(id)); if (fresh.length && Math.random()<.75) pool = fresh;
+    if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id));
+    out.push(pick(pool)); }
+  return out; };
+const PACKS = [['peach','Paquet pêche'],['mint','Paquet menthe'],['lilac','Paquet lilas']];
+function screenPacks() {
+  const speech = `Bravo${NOM()}, mission réussie ! Choisis un paquet de cartes.`;
+  const stars = range(5).map(i=>`<div class="abs starpop" style="${pos(560+i*100,140,80,80)}-webkit-animation-delay:${i*.12}s;animation-delay:${i*.12}s">${iconSvg('star',A.butter)}</div>`).join('');
+  const packs = PACKS.map((p,i)=>`<div class="f pack p-${p[0]}" id="pk${i}" data-act="pack" data-arg="${i}" data-say="${p[1]}" style="${pos(230+i*420,260,300,440)}">
+      <div class="foil"></div><div class="pemb">${compSvg(cid(),'happy','up',[])}</div><div class="plab">3 cartes</div></div>`).join('');
+  show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.mint}">Mission réussie !</div>${stars}
+    ${packs}<div class="abs small" id="ptxt" style="${pos(0,770,1600)}text-align:center;font-size:42px;color:${A.peach}">Choisis un paquet</div>`,
+    {focus:'#pk1', actions:{pack:i=>openPack(+i)}});
+  sfx.gift(); confetti(50); later(()=>say(speech), 400);
+}
+function openPack(i) {
+  busy = true; hush(); disarm();
+  S.drawn = drawPack();
+  S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
+  PACKS.forEach((p,k)=>{ if(k!==i){ $('pk'+k).style.opacity=0; } });
+  const pk = $('pk'+i); pk.classList.remove('focus'); pk.style.left='650px'; $('ptxt').innerHTML = 'On ouvre…';
+  later(()=>pk.classList.add('shake'), 600);
+  later(()=>{ sfx.rip(); pk.classList.add('ripped'); }, 1700);
+  later(()=>{ pk.style.display='none'; revealCards(); }, 2200);
+}
+function revealCards() {
+  const ids = S.drawn;
+  scr.insertAdjacentHTML('beforeend', ids.map((id,k)=>`<div class="f card" id="cd${k}" data-act="play" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(650,280,300,420)}opacity:0">
+      <div class="inner">${cardBack()}</div></div>`).join(''));
+  later(()=>{ ids.forEach((id,k)=>{ const c=$('cd'+k); c.style.opacity=1; c.style.left=(250+k*400)+'px'; c.style.top='250px'; }); }, 60);
+  let t = 1000;
+  ids.forEach((id,k)=>{
+    const r = GIFTS[id].r;
+    later(()=>{ const c=$('cd'+k), inn=c.querySelector('.inner'); inn.classList.add('flipping');
+      later(()=>{ inn.innerHTML = cardFace(id); c.classList.add('up','r-'+r); inn.classList.remove('flipping');
+        sfx.card(r); if (RAR[r].n>=3) sparkle(400+k*400, 460, 10); if (r==='legendaire') confetti(70);
+        say(`${RAR[r].label} ! ${GIFTS[id].art}${store.cards[id]>1?', encore une':''} !`); }, 260);
+    }, t);
+    t += r==='commune' ? 1600 : 2400;
+  });
+  later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';
+    setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+200);
+  actions.play = id => { hush(); sfx.pop(); S.gift = id; S.snack = false; screenPlay(); };
+}
+
+/* --- 5. Albums : un par type de cadeau --- */
+function screenAlbum(type) {
+  type = type || 'miam'; const T = TYPES[type];
+  const ids = GIFT_IDS.filter(id=>GIFTS[id].type===type), n = ids.filter(owns).length;
+  const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(560+i*330,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}</div>`).join('');
+  const cards = ids.map((id,k)=>`<div class="card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}" style="${pos(130+(k%5)*275,175+Math.floor(k/5)*350,245,330)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`).join('');
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.peach}">Album</div>${tabs}
+    <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
+    {focus:`.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k)}});
+  say(`${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Ce qui se mange disparaît quand on l’utilise.':''}`);
+}
+
+/* --- 6. On joue avec le cadeau --- */
+const GIFT_HOME = [950,560,180];
+function screenPlay() {
+  const id = S.gift, G = GIFTS[id];
+  S.plays = 0;
+  const worn = G.cat==='habits' && has(store.worn, id);
+  show(`<div class="layer" id="room">${roomSvg({skip:id})}</div><div class="layer vignette"></div>
+    ${compDiv(600,370,310,'wow','up','hop')}
+    <div id="gift" class="obj" style="${pos(GIFT_HOME[0],GIFT_HOME[1],GIFT_HOME[2],GIFT_HOME[2])}${worn?'opacity:0;':''}"><div id="giftIn" style="width:100%;height:100%">${giftSvg(id)}</div></div>
+    ${bubble('bub',900,190,600,`Merci pour ${G.art} !`)}
+    ${G.type==='miam'?`<div class="abs pill" id="stk" style="${pos(1180,40,380,84)}text-align:center;line-height:84px;font-size:34px;color:${A.peach}">Il y en a ${stock(id)} · ça se mange !</div>`:''}
+    ${collection()}
+    <div class="f btn peach" id="act" data-act="act" style="${pos(1080,760,460)}" data-say="${G.verb}">${G.verb}</div>
+    ${S.snack?`<div class="f btn mint" id="sleep" data-act="next" style="${pos(40,760,460)}display:none" data-say="On fait une mission">Une mission !</div>`
+      :`<div class="f btn lilac" id="sleep" data-act="sleep" style="${pos(40,760,420)}display:none" data-say="Au dodo">Au dodo</div>`}`,
+    {focus:'#act', actions:{act:playAction, sleep:screenSleep, next:()=>{ hush(); screenRoom(); }}});
+  later(()=>say(`Merci pour ${G.art} ! On joue ?`), 300);
+}
+function playAction() {
+  const id = S.gift, G = GIFTS[id], gi = $('gift'), inner = $('giftIn');
+  S.plays++; busy = true; let wait = 1700;
+  const home = () => { gi.style.left=GIFT_HOME[0]+'px'; gi.style.top=GIFT_HOME[1]+'px'; gi.style.width=gi.style.height=GIFT_HOME[2]+'px'; };
+  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  if (G.type === 'miam') { store.cards[id] = Math.max(0, stock(id)-1); save(); }
+  if (G.cat === 'manger') {
+    gi.style.left='720px'; gi.style.top='590px'; gi.style.width=gi.style.height='60px';
+    later(()=>{ gi.style.opacity=0; setMood('happy','up','hop2'); sparkle(760,600,5); }, 700);
+    if (stock(id) > 0) { later(home, 1500); later(()=>{ gi.style.opacity=1; }, 2300); }
+    wait=2400;
+  } else if (id === 'balle') {
+    restart(inner,'bounce'); setMood('wow','up','hop2'); later(()=>setMood('happy','up'), 1200);
+  } else if (id === 'cerfvolant') {
+    const s=G.slot; gi.style.left=s[0]+'px'; gi.style.top=s[1]+'px'; gi.style.width=gi.style.height=s[2]+'px';
+    inner.classList.add('sway'); setMood('wow','up','hop'); later(()=>setMood('happy','up'), 900);
+  } else if (id === 'feu') {
+    setMood('wow','up','hop'); if (!stock(id)) gi.style.opacity=0;
+    for (let k=0;k<5;k++) later(()=>{ sparkle(400+Math.random()*900, 120+Math.random()*250, 10); if (k%2===0) confetti(25); }, k*450);
+    later(()=>setMood('happy','up','hop'), 1600); wait = 2600;
+  } else if (id === 'bulles') {
+    setMood('happy','up','hop'); if (!stock(id)) gi.style.opacity=0;
+    for (let i=0;i<12;i++){ const b=document.createElement('div'), s=50+Math.random()*70;
+      b.className='obj rise'; b.style.cssText=pos(560+Math.random()*560, 640+Math.random()*80, s, s)+`-webkit-animation-delay:${i*.15}s;animation-delay:${i*.15}s;opacity:0`;
+      b.innerHTML=`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="${pick(COLS)}" fill-opacity=".18" stroke="${pick(COLS)}" stroke-width="3"/><path d="M10 15 Q12 10 17 9" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+      scr.appendChild(b); setTimeout(()=>{ if(b.parentNode) b.parentNode.removeChild(b); }, 5000); }
+    wait = 2200;
+  } else if (G.cat === 'habits') {
+    if (!has(store.worn, id)) {
+      gi.style.left='690px'; gi.style.top='380px'; gi.style.width=gi.style.height='130px';
+      later(()=>{ gi.style.opacity=0; store.worn = store.worn.filter(w=>SLOT[w]!==SLOT[id]).concat([id]); save(); setMood('happy','up','hop'); sparkle(755,520,8); }, 750);
+    } else { setMood('happy','up','wiggle'); sparkle(755,520,6); }
+  } else {
+    const s=G.slot;
+    if (S.plays === 1) {
+      gi.style.left=s[0]+'px'; gi.style.top=s[1]+'px'; gi.style.width=gi.style.height=s[2]+'px';
+      later(()=>{ $('room').innerHTML = roomSvg(); gi.style.opacity=0; sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }, 800);
+    } else { sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }
+  }
+  sfx.gift(); setBubble(G.line, A.peach); say(G.line);
+  if ($('stk')) $('stk').innerHTML = stock(id) ? `Il en reste ${stock(id)}` : 'Il n’y en a plus';
+  later(()=>{
+    busy = false;
+    const act = $('act'), sl = $('sleep');
+    act.innerHTML = 'Encore !'; act.setAttribute('data-say','Encore');
+    if (sl.style.display === 'none') sl.style.display = '';
+    if (G.type === 'miam') {
+      if (stock(id) > 0) { act.innerHTML = `Encore ! ×${stock(id)}`; }
+      else { act.style.display = 'none'; setMood('happy','',''); setBubble('Il n’y en a plus… C’était trop bon !', A.peach);
+        say(S.snack ? `Il n'y en a plus ! Merci${NOM()}. On fait une mission ?` : `Il n'y en a plus ! Merci${NOM()}. Je commence à avoir sommeil…`); setFocus(sl, true); return; }
+    }
+    if (S.snack) { setBubble('Merci ! On fait une mission ?', A.mint); if (S.plays===1) later(()=>say(`Merci${NOM()} ! On fait une mission ?`), 1800); }
+    else if (S.plays >= 3) {
+      setMood('sleep','', ''); setBubble('Aaah… j’ai sommeil…', A.lilac); say('Aaah… je commence à avoir sommeil…');
+      setFocus(sl, true);
+    }
+  }, wait);
+}
+
+
+/* --- Porte parent : une multiplication pour passer au profil Admin --- */
+const mainName = () => { try { const m = JSON.parse(localStorage.getItem('pomponV1b') || 'null'); if (m && m.child) return m.child; } catch (e) {} return 'l’enfant'; };
+function screenGate(tab) {
+  hush(); const a = rnd(6, 9), b = rnd(6, 9), ok = a*b;
+  const opts = shuffle([ok, ok+a, ok-b, ok+10]);
+  show(`<div class="layer bgex"></div>${backBtn()}
+    <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Pour les parents</div>
+    <div class="abs" style="${pos(200,250,1200)}text-align:center;font-size:90px;font-weight:600;color:${A.butter}">${a} × ${b} = ?</div>
+    ${opts.map((v,i)=>`<div class="f btn lilac" data-act="ans" data-arg="${v}" data-say="${v}" style="${pos(170+i*330,560,290)}text-align:center">${v}</div>`).join('')}`,
+    {back:()=>screenSuivi(tab), actions:{back:()=>screenSuivi(tab), ans:v=>{ if (+v === ok) { setProfil('admin'); sfx.pop(); screenSuivi(tab); say('Profil Admin.'); } else screenSuivi(tab); }}});
+}
+/* --- Suivi (parents) : leçons de Kit et Siam et réussites --- */
+const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
+const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
+const stTxt = id => { const t = (store.stats||{})[id]; return t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % du premier coup` : 'pas encore travaillée'; };
+function screenSuivi(tab) {
+  hush(); tab = tab || 'lect'; const isL = tab === 'lect';
+  const L = isL ? lecon() : leconMath(), items = isL ? LECONS : MATHS;
+  const per = isL ? PERIODES : [1,2,3,4,5].map(k=>{ const ids = MATHS.map((m,i)=>m[1]===k?i:-1).filter(i=>i>=0); return [ids[0], ids[ids.length-1]]; });
+  const label = l => isL ? (l[0]==='ccv'?'CCV':l[1].join(' ')) + (SVAR[l[0]]?` <small>→ ${SVAR[l[0]]}</small>`:'') : l[2];
+  const cols = per.map((p,k)=>{ let h = `<div class="abs sper" style="${pos(57+k*300,170,286)}">Période ${k+1}</div>`;
+    for (let i=p[0]; i<=p[1]; i++) { const l = items[i], row = i-p[0], st = i<L?'vue':i===L?'cours':'avenir', t = (store.stats||{})[l[0]];
+      const pct = t && t.n ? Math.round(t.ok*100/t.n) : -1;
+      h += `<div class="f schip ${st}" data-act="set" data-arg="${l[0]}" data-say="${isL?l[1].join(' '):l[3]}" style="${pos(57+k*300,220+row*55,286,48)}">
+        <span class="sg">${label(l)}</span>${pct>=0?`<i class="sdot" style="background:${pct>=80?A.mint:pct>=50?A.butter:A.pink}"></i>`:st!=='avenir'?'<i class="sdot nul"></i>':''}</div>`; }
+    return h; }).join('');
+  const tabs = [['lect','Lecture',A.mint],['calc','Calcul',A.peach]].map((t,i)=>`<div class="f tab${t[0]===tab?' on':''}" data-act="tab" data-arg="${t[0]}" data-say="${t[1]}" style="${pos(400+i*250,52,230,84)}line-height:84px;font-size:38px;${t[0]===tab?`background:${t[2]};`:`color:${t[2]};`}">${t[1]}</div>`).join('');
+  show(`<div class="layer bgex"></div>${backBtn()}
+    <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
+    <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
+    <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
+    <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
+    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t),
+      prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
+      set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; save(); sfx.pop(); screenSuivi(tab);
+        say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
+  const info = el => { const id = el.getAttribute('data-arg');
+    if (isL) { const l = LECONS[LV[id]]; $('sinfo').innerHTML = `<b>${l[0]==='ccv'?'CCV':l[1].join(' / ')}</b> — ${l[2]}<br><span>${stTxt(id)}</span>`; }
+    else { const m = MATHS[MV[id]]; $('sinfo').innerHTML = `<b>${m[3]}</b><br><span>${stTxt(id)}</span>`; } };
+  const cur0 = scr.querySelector('.schip.cours'); if (cur0) info(cur0);
+  all('.schip').forEach(el=>{ el.addEventListener('mouseenter', ()=>info(el)); });
+  sinfoFn = info;
+}
+let sinfoFn = null;
+document.addEventListener('keyup', ()=>{ const c = $('sinfo') && scr.querySelector('.schip.focus'); if (c && sinfoFn) sinfoFn(c); });
+/* --- 7. Il s'endort --- */
+function screenSleep() {
+  hush(); sfx.night(); const c = CP();
+  show(`<div class="layer">${roomSvg({sleep:true})}</div><div class="layer vignette"></div>
+    <div class="abs title" style="left:520px;top:400px;color:${A.lilac}">Bonne nuit ${c.name}</div>
+    <div class="abs small" style="left:522px;top:490px;font-size:36px">Merci${NOM()}, à demain !</div>
+    <div class="f btn ghost" data-act="again" style="${pos(520,600,460)}font-size:40px" data-say="Nouvelle séance">Nouvelle séance</div>`,
+    {actions:{again:()=>screenWake()}});
+  later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
+}
+
+if (/[?&]debug/.test(location.search)) window.__p = {S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+/* --- Planche de toutes les cartes (lien #planche) --- */
+const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
+const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};
+function renderBoard() {
+  let b = $('board'); if (!b) { b = document.createElement('div'); b.id = 'board'; document.body.appendChild(b); }
+  const sec = k => { const T = TYPES[k], ids = GIFT_IDS.filter(id=>GIFTS[id].type===k);
+    return `<section><h2 style="color:${T.col}"><span class="tico">${iconSvg(T.ico,T.col)}</span>${T.label} <small>${T.long} · ${ids.length} cartes</small></h2>
+      <div class="bgrid">${ids.map(id=>{ const G=GIFTS[id];
+        return `<div class="bitem"><div class="bcell"><div class="card mini up r-${G.r}" style="left:0;top:0;width:200px;height:280px"><div class="inner">${cardFace(id,true).replace(/<div class="dup[^"]*">[^<]*<\/div>/,'')}</div></div></div>
+          <p><b>${G.name}</b><br>${RAR[G.r].label} · ${k==='tenue'?'Se porte '+SLOTNAME[SLOT[id]]:USE[k]}<br><i>« ${G.line} »</i></p></div>`; }).join('')}</div></section>`; };
+  b.innerHTML = `<header><h1>Planche des cartes</h1><p>Les 30 cadeaux du prototype, rangés par album. Chaque album compte 5 communes, 3 rares, 1 épique et 1 légendaire.
+    Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>
+    <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#compagnons">Planche des compagnons</a></header>${['miam','tenue','deco'].map(sec).join('')}`;
+}
+const POSES = [['open','','Normal',[]],['happy','up','Content',[]],['wow','up','Surpris',[]],['sleep','','Fatigué',[]],['happy','up','Habillé',['bonnet','echarpe']],['happy','up','Grande tenue',['couronne','cape','lunettes','bottes']]];
+const COLOR_NAMES = {pingouin:'Bleu nuit et crème, bec orange', renard:'Orange et crème, oreilles et pattes sombres, grande queue', capybara:'Caramel et beige, petites oreilles rondes', axolotl:'Rose bonbon, branchies framboise, queue', chouette:'Brun et crème, plumes sur le ventre, bec doré'};
+function renderComps() {
+  let b = $('board'); if (!b) { b = document.createElement('div'); b.id = 'board'; document.body.appendChild(b); }
+  b.innerHTML = `<header><h1>Planche des compagnons</h1><p>Les 5 compagnons que l’enfant peut choisir au premier lancement, puis changer depuis l'accueil. Ils ont les mêmes expressions et portent tous les mêmes tenues. Les noms sont provisoires.</p>
+    <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#planche">Planche des cartes</a></header>
+    ${COMP_IDS.map(id=>{ const c=COMP[id]; return `<section class="crow"><h2 style="color:${A.peach}">${c.name} <small>${c.art.replace(c.name+' ','')} · ${COLOR_NAMES[id]}</small></h2>
+      <div class="bgrid">${POSES.map(p=>`<div class="pitem"><div class="pfig">${compSvg(id,p[0],p[1],p[3])}</div><p>${p[2]}</p></div>`).join('')}
+      <div class="pitem"><div class="pfig bedfig"><svg viewBox="0 0 160 154" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="96" width="150" height="44" rx="20" fill="${F('#7d5440')}"/><rect x="96" y="70" width="56" height="34" rx="17" fill="${F('#fff1e6')}"/>${g(84,22,.78,headOf(id,'sleep',[]))}<path d="M10 92 H112 Q124 92 124 104 V124 Q124 134 112 134 H22 Q10 134 10 122Z" fill="${F(A.lilac)}"/></svg></div><p>Endormi au lit</p></div></div></section>`; }).join('')}`;
+}
+const route = () => { if (location.hash === '#planche' || location.hash === '#compagnons') { document.body.classList.add('boardmode'); hush(); if (location.hash==='#planche') renderBoard(); else renderComps(); const bd=$('board'); if (bd) bd.scrollTop=0; }
+  else { document.body.classList.remove('boardmode'); } };
+window.addEventListener('hashchange', ()=>{ setLecon(); route(); });
+setLecon();
+if (/[?&]debug/.test(location.search)) window.__p = window.__p;
+route();
+screenWake();
+})();

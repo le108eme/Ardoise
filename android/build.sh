@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fabrique pompon-tv.apk à partir du prototype web (un seul code de jeu).
+# Fabrique l APK Ardoise (fichier pompon-tv.apk, nom gardé pour l adresse Downloader) à partir du prototype web (un seul code de jeu).
 # Usage : ./build.sh <pompon-v1.html> <dossier de sortie>
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; SRC_HTML="$1"; OUT="$2"
