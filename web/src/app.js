@@ -711,7 +711,7 @@ function addFragile() {
 }
 const markFragile = (track, first) => { const f = fragile();
   if (!first) f[track] = 0; else if (f[track]!=null) { f[track]++; if (f[track] >= FRAG_OK) delete f[track]; } };
-const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; skipTo(lecon()); save(); };
+const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; startAt(lecon()); save(); };
 /* Après chaque séance : 2 séances sans faute => leçon suivante ; 2 séances difficiles => leçon précédente */
 function adapt() {
   const ad = store.adapt || (store.adapt = {});
@@ -1084,7 +1084,7 @@ function answer(i, el) {
   if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; if (ex.palier == null) markFragile(ex.track, !S.err); save(); }
   if (o.good && S.ex.palier == null && ex.track) S.res.push({a: MV[ex.track]!=null ? 'calc' : 'lect', ok: !S.err});
   if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
-    store.lecon = PALIERS[ex.palier].pass; skipTo(lecon()); S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
+    store.lecon = PALIERS[ex.palier].pass; startAt(lecon()); S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
   if (!o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
     const k = S.place.k; placeEnd(k ? PALIERS[S.place.steps[k-1]].pass : 'i/o'); }
   if (o.good) {
@@ -1347,7 +1347,7 @@ function screenSuivi(tab) {
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
-      set:id=>{ if (isL) { store.lecon = id; skipTo(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
+      set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
     if (isL) { const l = LECONS[LV[id]]; $('sinfo').innerHTML = `<b>${l[0]==='ccv'?'CCV':l[1].join(' / ')}</b> — ${l[2]}<br><span>${stTxt(id)}</span>`; }
@@ -1377,6 +1377,8 @@ const monde = i => { for (let k=0;k<5;k++) if (i<=PERIODES[k][1]) return k; retu
 /* Les coffres ne récompensent que les mondes finis en jouant : ceux déjà derrière l'enfant au départ
    (niveau du mois, test de placement, réglage du Suivi) sont « passés » sans coffre. store.m0 = premier monde à coffre. */
 const skipTo = i => { const m = monde(i); if (!(store.m0 >= m)) store.m0 = m; };
+/* Départ fixé par le test de placement ou le Suivi : le chemin suit le vrai niveau, même plus bas que celui du mois. */
+const startAt = i => { store.m0 = monde(i); if (store.far) store.far.l = i; };
 const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()}); if (store.m0 == null) { skipTo(f.l); save(); }
   if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
 const reached = s => s.i <= far()[s.t];
