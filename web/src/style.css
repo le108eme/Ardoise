@@ -306,3 +306,5 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .kslot.gap{margin-left:40px}
 .btn.key{font-size:60px;height:110px;line-height:110px;border-radius:36px}
 .btn.key.ghost{line-height:100px}
+.rlock{display:inline-block;width:30px;height:30px;margin:0 8px;border-radius:50%;background:#1d1826;border:4px solid #6f6878;box-sizing:border-box}
+.rlock.on{border-color:#fff}

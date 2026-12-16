@@ -1381,8 +1381,12 @@ const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath(
   if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
 const reached = s => s.i <= far()[s.t];
 const nStars = id => Math.min(3, (store.stars||{})[id]||0);
-const chestReady = k => far().l > PERIODES[k][1] && !(store.chests||{})[k] && k >= (store.m0||0);
+/* Coffres des mondes déjà passés au départ : on les rattrape un par un, dans l'ordre, toutes les RAT missions finies
+   (store.rat = missions comptées pour le prochain). */
+const RAT = 3;
 const chestSkipped = k => k < (store.m0||0) && !(store.chests||{})[k];
+const nextSkipped = () => { for (let k=0; k<5; k++) if (chestSkipped(k)) return k; return -1; };
+const chestReady = k => !(store.chests||{})[k] && (k >= (store.m0||0) ? far().l > PERIODES[k][1] : k === nextSkipped() && (store.rat||0) >= RAT);
 /* tracé : 3 rangées en S, de bas en haut */
 const PR = 112.5;
 const pathPts = () => { const segs = [];
@@ -1437,6 +1441,8 @@ function screenPath(opt) {
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>`<i class="mdot${j===k?' on':''}${j<here?' done':''}" style="${j===k?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}"></i>`).join('');
   const chest = `<div class="f chest${ready?' ready':''}${!done&&!ready?' shut':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, !done&&!ready)}</div>`;
+  const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
+  const locks = nr >= 0 ? `<div class="abs" style="${pos(1360,356,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
   const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" style="${pos(1150,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
@@ -1445,13 +1451,13 @@ function screenPath(opt) {
     <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
     <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
     ${after?'':`<div class="abs mdots" style="${pos(1262,72,190)}">${dots}</div>`}${nav}
-    ${stones}${chest}${comp}
+    ${stones}${chest}${locks}${comp}
     ${cp&&after ? bubble('bub', Math.max(30,Math.min(1600-520,cp.x+60)), Math.max(150,cp.y-280), 460, bubTxt, A.mint) : ''}
     ${nextBtn}`,
     {focus: after ? '.btn' : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
       back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<5) { sfx.pop(); screenPath({k:j}); } },
       stone:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
-      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? 'Tu avais déjà fini ce monde en arrivant !' : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
+      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
     const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
@@ -1464,6 +1470,7 @@ function missionPath(next) {
   const st = store.stars || (store.stars = {}), gained = [], f0 = far().l;
   const ids = []; if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]);
   ids.forEach(id=>{ if ((st[id]||0) < 3) { st[id] = (st[id]||0)+1; gained.push(id); } });
+  if (nextSkipped() >= 0 && (store.rat||0) < RAT) store.rat = (store.rat||0) + 1;
   adapt(); const f = far(); save();
   const ready = [0,1,2,3,4].filter(chestReady);
   screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, moved: f.l > f0, next:next}});
@@ -1475,6 +1482,7 @@ const drawStar = () => { const out = [];
     if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id)); out.push(pick(pool)); }
   return out; };
 function openChest(k, next) {
+  if (chestSkipped(k)) store.rat = 0;
   (store.chests || (store.chests = {}))[k] = 1;
   S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
   show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.butter}">Le coffre ${MONDES[k].nom.replace(/^Le /,'du ').replace(/^La /,'de la ')}</div>
