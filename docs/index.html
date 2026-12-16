@@ -258,10 +258,10 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 #novoice{position:absolute;left:50%;bottom:14px;-webkit-transform:translateX(-50%);transform:translateX(-50%);z-index:50;background:#2a2333;color:#ffe08a;border:3px solid #ffe08a;border-radius:30px;padding:8px 26px;font-size:26px;font-weight:600;white-space:nowrap;pointer-events:none}
 /* suivi */
 .sper{font-size:30px;font-weight:600;color:#ece8f2;opacity:.75}
-.schip{border-radius:16px;font-size:28px;font-weight:600;line-height:48px;padding:0 18px;box-sizing:border-box;background:#1d1826;color:#6f6878;border:3px solid #2a2333}
+.schip{border-radius:16px;font-size:28px;font-weight:600;line-height:38px;padding:0 18px;box-sizing:border-box;background:#1d1826;color:#6f6878;border:3px solid #2a2333}
 .schip.vue{background:#18302b;color:#8fe3cf;border-color:#2c5a50}
 .schip.cours{background:#ffe08a;color:#1a1020;border-color:#ffe08a}
-.schip .sdot{position:absolute;right:14px;top:16px}
+.schip .sdot{position:absolute;right:14px;top:12px}
 .sdot{display:inline-block;width:14px;height:14px;border-radius:7px;vertical-align:middle;margin:0 6px}
 .sinfo{font-size:30px;line-height:1.25;color:#ece8f2;text-align:right}.sinfo b{color:#ffe08a}.sinfo span{font-size:24px;opacity:.75}
 .slegend{font-size:20px;color:#ece8f2;opacity:.8;white-space:nowrap}
@@ -4011,7 +4011,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var stTxt = function stTxt(id) {
     var t = (store.stats || {})[id],
       fr = (store.fragile || {})[id];
-    return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % du premier coup") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
+    return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % réussis sans aide") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
   };
   function screenSuivi(tab) {
     hush();
@@ -4038,14 +4038,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           st = i < L ? 'vue' : i === L ? 'cours' : 'avenir',
           t = (store.stats || {})[l[0]];
         var pct = t && t.n ? Math.round(t.ok * 100 / t.n) : -1;
-        h += "<div class=\"f schip ".concat(st, "\" data-act=\"set\" data-arg=\"").concat(l[0], "\" data-say=\"").concat(isL ? l[1].join(' ') : l[3], "\" style=\"").concat(pos(57 + k * 300, 220 + row * 55, 286, 48), "\">\n        <span class=\"sg\">").concat(label(l), "</span>").concat(pct >= 0 ? "<i class=\"sdot\" style=\"background:".concat(pct >= 80 ? A.mint : pct >= 50 ? A.butter : A.pink, "\"></i>") : st !== 'avenir' ? '<i class="sdot nul"></i>' : '', "</div>");
+        h += "<div class=\"f schip ".concat(st, "\" data-act=\"set\" data-arg=\"").concat(l[0], "\" data-say=\"").concat(isL ? l[1].join(' ') : l[3], "\" style=\"").concat(pos(57 + k * 300, 214 + row * 52, 286, 44), "\">\n        <span class=\"sg\">").concat(label(l), "</span>").concat(pct >= 0 ? "<i class=\"sdot\" style=\"background:".concat(pct >= 80 ? A.mint : pct >= 50 ? A.butter : A.pink, "\"></i>") : st !== 'avenir' ? '<i class="sdot nul"></i>' : '', "</div>");
       }
       return h;
     }).join('');
     var tabs = [['lect', 'Lecture', A.mint], ['calc', 'Calcul', A.peach]].map(function (t, i) {
       return "<div class=\"f tab".concat(t[0] === tab ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(400 + i * 250, 52, 230, 84), "line-height:84px;font-size:38px;").concat(t[0] === tab ? "background:".concat(t[2], ";") : "color:".concat(t[2], ";"), "\">").concat(t[1], "</div>");
     }).join('');
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    ").concat(profil === 'main' ? "<div class=\"f sprof\" data-act=\"kid\" data-say=\"Prénom\" style=\"".concat(pos(1243, 698, 300, 56), "\">").concat(store.child ? 'Prénom : ' + store.child.replace(/</g, '') : 'Prénom', "</div>") : '', "\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 766, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(57, 868, 1170), "\"><i class=\"lg vue\"></i>vue <i class=\"lg cours\"></i>en cours <i class=\"lg avenir\"></i>à venir &nbsp;&nbsp; du premier coup : <i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>≥ 80 % <i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>50 à 79 % <i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 % <i class=\"sdot nul\"></i>pas encore travaillée</div>\n    ").concat(cols), {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    ").concat(profil === 'main' ? "<div class=\"f sprof\" data-act=\"kid\" data-say=\"Prénom\" style=\"".concat(pos(1243, 676, 300, 56), "\">").concat(store.child ? 'Prénom : ' + store.child.replace(/</g, '') : 'Prénom', "</div>") : '', "\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 744, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 812, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(57, 856, 1170), "\"><i class=\"lg vue\"></i>vue <i class=\"lg cours\"></i>en cours <i class=\"lg avenir\"></i>à venir &nbsp;&nbsp; Réussi sans aide : <i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>≥ 80 % <i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>50 à 79 % <i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 % <i class=\"sdot nul\"></i>pas encore travaillée</div>\n    ").concat(cols), {
       focus: '.schip.cours',
       back: screenWake,
       actions: {

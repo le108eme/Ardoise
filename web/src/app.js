@@ -1339,7 +1339,7 @@ function screenKeypad(tab, typed, msg) {
 /* --- Suivi (parents) : leçons de Kit et Siam et réussites --- */
 const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
 const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
-const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % du premier coup` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
+const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % réussis sans aide` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
 function screenSuivi(tab) {
   hush(); tab = tab || 'lect'; const isL = tab === 'lect';
   const L = isL ? lecon() : leconMath(), items = isL ? LECONS : MATHS;
@@ -1348,17 +1348,17 @@ function screenSuivi(tab) {
   const cols = per.map((p,k)=>{ let h = `<div class="abs sper" style="${pos(57+k*300,170,286)}">Période ${k+1}</div>`;
     for (let i=p[0]; i<=p[1]; i++) { const l = items[i], row = i-p[0], st = i<L?'vue':i===L?'cours':'avenir', t = (store.stats||{})[l[0]];
       const pct = t && t.n ? Math.round(t.ok*100/t.n) : -1;
-      h += `<div class="f schip ${st}" data-act="set" data-arg="${l[0]}" data-say="${isL?l[1].join(' '):l[3]}" style="${pos(57+k*300,220+row*55,286,48)}">
+      h += `<div class="f schip ${st}" data-act="set" data-arg="${l[0]}" data-say="${isL?l[1].join(' '):l[3]}" style="${pos(57+k*300,214+row*52,286,44)}">
         <span class="sg">${label(l)}</span>${pct>=0?`<i class="sdot" style="background:${pct>=80?A.mint:pct>=50?A.butter:A.pink}"></i>`:st!=='avenir'?'<i class="sdot nul"></i>':''}</div>`; }
     return h; }).join('');
   const tabs = [['lect','Lecture',A.mint],['calc','Calcul',A.peach]].map((t,i)=>`<div class="f tab${t[0]===tab?' on':''}" data-act="tab" data-arg="${t[0]}" data-say="${t[1]}" style="${pos(400+i*250,52,230,84)}line-height:84px;font-size:38px;${t[0]===tab?`background:${t[2]};`:`color:${t[2]};`}">${t[1]}</div>`).join('');
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
     <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
-    ${profil==='main'?`<div class="f sprof" data-act="kid" data-say="Prénom" style="${pos(1243,698,300,56)}">${store.child?'Prénom : '+store.child.replace(/</g,''):'Prénom'}</div>`:''}
-    <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,766,300,56)}">Appareils</div>
-    <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
-    <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
+    ${profil==='main'?`<div class="f sprof" data-act="kid" data-say="Prénom" style="${pos(1243,676,300,56)}">${store.child?'Prénom : '+store.child.replace(/</g,''):'Prénom'}</div>`:''}
+    <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,744,300,56)}">Appareils</div>
+    <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,812,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
+    <div class="abs slegend" style="${pos(57,856,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; Réussi sans aide : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab), kid:()=>screenName(()=>screenSuivi(tab), ()=>screenSuivi(tab)),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
       set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
