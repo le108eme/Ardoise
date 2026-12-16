@@ -1151,7 +1151,7 @@ function revealCards(onDone) {
   });
   if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+200);
   const rd = S.i >= 5 ? [0,1,2,3,4].filter(chestReady) : [];
-  if (rd.length) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !';
+  if (rd.length) return later(()=>{ busy=false; $('ptxt').innerHTML = '';
     scr.insertAdjacentHTML('beforeend', `<div class="f btn butter" id="okc" data-act="chest" style="${pos(520,760,560)}height:100px;line-height:100px;font-size:46px" data-say="Ouvrir le coffre">Et le coffre !</div>`);
     actions.chest = ()=>{ hush(); openChest(rd[0], null); }; setFocus($('okc'), true); say('Et maintenant, le coffre du bout du chemin !'); }, t+200);
   later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';

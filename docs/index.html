@@ -3545,7 +3545,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var rd = S.i >= 5 ? [0, 1, 2, 3, 4].filter(chestReady) : [];
     if (rd.length) return later(function () {
       busy = false;
-      $('ptxt').innerHTML = 'Dans ton album !';
+      $('ptxt').innerHTML = '';
       scr.insertAdjacentHTML('beforeend', "<div class=\"f btn butter\" id=\"okc\" data-act=\"chest\" style=\"".concat(pos(520, 760, 560), "height:100px;line-height:100px;font-size:46px\" data-say=\"Ouvrir le coffre\">Et le coffre !</div>"));
       actions.chest = function () {
         hush();
