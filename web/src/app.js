@@ -235,11 +235,118 @@ const loadStore = () => {
     const s = JSON.parse(localStorage.getItem(SKEY()) || 'null'); if (s && s.cards) { store = s; if (!store.seen) { store.seen = {}; for (const k in store.cards) if (store.cards[k] > 0) store.seen[k] = true; } }
   } catch (e) {}
 };
-try { if (/[?&]reset/.test(location.search) || location.hash==='#reset') { localStorage.removeItem(SKEY()); } } catch (e) {}
+try { if (/[?&]reset/.test(location.search) || location.hash==='#reset') { localStorage.removeItem(SKEY()); if (SKEY()==='pomponV1b') { localStorage.removeItem('ardoiseFamille'); localStorage.removeItem('ardoiseBase'); } } } catch (e) {}
 loadStore();
 const setProfil = p => { profil = p; try { if (p === 'admin') localStorage.setItem('ardoiseProfil', 'admin'); else localStorage.removeItem('ardoiseProfil'); } catch (e) {} loadStore(); };
 const NOM = () => store.child ? ' '+store.child : '';
-const save = () => { try { localStorage.setItem(SKEY(), JSON.stringify(store)); } catch (e) {} };
+/* ================= Sauvegarde partagée entre appareils (code famille) ================= */
+/* Seul le profil de l'enfant (« pomponV1b ») est partagé ; le profil Admin reste sur l'appareil.
+   En ligne : un Worker Cloudflare (dossier sync/ du dépôt) garde une fiche par code famille à 9 chiffres.
+   « ardoiseFamille » = code de l'appareil, « ardoiseBase » = dernière version vue en ligne (sert à la fusion).
+   Fusion à trois (base, appareil, en ligne) : les compteurs (cartes, Miam, étoiles, réussites) additionnent ce que
+   chaque appareil a gagné depuis la base, les cartes vues et les coffres s'ajoutent, le chemin garde le plus loin,
+   et pour le reste (prénom, compagnon, tenue, leçons) le dernier changement l'emporte. Rien ne se perd. */
+const SYNC_URL = 'https://ardoise-sync.afficheur-vt.workers.dev';  /* adresse du Worker Cloudflare, ex. https://ardoise-sync.xxx.workers.dev */
+const SYNC_ON = () => !!SYNC_URL;
+const KCODE = 'ardoiseFamille', KBASE = 'ardoiseBase', KMAIN = 'pomponV1b';
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+const jget = k => { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } };
+const famille = () => lsGet(KCODE);
+const sync = {busy:false, again:false, ok:0, err:'', t:null};
+const COUNTERS = {cards:1, stars:1};
+const UNIONS = {seen:1, chests:1};
+const PERKEY = {adapt:1, fragile:1};
+const canon = v => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v);
+const same = (a, b) => canon(a) === canon(b);
+const num = v => typeof v === 'number' ? v : 0;
+const keysOf = function () { const o = {}; for (let i=0; i<arguments.length; i++) for (const k in (arguments[i]||{})) o[k] = 1; return Object.keys(o); };
+const add3 = (b, l, r) => Math.max(0, num(r) + num(l) - num(b));
+/* Fusion : b = base commune (null au premier branchement), l = appareil, r = en ligne. */
+const mergeSave = (b, l, r) => {
+  if (!r) return l; if (!l) return r;
+  const first = !b; b = b || {};
+  const out = {};
+  keysOf(b, l, r).forEach(k => {
+    const B = b[k], L = l[k], R = r[k];
+    if (COUNTERS[k]) { const o = {}; keysOf(B, L, R).forEach(i => { const v = add3((B||{})[i], (L||{})[i], (R||{})[i]); if (v || (L||{})[i] != null || (R||{})[i] != null) o[i] = v; }); out[k] = o; }
+    else if (k === 'stats') { const o = {}; keysOf(B, L, R).forEach(i => { const bb = (B||{})[i]||{}, ll = (L||{})[i]||{}, rr = (R||{})[i]||{};
+        o[i] = {n:add3(bb.n, ll.n, rr.n), ok:add3(bb.ok, ll.ok, rr.ok)}; }); out[k] = o; }
+    else if (UNIONS[k]) { const o = {}; keysOf(L, R).forEach(i => { if ((L||{})[i] || (R||{})[i]) o[i] = (L||{})[i] || (R||{})[i]; }); out[k] = o; }
+    else if (k === 'far') { /* le plus loin, sauf si un parent l'a reculé à la main sur cet appareil */
+      const o = {}; ['l','c'].forEach(i => { const bb = (B||{})[i], ll = (L||{})[i], rr = (R||{})[i];
+        o[i] = ll == null ? rr : rr == null ? ll : (!first && ll < num(bb) && same(rr, bb)) ? ll : (!first && rr < num(bb) && same(ll, bb)) ? rr : Math.max(ll, rr); });
+      out[k] = o; }
+    else if (k === 'placed') out[k] = Math.max(num(L), num(R)) || L || R;
+    else if (PERKEY[k]) { const o = {}; keysOf(B, L, R).forEach(i => { const bb = (B||{})[i], ll = (L||{})[i], rr = (R||{})[i];
+        const v = first ? (rr != null ? rr : ll) : !same(ll, bb) ? ll : rr; if (v != null) o[i] = v; }); out[k] = o; }
+    else if (first) out[k] = (R != null && R !== '') ? R : L;   /* premier branchement : la famille garde son prénom, son compagnon… */
+    else out[k] = !same(L, B) ? L : R;                          /* ensuite : le dernier changement l'emporte */
+    if (out[k] === undefined) delete out[k];
+  });
+  return out;
+};
+/* Réseau : XMLHttpRequest en text/plain (pas de requête préalable CORS, marche aussi depuis file:// dans l'app Android). */
+const http = (method, url, body, cb) => {
+  let done = false; const fin = (s, t) => { if (!done) { done = true; cb(s, t); } };
+  try { const x = new XMLHttpRequest(); x.open(method, url, true); x.timeout = 15000;
+    x.onreadystatechange = () => { if (x.readyState === 4) fin(x.status, x.responseText); };
+    x.ontimeout = () => fin(0, ''); x.onerror = () => fin(0, '');
+    if (body) x.setRequestHeader('Content-Type', 'text/plain;charset=UTF-8');
+    x.send(body || null); } catch (e) { fin(0, ''); }
+};
+const docUrl = code => SYNC_URL + '/f/' + code;
+/* Lit la fiche en ligne : cb(erreur, donnees ou null si absente, version) */
+const fetchDoc = (code, cb) => http('GET', docUrl(code) + '?t=' + Date.now(), null, (s, t) => {
+  if (s === 404) return cb('', null, 0);
+  if (s !== 200) return cb('net', null, 0);
+  try { const d = JSON.parse(t); cb('', JSON.parse(d.data), d.v); } catch (e) { cb('net', null, 0); }
+});
+/* Écrit la fiche, seulement si personne ne l'a changée entre-temps (sinon cb('conflit')). */
+const putDoc = (code, data, v, cb) => http('PUT', docUrl(code), JSON.stringify({data:JSON.stringify(data), v:v||0}),
+  s => cb(s === 200 ? '' : s === 409 ? 'conflit' : 'net'));
+/* Range la fusion sur l'appareil, en gardant ce qui a changé pendant l'aller-retour réseau. */
+const applyMerged = (sent, merged) => {
+  const now = jget(KMAIN), fin = now && !same(now, sent) ? mergeSave(sent, now, merged) : merged;
+  lsSet(KBASE, JSON.stringify(merged)); lsSet(KMAIN, JSON.stringify(fin));
+  if (profil === 'main') { const was = store; store = fin; if (!store.seen) store.seen = {}; if (!store.cards) store.cards = {}; if (!store.worn) store.worn = [];
+    if (!same([was.comp, was.worn, was.child], [fin.comp, fin.worn, fin.child]) && scr.querySelector('[data-act=wake]') && !busy) screenWake(); }
+  return !same(fin, merged);
+};
+/* Une synchro : lire, fusionner, écrire (3 essais si un autre appareil écrit en même temps). */
+const syncNow = (cb, tries) => {
+  const code = famille(); cb = cb || (() => {});
+  if (!SYNC_ON() || !code) return cb('off');
+  if (sync.busy) { sync.again = true; return cb('busy'); }
+  sync.busy = true; tries = tries || 0;
+  const end = e => { sync.busy = false; if (e) sync.err = e; else { sync.err = ''; sync.ok = Date.now(); }
+    if (e === 'conflit' && tries < 3) return syncNow(cb, tries + 1);
+    if (sync.again) { sync.again = false; syncSoon(500); } cb(e); };
+  fetchDoc(code, (e, rem, upd) => {
+    if (e) return end(e);
+    const loc = jget(KMAIN), base = jget(KBASE);
+    const l = loc && loc.cards ? loc : null;          /* sauvegarde effacée sur l'appareil : on reprend celle en ligne */
+    const merged = mergeSave(l ? base : null, l, rem) || {comp:null, cards:{}, worn:[], seen:{}};
+    if (rem && same(merged, rem)) { if (applyMerged(l, merged)) sync.again = true; return end(''); }
+    putDoc(code, merged, upd, e2 => { if (e2) return end(e2); if (applyMerged(l, merged)) sync.again = true; end(''); });
+  });
+};
+const syncSoon = ms => { if (!SYNC_ON() || !famille()) return; clearTimeout(sync.t); sync.t = setTimeout(() => syncNow(), ms == null ? 3000 : ms); };
+const save = () => { try { localStorage.setItem(SKEY(), JSON.stringify(store)); } catch (e) {} if (profil === 'main') syncSoon(); };
+/* Code à 9 chiffres, tiré au hasard ; on vérifie qu'il est libre avant de le prendre. */
+const newCode = () => { let s = ''; const a = new Uint8Array(12); try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (let i=0;i<12;i++) a[i] = Math.floor(Math.random()*256); }
+  for (let i=0; i<12 && s.length<9; i++) if (a[i] < 250) s += a[i] % 10; while (s.length < 9) s += Math.floor(Math.random()*10); return s[0]==='0' ? '1'+s.slice(1) : s; };
+const createFamily = (cb, tries) => { const code = newCode(); tries = tries || 0;
+  fetchDoc(code, (e, rem) => { if (e) return cb(e); if (rem) return tries < 4 ? createFamily(cb, tries+1) : cb('net');
+    const loc = jget(KMAIN) || {comp:null, cards:{}, worn:[], seen:{}};
+    putDoc(code, loc, 0, e2 => { if (e2) return cb(e2); lsSet(KCODE, code); lsSet(KBASE, JSON.stringify(loc)); sync.ok = Date.now(); sync.err = ''; cb('', code); }); }); };
+const joinFamily = (code, cb) => fetchDoc(code, (e, rem) => { if (e) return cb(e); if (!rem) return cb('inconnu');
+  lsSet(KCODE, code); lsSet(KBASE, null); syncNow(cb); });
+const leaveFamily = () => { lsSet(KCODE, null); lsSet(KBASE, null); };
+const fmtCode = c => c ? c.slice(0,3)+' '+c.slice(3,6)+' '+c.slice(6) : '';
+document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(300); });
+window.__ardoiseReprise = () => syncSoon(300);
+setInterval(() => { if (!document.hidden) syncSoon(0); }, 120000);
 const setLecon = () => { const m = /lecon=([^&?#]+)/.exec(location.hash + location.search); if (m) { store.lecon = decodeURIComponent(m[1]); save(); } };
 const SHOW_ALL = /[?&]toutes/.test(location.search) || location.hash==='#toutes';
 const owns = id => !!store.seen[id];
@@ -1149,6 +1256,69 @@ function screenGate(tab) {
     ${opts.map((v,i)=>`<div class="f btn lilac" data-act="ans" data-arg="${v}" data-say="${v}" style="${pos(170+i*330,560,290)}text-align:center">${v}</div>`).join('')}`,
     {back:()=>screenSuivi(tab), actions:{back:()=>screenSuivi(tab), ans:v=>{ if (+v === ok) { setProfil('admin'); sfx.pop(); screenSuivi(tab); say('Profil Admin.'); } else screenSuivi(tab); }}});
 }
+/* --- Appareils (parents) : code famille pour partager la progression de l'enfant entre la télé et l'iPad --- */
+const syncTxt = () => sync.busy ? 'Synchronisation…' : sync.err === 'net' ? 'Pas de connexion pour l’instant, nouvel essai tout seul.'
+  : sync.ok ? `À jour (${new Date(sync.ok).toTimeString().slice(0,5).replace(':','h')}).` : 'Synchronisation au prochain lancement.';
+function screenAppareils(tab, msg) {
+  hush(); const code = famille(), nm = mainName();
+  const head = `<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Appareils</div>`;
+  const back = () => screenSuivi(tab);
+  if (!SYNC_ON()) return show(`${head}<div class="abs devtxt" style="${pos(200,300,1200)}">La sauvegarde partagée n’est pas encore branchée dans cette version.</div>`, {back, actions:{back}});
+  if (code) {
+    show(`${head}
+      <div class="abs devtxt" style="${pos(200,190,1200)}">Cet appareil partage la progression de ${nm}.<br>Sur la télé ou l’iPad, dans Suivi &gt; Appareils, entre ce code :</div>
+      <div class="abs devcode" style="${pos(200,350,1200)}">${fmtCode(code)}</div>
+      <div id="devst" class="abs devtxt small" style="${pos(200,520,1200)}">${msg || syncTxt()}</div>
+      <div class="f btn mint" data-act="now" data-say="Synchroniser maintenant" style="${pos(250,660,520)}">Synchroniser</div>
+      <div class="f btn ghost" data-act="quit" data-say="Délier cet appareil" style="${pos(830,660,520)}">Délier</div>`,
+      {back, actions:{back,
+        now:()=>{ const st=$('devst'); if (st) st.textContent='Synchronisation…'; syncNow(e=>{ if ($('devst')) $('devst').textContent = e==='net' ? 'Pas de connexion. Vérifie le wifi et réessaie.' : syncTxt(); }); },
+        quit:()=>screenLeave(tab)}});
+    say(`Code famille : ${code.split('').join(' ')}`);
+    return;
+  }
+  show(`${head}
+    <div class="abs devtxt" style="${pos(200,200,1200)}">Partage la progression de ${nm} entre la télé et l’iPad : cartes, chemin, étoiles, leçons.<br>Le profil Admin reste sur chaque appareil.</div>
+    <div id="devst" class="abs devtxt small" style="${pos(200,420,1200)}">${msg || 'Sur le premier appareil, crée le code. Sur les autres, entre-le. Rien de ce qui est déjà gagné ne se perd.'}</div>
+    <div class="f btn mint" data-act="create" data-say="Créer un code famille" style="${pos(200,600,580)}">Créer un code</div>
+    <div class="f btn lilac" data-act="join" data-say="J’ai déjà un code" style="${pos(820,600,580)}">J’ai un code</div>`,
+    {back, actions:{back,
+      create:()=>{ if (busy) return; busy = true; const st=$('devst'); if (st) st.textContent='Création du code…';
+        createFamily((e)=>{ busy = false; if (e) screenAppareils(tab, 'Pas de connexion. Vérifie le wifi et réessaie.'); else { sfx.gift(); screenAppareils(tab); } }); },
+      join:()=>screenKeypad(tab, '')}});
+}
+function screenLeave(tab) {
+  hush();
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Délier cet appareil ?</div>
+    <div class="abs devtxt" style="${pos(200,260,1200)}">La progression reste sur cet appareil, mais ne sera plus partagée.<br>Tu pourras le relier plus tard avec le même code.</div>
+    <div class="f btn ghost" data-act="back" data-say="Annuler" style="${pos(250,560,520)}">Annuler</div>
+    <div class="f btn peach" data-act="ok" data-say="Délier" style="${pos(830,560,520)}">Délier</div>`,
+    {back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), ok:()=>{ leaveFamily(); sfx.pop(); screenAppareils(tab); }}});
+}
+/* Pavé de chiffres : flèches + OK à la télécommande, doigt sur l'iPad. */
+function screenKeypad(tab, typed, msg) {
+  hush(); typed = typed || '';
+  const slots = [0,1,2,3,4,5,6,7,8].map(i=>`<div class="kslot${i<typed.length?' on':''}${i===3||i===6?' gap':''}">${typed[i]||''}</div>`).join('');
+  const keys = ['1','2','3','4','5','6','7','8','9','del','0','ok'];
+  const kx = i => 560 + (i%3)*170, ky = i => 315 + Math.floor(i/3)*130;
+  const kb = keys.map((k,i)=>{ const cls = k==='ok' ? 'mint' : k==='del' ? 'ghost' : 'lilac';
+    const lab = k==='ok' ? 'OK' : k==='del' ? '⌫' : k, s = k==='ok' ? 'Valider' : k==='del' ? 'Effacer' : k;
+    return `<div class="f btn key ${cls}" data-act="k" data-arg="${k}" data-say="${s}" style="${pos(kx(i),ky(i),150,110)}">${lab}</div>`; }).join('');
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Code famille</div>
+    <div class="abs kslots" style="${pos(200,170,1200)}">${slots}</div>
+    <div id="devst" class="abs devtxt small" style="${pos(1100,320,440)}text-align:left">${msg || 'Le code est affiché sur l’autre appareil, dans Suivi &gt; Appareils.'}</div>${kb}`,
+    {focus:`[data-arg="${typed.length>=9?'ok':'1'}"]`, back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), k:k=>{
+      if (busy) return;
+      if (k==='del') { typed = typed.slice(0,-1); return paint(); }
+      if (k==='ok') { if (typed.length < 9) { say('Il faut 9 chiffres.'); return; }
+        busy = true; const st=$('devst'); if (st) st.textContent='Recherche…';
+        return joinFamily(typed, e=>{ busy = false;
+          if (e === 'inconnu') { sfx.pop(); screenKeypad(tab, '', 'Ce code n’existe pas. Vérifie-le sur l’autre appareil.'); say('Ce code n’existe pas.'); }
+          else if (e === 'net' && !famille()) screenKeypad(tab, typed, 'Pas de connexion. Vérifie le wifi et réessaie.');
+          else { sfx.gift(); screenAppareils(tab, e ? '' : `C’est relié ! La progression de ${mainName()} est la même partout.`); } }); }
+      if (typed.length < 9) { typed += k; paint(); if (typed.length === 9) { const o = scr.querySelector('[data-arg="ok"]'); if (o) setFocus(o, true); } } }}});
+  const paint = () => { all('.kslot').forEach((el,i)=>{ el.textContent = typed[i]||''; el.classList.toggle('on', i<typed.length); }); };
+}
 /* --- Suivi (parents) : leçons de Kit et Siam et réussites --- */
 const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
 const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
@@ -1168,9 +1338,10 @@ function screenSuivi(tab) {
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
     <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
+    <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,766,300,56)}">Appareils</div>
     <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
-    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t),
+    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
       set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});

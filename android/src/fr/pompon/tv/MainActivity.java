@@ -86,7 +86,9 @@ public class MainActivity extends Activity {
   }
 
   @Override protected void onPause() { super.onPause(); if (tts != null) tts.stop(); web.onPause(); }
-  @Override protected void onResume() { super.onResume(); web.onResume(); hideBars(); }
+  /* Retour dans l'app : on resynchronise la progression partagée (code famille). */
+  @Override protected void onResume() { super.onResume(); web.onResume(); hideBars();
+    web.evaluateJavascript("window.__ardoiseReprise&&window.__ardoiseReprise()", null); }
   @Override protected void onDestroy() { if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
 
   public class Voix {
