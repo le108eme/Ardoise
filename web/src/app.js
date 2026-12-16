@@ -711,7 +711,7 @@ function addFragile() {
 }
 const markFragile = (track, first) => { const f = fragile();
   if (!first) f[track] = 0; else if (f[track]!=null) { f[track]++; if (f[track] >= FRAG_OK) delete f[track]; } };
-const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; save(); };
+const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; skipTo(lecon()); save(); };
 /* Après chaque séance : 2 séances sans faute => leçon suivante ; 2 séances difficiles => leçon précédente */
 function adapt() {
   const ad = store.adapt || (store.adapt = {});
@@ -1084,7 +1084,7 @@ function answer(i, el) {
   if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; if (ex.palier == null) markFragile(ex.track, !S.err); save(); }
   if (o.good && S.ex.palier == null && ex.track) S.res.push({a: MV[ex.track]!=null ? 'calc' : 'lect', ok: !S.err});
   if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
-    store.lecon = PALIERS[ex.palier].pass; S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
+    store.lecon = PALIERS[ex.palier].pass; skipTo(lecon()); S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
   if (!o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
     const k = S.place.k; placeEnd(k ? PALIERS[S.place.steps[k-1]].pass : 'i/o'); }
   if (o.good) {
@@ -1150,6 +1150,10 @@ function revealCards(onDone) {
     t += r==='commune' ? 1600 : 2400;
   });
   if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+200);
+  const rd = S.i >= 5 ? [0,1,2,3,4].filter(chestReady) : [];
+  if (rd.length) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !';
+    scr.insertAdjacentHTML('beforeend', `<div class="f btn butter" id="okc" data-act="chest" style="${pos(520,760,560)}height:100px;line-height:100px;font-size:46px" data-say="Ouvrir le coffre">Et le coffre !</div>`);
+    actions.chest = ()=>{ hush(); openChest(rd[0], null); }; setFocus($('okc'), true); say('Et maintenant, le coffre du bout du chemin !'); }, t+200);
   later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';
     setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+200);
   actions.play = id => { hush(); sfx.pop(); S.gift = id; S.snack = false; screenPlay(); };
@@ -1343,7 +1347,7 @@ function screenSuivi(tab) {
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
-      set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
+      set:id=>{ if (isL) { store.lecon = id; skipTo(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
     if (isL) { const l = LECONS[LV[id]]; $('sinfo').innerHTML = `<b>${l[0]==='ccv'?'CCV':l[1].join(' / ')}</b> — ${l[2]}<br><span>${stTxt(id)}</span>`; }
@@ -1370,11 +1374,15 @@ const STONES = MONDES.map((m,k)=>{ const out = [], P = PERIODES[k], ls = [], ms 
   ls.forEach((s,j)=>{ out.push(s); ms.forEach((c,q)=>{ if (Math.round((q+1)*ls.length/(ms.length+1)) === j+1) out.push(c); }); });
   return out; });
 const monde = i => { for (let k=0;k<5;k++) if (i<=PERIODES[k][1]) return k; return 4; };
-const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()});
+/* Les coffres ne récompensent que les mondes finis en jouant : ceux déjà derrière l'enfant au départ
+   (niveau du mois, test de placement, réglage du Suivi) sont « passés » sans coffre. store.m0 = premier monde à coffre. */
+const skipTo = i => { const m = monde(i); if (!(store.m0 >= m)) store.m0 = m; };
+const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()}); if (store.m0 == null) { skipTo(f.l); save(); }
   if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
 const reached = s => s.i <= far()[s.t];
 const nStars = id => Math.min(3, (store.stars||{})[id]||0);
-const chestReady = k => far().l > PERIODES[k][1] && !(store.chests||{})[k];
+const chestReady = k => far().l > PERIODES[k][1] && !(store.chests||{})[k] && k >= (store.m0||0);
+const chestSkipped = k => k < (store.m0||0) && !(store.chests||{})[k];
 /* tracé : 3 rangées en S, de bas en haut */
 const PR = 112.5;
 const pathPts = () => { const segs = [];
@@ -1430,7 +1438,7 @@ function screenPath(opt) {
   const dots = MONDES.map((m,j)=>`<i class="mdot${j===k?' on':''}${j<here?' done':''}" style="${j===k?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}"></i>`).join('');
   const chest = `<div class="f chest${ready?' ready':''}${!done&&!ready?' shut':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, !done&&!ready)}</div>`;
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
-  const nextBtn = after ? `<div class="f btn ${ready?'butter':'peach'}" data-act="${ready?'chest':'cont'}" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="${ready?'Ouvrir le coffre':'Mes cartes'}">${ready?'Ouvrir le coffre':'Mes cartes !'}</div>` : '';
+  const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
   const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" style="${pos(1150,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
     <div class="f round${k===4?' off':''}" data-act="mk" data-arg="${k+1}" style="${pos(1464,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
   show(`<div class="layer">${mondeSvg(k)}</div>${after?'':backBtn()}
@@ -1443,10 +1451,10 @@ function screenPath(opt) {
     {focus: after ? '.btn' : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
       back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<5) { sfx.pop(); screenPath({k:j}); } },
       stone:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
-      chest:()=>{ if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
+      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? 'Tu avais déjà fini ce monde en arrivant !' : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
-    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi !' : '');
+    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
     later(()=>say(sp), 600); }
   else { const s = curIdx>=0 ? list[curIdx] : null;
     later(()=>say(ready ? `Le coffre du ${M.nom.replace(/^Le |^La /,'')} t'attend ! Ouvre-le.` : s ? `${M.nom}. ${c.name} est ici : le son ${LECONS[s.i][1][0]}.` : done ? `${M.nom}. Tu as fini ce monde !` : `${M.nom}. On y arrivera bientôt !`), 400); }
@@ -1475,6 +1483,7 @@ function openChest(k, next) {
   sfx.gift(); confetti(60); busy = true;
   later(()=>say(`Bravo${NOM()} ! Tu as fini ${MONDES[k].nom.toLowerCase()}. Voici un paquet étoile !`), 300);
   const pk = $('pk0'); later(()=>pk.classList.add('shake'), 1600); later(()=>{ sfx.rip(); pk.classList.add('ripped'); }, 2700);
+  if (!next) return later(()=>{ pk.style.display='none'; revealCards(); }, 3200);
   later(()=>{ pk.style.display='none'; revealCards(()=>{
     scr.insertAdjacentHTML('beforeend', `<div class="f btn peach" id="okc" data-act="ok" style="${pos(560,760,480)}height:100px;line-height:100px;font-size:46px" data-say="Super">Super !</div>`);
     actions.ok = ()=>{ hush(); next(); }; setFocus($('okc'), true); say('Elles sont rangées dans ton album.'); }); }, 3200);
@@ -1490,7 +1499,7 @@ function screenSleep() {
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
-if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};
