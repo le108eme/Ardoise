@@ -317,6 +317,8 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .kslot.gap{margin-left:40px}
 .btn.key{font-size:60px;height:110px;line-height:110px;border-radius:36px}
 .btn.key.ghost{line-height:100px}
+.rlock{display:inline-block;width:30px;height:30px;margin:0 8px;border-radius:50%;background:#1d1826;border:4px solid #6f6878;box-sizing:border-box}
+.rlock.on{border-color:#fff}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -1884,8 +1886,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var pos = function pos(x, y, w, h) {
     return "left:".concat(x, "px;top:").concat(y, "px;width:").concat(w, "px;").concat(h != null ? "height:".concat(h, "px;") : '');
   };
-  var backBtn = function backBtn() {
-    return "<div class=\"f round\" data-act=\"back\" style=\"".concat(pos(40, 40, 110, 110), "\" data-say=\"Retour\">").concat(iconSvg('back', A.fg, 1), "</div>");
+  var backBtn = function backBtn(touchOnly) {
+    return "<div class=\"f round".concat(touchOnly ? ' nonav' : '', "\" data-act=\"back\" style=\"").concat(pos(40, 40, 110, 110), "\" data-say=\"Retour\">").concat(iconSvg('back', A.fg, 1), "</div>");
   };
   var speakBtn = function speakBtn(x, y) {
     return "<div class=\"f round fill\" data-act=\"repeat\" style=\"".concat(pos(x, y, 110, 110), "\" data-say=\"\">").concat(iconSvg('speaker', '#000', 1), "</div>");
@@ -1949,8 +1951,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       _loop2();
     }
   };
-  var collection = function collection() {
-    return "<div class=\"abs pill\" style=\"".concat(pos(40, 40, 250, 84), "\"><div class=\"abs\" style=\"").concat(pos(18, 12, 60, 60), "\">").concat(iconSvg('album', A.peach), "</div><div class=\"abs\" style=\"left:92px;top:18px;font-size:40px;font-weight:600;color:").concat(A.peach, "\">").concat(ownedCount(), " / ").concat(GIFT_IDS.length, "</div></div>");
+  var collection = function collection(x, y) {
+    return "<div class=\"abs pill\" style=\"".concat(pos(x || 40, y || 40, 250, 84), "\"><div class=\"abs\" style=\"").concat(pos(18, 12, 60, 60), "\">").concat(iconSvg('album', A.peach), "</div><div class=\"abs\" style=\"left:92px;top:18px;font-size:40px;font-weight:600;color:").concat(A.peach, "\">").concat(ownedCount(), " / ").concat(GIFT_IDS.length, "</div></div>");
   };
   var gems = function gems(r) {
     return range(4).map(function (i) {
@@ -2210,10 +2212,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var cards = inStock.map(function (id, k) {
       return "<div class=\"f card up r-".concat(GIFTS[id].r, "\" data-act=\"give\" data-arg=\"").concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\" style=\"").concat(pos(560 + k * 310, 340, 260, 364), "\"><div class=\"inner\">").concat(cardFace(id), "</div></div>");
     }).join('');
-    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div><div class=\"layer veil\"></div>\n    ").concat(compDiv(150, 330, 300, 'open', 'up', 'hop'), "\n    ").concat(bubble('bub', 450, 80, 640, "J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>"), "\n    ").concat(cards, "\n    ").concat(speakBtn(40, 760), "\n    <div class=\"f btn ghost\" data-act=\"later\" style=\"").concat(pos(1180, 760, 380), "font-size:44px\" data-say=\"Plus tard\">Plus tard</div>"), {
+    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div><div class=\"layer veil\"></div>\n    ").concat(backBtn(true)).concat(compDiv(150, 330, 300, 'open', 'up', 'hop'), "\n    ").concat(bubble('bub', 450, 80, 640, "J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>"), "\n    ").concat(cards, "\n    ").concat(speakBtn(40, 760), "\n    <div class=\"f btn ghost\" data-act=\"later\" style=\"").concat(pos(1180, 760, 380), "font-size:44px\" data-say=\"Plus tard\">Plus tard</div>"), {
       focus: '.card',
       back: screenWake,
       actions: {
+        back: function back() {
+          hush();
+          screenWake();
+        },
         repeat: function repeat() {
           return say(speech);
         },
@@ -2238,10 +2244,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function screenRoom() {
     var env = pick(ENVIES);
     var speech = "Bonjour".concat(NOM(), " ! ").concat(env, " Fais 5 exercices avec moi et tu pourras ouvrir un paquet. Tu veux faire de la lecture, du calcul, ou un mélange des deux ?");
-    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div>\n    ").concat(compDiv(600, 370, 310, 'happy', 'up', 'hop'), "\n    ").concat(bubble('bub', 900, 190, 600, env), "\n    ").concat(collection(), "\n    ").concat(speakBtn(40, 760), "\n    <div class=\"f btn mint seg\" data-act=\"go\" data-arg=\"read\" style=\"").concat(pos(200, 760, 420), "\" data-say=\"Lecture\"><span class=\"tico ion\">").concat(iconSvg('read', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('read', A.mint), "</span>Lecture</div>\n    <div class=\"f btn butter seg\" data-act=\"go\" data-arg=\"mix\" style=\"").concat(pos(650, 760, 420), "\" data-say=\"Mélange\"><span class=\"tico ion\">").concat(iconSvg('bag', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('bag', A.butter), "</span>Mélange</div>\n    <div class=\"f btn peach seg\" data-act=\"go\" data-arg=\"calc\" style=\"").concat(pos(1100, 760, 420), "\" data-say=\"Calcul\"><span class=\"tico ion\">").concat(iconSvg('abacus', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('abacus', A.peach), "</span>Calcul</div>"), {
+    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div>\n    ").concat(compDiv(600, 370, 310, 'happy', 'up', 'hop'), "\n    ").concat(bubble('bub', 900, 190, 600, env), "\n    ").concat(backBtn(true)).concat(collection(170, 53), "\n    ").concat(speakBtn(40, 760), "\n    <div class=\"f btn mint seg\" data-act=\"go\" data-arg=\"read\" style=\"").concat(pos(200, 760, 420), "\" data-say=\"Lecture\"><span class=\"tico ion\">").concat(iconSvg('read', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('read', A.mint), "</span>Lecture</div>\n    <div class=\"f btn butter seg\" data-act=\"go\" data-arg=\"mix\" style=\"").concat(pos(650, 760, 420), "\" data-say=\"Mélange\"><span class=\"tico ion\">").concat(iconSvg('bag', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('bag', A.butter), "</span>Mélange</div>\n    <div class=\"f btn peach seg\" data-act=\"go\" data-arg=\"calc\" style=\"").concat(pos(1100, 760, 420), "\" data-say=\"Calcul\"><span class=\"tico ion\">").concat(iconSvg('abacus', '#1a1020', 1), "</span><span class=\"tico ioff\">").concat(iconSvg('abacus', A.peach), "</span>Calcul</div>"), {
       focus: '[data-arg=mix]',
       back: screenWake,
       actions: {
+        back: function back() {
+          hush();
+          screenWake();
+        },
         repeat: function repeat() {
           return say(speech);
         },
@@ -2361,6 +2371,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     S.place.done = true;
     store.placed = 1;
     if (lv) store.lecon = lv;
+    startAt(lecon());
     save();
   };
   function adapt() {
@@ -3367,6 +3378,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     });
     if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
       store.lecon = PALIERS[ex.palier].pass;
+      startAt(lecon());
       S.place.k++;
       if (S.place.k >= S.place.steps.length) placeEnd();else save();
     }
@@ -3539,6 +3551,18 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       busy = false;
       $('ptxt').innerHTML = 'Dans ton album !';
       onDone();
+    }, t + 200);
+    var rd = S.i >= 5 ? [0, 1, 2, 3, 4].filter(chestReady) : [];
+    if (rd.length) return later(function () {
+      busy = false;
+      $('ptxt').innerHTML = '';
+      scr.insertAdjacentHTML('beforeend', "<div class=\"f btn butter\" id=\"okc\" data-act=\"chest\" style=\"".concat(pos(520, 760, 560), "height:100px;line-height:100px;font-size:46px\" data-say=\"Ouvrir le coffre\">Et le coffre !</div>"));
+      actions.chest = function () {
+        hush();
+        openChest(rd[0], null);
+      };
+      setFocus($('okc'), true);
+      say('Et maintenant, le coffre du bout du chemin !');
     }, t + 200);
     later(function () {
       busy = false;
@@ -4011,7 +4035,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           } else screenGate(tab);
         },
         set: function set(id) {
-          if (isL) store.lecon = id;else store.leconMath = id;
+          if (isL) {
+            store.lecon = id;
+            startAt(LV[id]);
+          } else store.leconMath = id;
           far()[isL ? 'l' : 'c'] = isL ? LV[id] : MV[id];
           save();
           sfx.pop();
@@ -4106,11 +4133,23 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     for (var k = 0; k < 5; k++) if (i <= PERIODES[k][1]) return k;
     return 4;
   };
+  var skipTo = function skipTo(i) {
+    var m = monde(i);
+    if (!(store.m0 >= m)) store.m0 = m;
+  };
+  var startAt = function startAt(i) {
+    store.m0 = monde(i);
+    if (store.far) store.far.l = i;
+  };
   var far = function far() {
     var f = store.far || (store.far = {
       l: lecon(),
       c: leconMath()
     });
+    if (store.m0 == null) {
+      skipTo(f.l);
+      save();
+    }
     if (f.l < lecon()) f.l = lecon();
     if (f.c < leconMath()) f.c = leconMath();
     return f;
@@ -4121,8 +4160,16 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var nStars = function nStars(id) {
     return Math.min(3, (store.stars || {})[id] || 0);
   };
+  var RAT = 3;
+  var chestSkipped = function chestSkipped(k) {
+    return k < (store.m0 || 0) && !(store.chests || {})[k];
+  };
+  var nextSkipped = function nextSkipped() {
+    for (var k = 0; k < 5; k++) if (chestSkipped(k)) return k;
+    return -1;
+  };
   var chestReady = function chestReady(k) {
-    return far().l > PERIODES[k][1] && !(store.chests || {})[k];
+    return !(store.chests || {})[k] && (k >= (store.m0 || 0) ? far().l > PERIODES[k][1] : k === nextSkipped() && (store.rat || 0) >= RAT);
   };
   var PR = 112.5;
   var pathPts = function pathPts() {
@@ -4264,10 +4311,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return "<i class=\"mdot".concat(j === k ? ' on' : '').concat(j < here ? ' done' : '', "\" style=\"").concat(j === k ? "background:".concat(m.col, ";") : j < here ? "background:".concat(mix(m.col, '#000000', .4), ";") : '', "\"></i>");
     }).join('');
     var chest = "<div class=\"f chest".concat(ready ? ' ready' : '').concat(!done && !ready ? ' shut' : '', "\" data-act=\"chest\" data-say=\"").concat(ready ? 'Le coffre ! Ouvre-le' : opened ? 'Coffre ouvert' : 'Le coffre du bout du chemin', "\" style=\"").concat(pos(1360, 150, 200, 200), "\">").concat(chestSvg(opened, M.col, !done && !ready), "</div>");
+    var nr = chestSkipped(k) && !ready ? k === nextSkipped() ? store.rat || 0 : 0 : -1;
+    var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1360, 356, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
+      return "<i class=\"rlock".concat(i < nr ? ' on' : '', "\" style=\"").concat(i < nr ? "background:".concat(M.col, ";") : '', "\"></i>");
+    }).join(''), "</div>") : '';
     var bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
-    var nextBtn = after ? "<div class=\"f btn ".concat(ready ? 'butter' : 'peach', "\" data-act=\"").concat(ready ? 'chest' : 'cont', "\" style=\"").concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"").concat(ready ? 'Ouvrir le coffre' : 'Mes cartes', "\">").concat(ready ? 'Ouvrir le coffre' : 'Mes cartes !', "</div>") : '';
+    var nextBtn = after ? "<div class=\"f btn peach\" data-act=\"cont\" style=\"".concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"Mes cartes\">Mes cartes !</div>") : '';
     var nav = after ? '' : "<div class=\"f round".concat(k === 0 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k - 1, "\" style=\"").concat(pos(1150, 40, 96, 96), "\" data-say=\"Monde d'avant\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f round").concat(k === 4 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k + 1, "\" style=\"").concat(pos(1464, 40, 96, 96), "\" data-say=\"Monde suivant\">").concat(iconSvg('next', A.fg, 1), "</div>");
-    show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1262, 72, 190), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(comp, "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
+    show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1262, 72, 190), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp, "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
       focus: after ? '.btn' : ready ? '.chest' : '[data-act=back]',
       back: after ? null : screenWake,
       actions: {
@@ -4288,11 +4339,15 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           el.classList.add('wiggle');
         },
         chest: function chest() {
+          if (after) {
+            hush();
+            return after.next();
+          }
           if (chestReady(k)) openChest(k, after ? after.next : function () {
             return _screenPath({
               k: k
             });
-          });else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : "Le coffre t'attend au bout du chemin. Continue les missions avec ".concat(c.name, " !"));
+          });else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? k === nextSkipped() ? "Encore ".concat(RAT - (store.rat || 0), " mission").concat(RAT - (store.rat || 0) > 1 ? 's' : '', " et ce coffre est à toi !") : 'Ce coffre viendra après les autres. Continue les missions !' : "Le coffre t'attend au bout du chemin. Continue les missions avec ".concat(c.name, " !"));
         },
         cont: function cont() {
           hush();
@@ -4304,7 +4359,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       later(function () {
         return sfx.good();
       }, 500);
-      var sp = (after.gained.length ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi !' : '');
+      var sp = (after.gained.length ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
       later(function () {
         return say(sp);
       }, 600);
@@ -4328,6 +4383,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         gained.push(id);
       }
     });
+    if (nextSkipped() >= 0 && (store.rat || 0) < RAT) store.rat = (store.rat || 0) + 1;
     adapt();
     var f = far();
     save();
@@ -4363,6 +4419,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return out;
   };
   function openChest(k, next) {
+    if (chestSkipped(k)) store.rat = 0;
     (store.chests || (store.chests = {}))[k] = 1;
     S.drawn = drawStar();
     S.drawn.forEach(function (id) {
@@ -4387,6 +4444,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       sfx.rip();
       pk.classList.add('ripped');
     }, 2700);
+    if (!next) return later(function () {
+      pk.style.display = 'none';
+      revealCards();
+    }, 3200);
     later(function () {
       pk.style.display = 'none';
       revealCards(function () {
@@ -4422,6 +4483,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return _screenPath();
     },
     missionPath: missionPath,
+    screenPacks: screenPacks,
     openChest: openChest,
     S: S,
     store: store,

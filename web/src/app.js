@@ -522,7 +522,8 @@ document.addEventListener('touchmove', e => { if (!document.body.classList.conta
 
 /* ================= éléments d'interface ================= */
 const pos = (x,y,w,h) => `left:${x}px;top:${y}px;width:${w}px;${h!=null?`height:${h}px;`:''}`;
-const backBtn = () => `<div class="f round" data-act="back" style="${pos(40,40,110,110)}" data-say="Retour">${iconSvg('back',A.fg,1)}</div>`;
+/* touchOnly : visible au doigt, hors des flèches (la télécommande a sa touche Retour, et on garde 4 choix au plus). */
+const backBtn = touchOnly => `<div class="f round${touchOnly?' nonav':''}" data-act="back" style="${pos(40,40,110,110)}" data-say="Retour">${iconSvg('back',A.fg,1)}</div>`;
 const speakBtn = (x,y) => `<div class="f round fill" data-act="repeat" style="${pos(x,y,110,110)}" data-say="">${iconSvg('speaker','#000',1)}</div>`;
 const compDiv = (x,y,w,m,pose,cls) => `<div id="pompon" class="${cls||''}" style="${pos(x,y,w,w*PB.h/PB.w)}">${compSvg(cid(),m,pose,store.worn)}</div>`;
 const setMood = (m,pose,anim) => { const p=$('pompon'); if(!p) return; p.innerHTML=compSvg(cid(),m,pose,store.worn);
@@ -535,7 +536,7 @@ const sparkle = (x,y,n) => { n=n||6; for(let i=0;i<n;i++){ const d=document.crea
 const confetti = n => { const cols=[A.peach,A.mint,A.lilac,A.butter,A.pink]; for(let i=0;i<(n||40);i++){ const d=document.createElement('div'), du=2.2+Math.random()*1.6, de=Math.random()*1.2;
   d.className='confetti'; d.style.cssText=`left:${Math.random()*1600}px;top:-40px;background:${cols[i%5]};-webkit-animation-delay:${de}s;animation-delay:${de}s;-webkit-animation-duration:${du}s;animation-duration:${du}s`;
   scr.appendChild(d); setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 5000); } };
-const collection = () => `<div class="abs pill" style="${pos(40,40,250,84)}"><div class="abs" style="${pos(18,12,60,60)}">${iconSvg('album',A.peach)}</div><div class="abs" style="left:92px;top:18px;font-size:40px;font-weight:600;color:${A.peach}">${ownedCount()} / ${GIFT_IDS.length}</div></div>`;
+const collection = (x, y) => `<div class="abs pill" style="${pos(x||40,y||40,250,84)}"><div class="abs" style="${pos(18,12,60,60)}">${iconSvg('album',A.peach)}</div><div class="abs" style="left:92px;top:18px;font-size:40px;font-weight:600;color:${A.peach}">${ownedCount()} / ${GIFT_IDS.length}</div></div>`;
 
 /* ================= cartes ================= */
 const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
@@ -646,12 +647,12 @@ function afterWake() {
   const speech = `Bonjour${NOM()} ! J'ai un petit creux… Tu me donnes quelque chose ?`;
   const cards = inStock.map((id,k)=>`<div class="f card up r-${GIFTS[id].r}" data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(560+k*310,340,260,364)}"><div class="inner">${cardFace(id)}</div></div>`).join('');
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div><div class="layer veil"></div>
-    ${compDiv(150,330,300,'open','up','hop')}
+    ${backBtn(true)}${compDiv(150,330,300,'open','up','hop')}
     ${bubble('bub',450,80,640,"J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>")}
     ${cards}
     ${speakBtn(40,760)}
     <div class="f btn ghost" data-act="later" style="${pos(1180,760,380)}font-size:44px" data-say="Plus tard">Plus tard</div>`,
-    {focus:'.card', back:screenWake, actions:{repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
+    {focus:'.card', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
   later(()=>say(speech), 400);
 }
 
@@ -663,12 +664,12 @@ function screenRoom() {
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     ${compDiv(600,370,310,'happy','up','hop')}
     ${bubble('bub',900,190,600,env)}
-    ${collection()}
+    ${backBtn(true)}${collection(170,53)}
     ${speakBtn(40,760)}
     <div class="f btn mint seg" data-act="go" data-arg="read" style="${pos(200,760,420)}" data-say="Lecture"><span class="tico ion">${iconSvg('read','#1a1020',1)}</span><span class="tico ioff">${iconSvg('read',A.mint)}</span>Lecture</div>
     <div class="f btn butter seg" data-act="go" data-arg="mix" style="${pos(650,760,420)}" data-say="Mélange"><span class="tico ion">${iconSvg('bag','#1a1020',1)}</span><span class="tico ioff">${iconSvg('bag',A.butter)}</span>Mélange</div>
     <div class="f btn peach seg" data-act="go" data-arg="calc" style="${pos(1100,760,420)}" data-say="Calcul"><span class="tico ion">${iconSvg('abacus','#1a1020',1)}</span><span class="tico ioff">${iconSvg('abacus',A.peach)}</span>Calcul</div>`,
-    {focus:'[data-arg=mix]', back:screenWake, actions:{repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
+    {focus:'[data-arg=mix]', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
   later(()=>say(speech), 500);
 }
 
@@ -711,7 +712,7 @@ function addFragile() {
 }
 const markFragile = (track, first) => { const f = fragile();
   if (!first) f[track] = 0; else if (f[track]!=null) { f[track]++; if (f[track] >= FRAG_OK) delete f[track]; } };
-const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; save(); };
+const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; startAt(lecon()); save(); };
 /* Après chaque séance : 2 séances sans faute => leçon suivante ; 2 séances difficiles => leçon précédente */
 function adapt() {
   const ad = store.adapt || (store.adapt = {});
@@ -1084,7 +1085,7 @@ function answer(i, el) {
   if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; if (ex.palier == null) markFragile(ex.track, !S.err); save(); }
   if (o.good && S.ex.palier == null && ex.track) S.res.push({a: MV[ex.track]!=null ? 'calc' : 'lect', ok: !S.err});
   if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
-    store.lecon = PALIERS[ex.palier].pass; S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
+    store.lecon = PALIERS[ex.palier].pass; startAt(lecon()); S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
   if (!o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
     const k = S.place.k; placeEnd(k ? PALIERS[S.place.steps[k-1]].pass : 'i/o'); }
   if (o.good) {
@@ -1150,6 +1151,10 @@ function revealCards(onDone) {
     t += r==='commune' ? 1600 : 2400;
   });
   if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+200);
+  const rd = S.i >= 5 ? [0,1,2,3,4].filter(chestReady) : [];
+  if (rd.length) return later(()=>{ busy=false; $('ptxt').innerHTML = '';
+    scr.insertAdjacentHTML('beforeend', `<div class="f btn butter" id="okc" data-act="chest" style="${pos(520,760,560)}height:100px;line-height:100px;font-size:46px" data-say="Ouvrir le coffre">Et le coffre !</div>`);
+    actions.chest = ()=>{ hush(); openChest(rd[0], null); }; setFocus($('okc'), true); say('Et maintenant, le coffre du bout du chemin !'); }, t+200);
   later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';
     setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+200);
   actions.play = id => { hush(); sfx.pop(); S.gift = id; S.snack = false; screenPlay(); };
@@ -1343,7 +1348,7 @@ function screenSuivi(tab) {
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
-      set:id=>{ if (isL) store.lecon = id; else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
+      set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
     if (isL) { const l = LECONS[LV[id]]; $('sinfo').innerHTML = `<b>${l[0]==='ccv'?'CCV':l[1].join(' / ')}</b> — ${l[2]}<br><span>${stTxt(id)}</span>`; }
@@ -1370,11 +1375,21 @@ const STONES = MONDES.map((m,k)=>{ const out = [], P = PERIODES[k], ls = [], ms 
   ls.forEach((s,j)=>{ out.push(s); ms.forEach((c,q)=>{ if (Math.round((q+1)*ls.length/(ms.length+1)) === j+1) out.push(c); }); });
   return out; });
 const monde = i => { for (let k=0;k<5;k++) if (i<=PERIODES[k][1]) return k; return 4; };
-const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()});
+/* Les coffres ne récompensent que les mondes finis en jouant : ceux déjà derrière l'enfant au départ
+   (niveau du mois, test de placement, réglage du Suivi) sont « passés » sans coffre. store.m0 = premier monde à coffre. */
+const skipTo = i => { const m = monde(i); if (!(store.m0 >= m)) store.m0 = m; };
+/* Départ fixé par le test de placement ou le Suivi : le chemin suit le vrai niveau, même plus bas que celui du mois. */
+const startAt = i => { store.m0 = monde(i); if (store.far) store.far.l = i; };
+const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()}); if (store.m0 == null) { skipTo(f.l); save(); }
   if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
 const reached = s => s.i <= far()[s.t];
 const nStars = id => Math.min(3, (store.stars||{})[id]||0);
-const chestReady = k => far().l > PERIODES[k][1] && !(store.chests||{})[k];
+/* Coffres des mondes déjà passés au départ : on les rattrape un par un, dans l'ordre, toutes les RAT missions finies
+   (store.rat = missions comptées pour le prochain). */
+const RAT = 3;
+const chestSkipped = k => k < (store.m0||0) && !(store.chests||{})[k];
+const nextSkipped = () => { for (let k=0; k<5; k++) if (chestSkipped(k)) return k; return -1; };
+const chestReady = k => !(store.chests||{})[k] && (k >= (store.m0||0) ? far().l > PERIODES[k][1] : k === nextSkipped() && (store.rat||0) >= RAT);
 /* tracé : 3 rangées en S, de bas en haut */
 const PR = 112.5;
 const pathPts = () => { const segs = [];
@@ -1429,24 +1444,26 @@ function screenPath(opt) {
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>`<i class="mdot${j===k?' on':''}${j<here?' done':''}" style="${j===k?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}"></i>`).join('');
   const chest = `<div class="f chest${ready?' ready':''}${!done&&!ready?' shut':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col, !done&&!ready)}</div>`;
+  const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
+  const locks = nr >= 0 ? `<div class="abs" style="${pos(1360,356,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
-  const nextBtn = after ? `<div class="f btn ${ready?'butter':'peach'}" data-act="${ready?'chest':'cont'}" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="${ready?'Ouvrir le coffre':'Mes cartes'}">${ready?'Ouvrir le coffre':'Mes cartes !'}</div>` : '';
+  const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
   const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" style="${pos(1150,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
     <div class="f round${k===4?' off':''}" data-act="mk" data-arg="${k+1}" style="${pos(1464,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
   show(`<div class="layer">${mondeSvg(k)}</div>${after?'':backBtn()}
     <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
     <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
     ${after?'':`<div class="abs mdots" style="${pos(1262,72,190)}">${dots}</div>`}${nav}
-    ${stones}${chest}${comp}
+    ${stones}${chest}${locks}${comp}
     ${cp&&after ? bubble('bub', Math.max(30,Math.min(1600-520,cp.x+60)), Math.max(150,cp.y-280), 460, bubTxt, A.mint) : ''}
     ${nextBtn}`,
     {focus: after ? '.btn' : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
       back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<5) { sfx.pop(); screenPath({k:j}); } },
       stone:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
-      chest:()=>{ if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
+      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
-    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi !' : '');
+    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
     later(()=>say(sp), 600); }
   else { const s = curIdx>=0 ? list[curIdx] : null;
     later(()=>say(ready ? `Le coffre du ${M.nom.replace(/^Le |^La /,'')} t'attend ! Ouvre-le.` : s ? `${M.nom}. ${c.name} est ici : le son ${LECONS[s.i][1][0]}.` : done ? `${M.nom}. Tu as fini ce monde !` : `${M.nom}. On y arrivera bientôt !`), 400); }
@@ -1456,6 +1473,7 @@ function missionPath(next) {
   const st = store.stars || (store.stars = {}), gained = [], f0 = far().l;
   const ids = []; if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]);
   ids.forEach(id=>{ if ((st[id]||0) < 3) { st[id] = (st[id]||0)+1; gained.push(id); } });
+  if (nextSkipped() >= 0 && (store.rat||0) < RAT) store.rat = (store.rat||0) + 1;
   adapt(); const f = far(); save();
   const ready = [0,1,2,3,4].filter(chestReady);
   screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, moved: f.l > f0, next:next}});
@@ -1467,6 +1485,7 @@ const drawStar = () => { const out = [];
     if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id)); out.push(pick(pool)); }
   return out; };
 function openChest(k, next) {
+  if (chestSkipped(k)) store.rat = 0;
   (store.chests || (store.chests = {}))[k] = 1;
   S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
   show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.butter}">Le coffre ${MONDES[k].nom.replace(/^Le /,'du ').replace(/^La /,'de la ')}</div>
@@ -1475,6 +1494,7 @@ function openChest(k, next) {
   sfx.gift(); confetti(60); busy = true;
   later(()=>say(`Bravo${NOM()} ! Tu as fini ${MONDES[k].nom.toLowerCase()}. Voici un paquet étoile !`), 300);
   const pk = $('pk0'); later(()=>pk.classList.add('shake'), 1600); later(()=>{ sfx.rip(); pk.classList.add('ripped'); }, 2700);
+  if (!next) return later(()=>{ pk.style.display='none'; revealCards(); }, 3200);
   later(()=>{ pk.style.display='none'; revealCards(()=>{
     scr.insertAdjacentHTML('beforeend', `<div class="f btn peach" id="okc" data-act="ok" style="${pos(560,760,480)}height:100px;line-height:100px;font-size:46px" data-say="Super">Super !</div>`);
     actions.ok = ()=>{ hush(); next(); }; setFocus($('okc'), true); say('Elles sont rangées dans ton album.'); }); }, 3200);
@@ -1490,7 +1510,7 @@ function screenSleep() {
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
-if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};
