@@ -3,7 +3,7 @@
 Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missions de lecture et de calcul, des cartes à collectionner.
 
 - `docs/index.html` : le jeu (version web, pour iPad et iPhone). Publié sur https://le108eme.github.io/Ardoise/
-- `docs/pompon-tv.apk` : l'application Google TV / Android TV.
+- `docs/ardoise.apk` : l'application Google TV / Android TV.
 - `android/` : l'enveloppe Android (WebView plein écran, voix Google en français, touche Retour). `build.sh` fabrique l'APK à partir de `docs/index.html`, donc le jeu reste un seul code.
 - `web/` : sources du jeu (`src/app.js`, `src/style.css`). `node build.js` (avec `@babel/core` et `@babel/preset-env`) produit `dist/index.html`, compatible avec un ancien Safari, polices incluses.
 
@@ -12,7 +12,7 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 1. Paramètres > Système > À propos > cliquer 7 fois sur « Build du système d'exploitation Android TV » : le mode développeur est activé.
 2. Installer l'app **Downloader** (AFTVnews) depuis le Play Store.
 3. Paramètres > Applications > Sécurité et restrictions > Sources inconnues > autoriser **Downloader**.
-4. Ouvrir Downloader et taper l'adresse : `le108eme.github.io/Ardoise/pompon-tv.apk`
+4. Ouvrir Downloader et taper l'adresse : `le108eme.github.io/Ardoise/ardoise.apk`
 5. Installer. Ardoise apparaît dans « Vos applis » sur l'accueil.
 
 Pour une mise à jour : refaire l'étape 4, l'app se met à jour sans perdre la sauvegarde.
@@ -33,5 +33,5 @@ Suivi (bouton graphique de l'accueil) > bouton **Admin** en bas à droite > rép
 - Clé de signature : `pompon.keystore` (alias `pompon`), gardée hors du dépôt dans les fichiers du projet. Sans elle, une mise à jour ne s'installe pas par-dessus et il faut désinstaller, donc tout perdre.
 - Page chargée dans la WebView : `file:///android_asset/index.html` (même origine, même stockage).
 - Clés de sauvegarde (`localStorage`) : `pomponV1b` = profil de l'enfant, `pomponV1b_admin` = profil Admin, `ardoiseProfil` = profil actif.
-- Nom du fichier APK : `pompon-tv.apk` (adresse Downloader).
+- Nom du fichier APK : `ardoise.apk` (adresse Downloader).
 - À chaque nouvelle version : augmenter `versionCode` dans `android/AndroidManifest.xml`.
