@@ -1,4 +1,4 @@
-# Pompon
+# Ardoise
 
 Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missions de lecture et de calcul, des cartes à collectionner.
 
