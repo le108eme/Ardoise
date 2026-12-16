@@ -308,3 +308,6 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .btn.key.ghost{line-height:100px}
 .rlock{display:inline-block;width:30px;height:30px;margin:0 8px;border-radius:50%;background:#1d1826;border:4px solid #6f6878;box-sizing:border-box}
 .rlock.on{border-color:#fff}
+.namebox.big{border-radius:60px}
+.namebox.big .nlab{left:44px;top:18px;font-size:28px}
+.namebox.big input{left:44px;right:44px;top:56px;height:80px;font-size:64px}

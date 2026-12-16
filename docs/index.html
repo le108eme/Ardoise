@@ -319,6 +319,9 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .btn.key.ghost{line-height:100px}
 .rlock{display:inline-block;width:30px;height:30px;margin:0 8px;border-radius:50%;background:#1d1826;border:4px solid #6f6878;box-sizing:border-box}
 .rlock.on{border-color:#fff}
+.namebox.big{border-radius:60px}
+.namebox.big .nlab{left:44px;top:18px;font-size:28px}
+.namebox.big input{left:44px;right:44px;top:56px;height:80px;font-size:64px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -1993,6 +1996,35 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     plays: 0,
     drawn: []
   };
+  function screenName(then, back) {
+    hush();
+    var ok = function ok() {
+      saveName();
+      var i = $('kidname');
+      if (i) i.blur();
+      sfx.pop();
+      then();
+    };
+    show("<div class=\"layer bgex\"></div>".concat(back ? backBtn() : '', "\n    <div class=\"abs title\" style=\"").concat(pos(0, 110, 1600), "text-align:center;color:").concat(A.peach, "\">Comment tu t’appelles ?</div>\n    <div class=\"abs small\" style=\"").concat(pos(0, 210, 1600), "text-align:center;font-size:34px;color:").concat(A.muted, "\">Demande à un grand de t’aider à l’écrire.</div>\n    <div class=\"f namebox big\" data-act=\"name\" data-say=\"Ton prénom\" style=\"").concat(pos(450, 330, 700, 150), "\"><span class=\"nlab\">Ton prénom</span><input id=\"kidname\" type=\"text\" maxlength=\"16\" autocomplete=\"off\" autocapitalize=\"words\" spellcheck=\"false\" placeholder=\"…\" value=\"").concat((store.child || '').replace(/"/g, ''), "\"></div>\n    <div class=\"f btn mint\" data-act=\"ok\" data-say=\"C’est moi\" style=\"").concat(pos(560, 600, 480), "\">C’est moi !</div>\n    ").concat(back ? '' : "<div class=\"f btn ghost\" data-act=\"skip\" data-say=\"Plus tard\" style=\"".concat(pos(1180, 760, 380), "font-size:44px\">Plus tard</div>")), {
+      focus: '.namebox',
+      back: back || null,
+      actions: {
+        back: back || function () {},
+        name: function name() {
+          var i = $('kidname');
+          if (i) i.focus();
+        },
+        ok: ok,
+        skip: function skip() {
+          sfx.pop();
+          then();
+        }
+      }
+    });
+    later(function () {
+      return say('Bonjour ! Comment tu t’appelles ? Demande à un grand de t’aider à écrire ton prénom.');
+    }, 400);
+  }
   var compIdx = 0;
   function screenChoose(firstTime) {
     compIdx = Math.max(0, COMP_IDS.indexOf(cid()));
@@ -2019,7 +2051,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       c.classList.add('pop');
       say(COMP[COMP_IDS[compIdx]].art);
     };
-    show("<div class=\"layer bgex\"></div>\n    <div class=\"abs title\" style=\"".concat(pos(0, 40, 1600), "text-align:center;color:").concat(A.peach, "\">Choisis ton compagnon</div>\n    <div class=\"f namebox\" data-act=\"name\" data-say=\"Ton prénom\" style=\"").concat(pos(1170, 40, 390, 96), "\"><span class=\"nlab\">Prénom</span><input id=\"kidname\" type=\"text\" maxlength=\"16\" autocomplete=\"off\" autocapitalize=\"words\" spellcheck=\"false\" placeholder=\"…\" value=\"").concat((store.child || '').replace(/"/g, ''), "\"></div>\n    <div class=\"abs peek\" id=\"peekl\" style=\"").concat(pos(150, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"abs peek\" id=\"peekr\" style=\"").concat(pos(1230, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"f round big\" data-act=\"prev\" style=\"").concat(pos(370, 400, 130, 130), "\" data-say=\"Précédent\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f ccard\" id=\"cc\" data-act=\"pick\" data-side=\"1\" style=\"").concat(pos(540, 150, 520, 620), "\"></div>\n    <div class=\"f round big\" data-act=\"next\" style=\"").concat(pos(1100, 400, 130, 130), "\" data-say=\"Suivant\">").concat(iconSvg('next', A.fg, 1), "</div>\n    <div class=\"abs\" style=\"").concat(pos(700, 805, 220, 30), "\">").concat(range(5).map(function (i) {
+    show("<div class=\"layer bgex\"></div>\n    <div class=\"abs title\" style=\"".concat(pos(0, 40, 1600), "text-align:center;color:").concat(A.peach, "\">Choisis ton compagnon</div>\n    <div class=\"abs peek\" id=\"peekl\" style=\"").concat(pos(150, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"abs peek\" id=\"peekr\" style=\"").concat(pos(1230, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"f round big\" data-act=\"prev\" style=\"").concat(pos(370, 400, 130, 130), "\" data-say=\"Précédent\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f ccard\" id=\"cc\" data-act=\"pick\" data-side=\"1\" style=\"").concat(pos(540, 150, 520, 620), "\"></div>\n    <div class=\"f round big\" data-act=\"next\" style=\"").concat(pos(1100, 400, 130, 130), "\" data-say=\"Suivant\">").concat(iconSvg('next', A.fg, 1), "</div>\n    <div class=\"abs\" style=\"").concat(pos(700, 805, 220, 30), "\">").concat(range(5).map(function (i) {
       return "<i class=\"pdot\" style=\"left:".concat(i * 44, "px\"></i>");
     }).join(''), "</div>\n    ").concat(firstTime ? '' : backBtn()), {
       focus: '#cc',
@@ -2033,10 +2065,6 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           return side(1);
         },
         back: screenWake,
-        name: function name() {
-          var i = $('kidname');
-          if (i) i.focus();
-        },
         pick: function pick() {
           var id = COMP_IDS[compIdx];
           store.comp = id;
@@ -2073,7 +2101,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     last: ''
   };
   function screenWake() {
-    if (!store.comp) return screenChoose(true);
+    if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(function () {
+      return screenChoose(true);
+    }));
     hush();
     var c = CP();
     pet.x = rnd(400, 900);
@@ -4015,7 +4045,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var tabs = [['lect', 'Lecture', A.mint], ['calc', 'Calcul', A.peach]].map(function (t, i) {
       return "<div class=\"f tab".concat(t[0] === tab ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(400 + i * 250, 52, 230, 84), "line-height:84px;font-size:38px;").concat(t[0] === tab ? "background:".concat(t[2], ";") : "color:".concat(t[2], ";"), "\">").concat(t[1], "</div>");
     }).join('');
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 766, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(57, 868, 1170), "\"><i class=\"lg vue\"></i>vue <i class=\"lg cours\"></i>en cours <i class=\"lg avenir\"></i>à venir &nbsp;&nbsp; du premier coup : <i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>≥ 80 % <i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>50 à 79 % <i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 % <i class=\"sdot nul\"></i>pas encore travaillée</div>\n    ").concat(cols), {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    ").concat(profil === 'main' ? "<div class=\"f sprof\" data-act=\"kid\" data-say=\"Prénom\" style=\"".concat(pos(1243, 698, 300, 56), "\">").concat(store.child ? 'Prénom : ' + store.child.replace(/</g, '') : 'Prénom', "</div>") : '', "\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 766, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(57, 868, 1170), "\"><i class=\"lg vue\"></i>vue <i class=\"lg cours\"></i>en cours <i class=\"lg avenir\"></i>à venir &nbsp;&nbsp; du premier coup : <i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>≥ 80 % <i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>50 à 79 % <i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 % <i class=\"sdot nul\"></i>pas encore travaillée</div>\n    ").concat(cols), {
       focus: '.schip.cours',
       back: screenWake,
       actions: {
@@ -4025,6 +4055,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         },
         dev: function dev() {
           return screenAppareils(tab);
+        },
+        kid: function kid() {
+          return screenName(function () {
+            return screenSuivi(tab);
+          }, function () {
+            return screenSuivi(tab);
+          });
         },
         prof: function prof() {
           if (profil === 'admin') {

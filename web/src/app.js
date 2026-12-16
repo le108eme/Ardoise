@@ -554,6 +554,19 @@ const rnd = (a,b) => a + Math.floor(Math.random()*(b-a+1));
 const S = {kind:'mix', mission:[], i:0, ex:null, err:0, gift:null, plays:0, drawn:[]};
 
 /* --- 0. Choisir son compagnon (carrousel : 3 boutons seulement) --- */
+/* --- 0. Le prénom de l'enfant : une étape à part, avant le choix du compagnon (ou depuis le Suivi). --- */
+function screenName(then, back) {
+  hush();
+  const ok = () => { saveName(); const i = $('kidname'); if (i) i.blur(); sfx.pop(); then(); };
+  show(`<div class="layer bgex"></div>${back?backBtn():''}
+    <div class="abs title" style="${pos(0,110,1600)}text-align:center;color:${A.peach}">Comment tu t’appelles ?</div>
+    <div class="abs small" style="${pos(0,210,1600)}text-align:center;font-size:34px;color:${A.muted}">Demande à un grand de t’aider à l’écrire.</div>
+    <div class="f namebox big" data-act="name" data-say="Ton prénom" style="${pos(450,330,700,150)}"><span class="nlab">Ton prénom</span><input id="kidname" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="…" value="${(store.child||'').replace(/"/g,'')}"></div>
+    <div class="f btn mint" data-act="ok" data-say="C’est moi" style="${pos(560,600,480)}">C’est moi !</div>
+    ${back?'':`<div class="f btn ghost" data-act="skip" data-say="Plus tard" style="${pos(1180,760,380)}font-size:44px">Plus tard</div>`}`,
+    {focus:'.namebox', back:back||null, actions:{back:back||(()=>{}), name:()=>{ const i=$('kidname'); if (i) i.focus(); }, ok:ok, skip:()=>{ sfx.pop(); then(); }}});
+  later(()=>say('Bonjour ! Comment tu t’appelles ? Demande à un grand de t’aider à écrire ton prénom.'), 400);
+}
 let compIdx = 0;
 function screenChoose(firstTime) {
   compIdx = Math.max(0, COMP_IDS.indexOf(cid()));
@@ -565,7 +578,6 @@ function screenChoose(firstTime) {
   const side = d => { compIdx=(compIdx+d+5)%5; draw(); sfx.tick(); const c=$('cc'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); say(COMP[COMP_IDS[compIdx]].art); };
   show(`<div class="layer bgex"></div>
     <div class="abs title" style="${pos(0,40,1600)}text-align:center;color:${A.peach}">Choisis ton compagnon</div>
-    <div class="f namebox" data-act="name" data-say="Ton prénom" style="${pos(1170,40,390,96)}"><span class="nlab">Prénom</span><input id="kidname" type="text" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" placeholder="…" value="${(store.child||'').replace(/"/g,'')}"></div>
     <div class="abs peek" id="peekl" style="${pos(150,330,220,220*PB.h/PB.w)}"></div>
     <div class="abs peek" id="peekr" style="${pos(1230,330,220,220*PB.h/PB.w)}"></div>
     <div class="f round big" data-act="prev" style="${pos(370,400,130,130)}" data-say="Précédent">${iconSvg('back',A.fg,1)}</div>
@@ -574,7 +586,7 @@ function screenChoose(firstTime) {
     <div class="abs" style="${pos(700,805,220,30)}">${range(5).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
     ${firstTime?'':backBtn()}`,
     {focus:'#cc', side:side, back:firstTime?null:screenWake, actions:{
-      prev:()=>side(-1), next:()=>side(1), back:screenWake, name:()=>{ const i=$('kidname'); if (i) i.focus(); },
+      prev:()=>side(-1), next:()=>side(1), back:screenWake,
       pick:()=>{ const id=COMP_IDS[compIdx]; store.comp=id; save(); sfx.gift(); hush(); busy=true;
         $('cc').classList.add('chosen'); sparkle(800,420,10); say(`Super ! Moi c'est ${COMP[id].name}. On va bien s'amuser !`);
         later(()=>screenWake(), 2400); } }});
@@ -589,7 +601,7 @@ const THOUGHTS = ['La la la…', 'Tiens, un papillon !', 'Je compte : 1, 2, 3…
 const POKES = ['Hihi ! Ça chatouille !', 'Coucou !', 'Tu viens jouer avec moi ?', 'Hé ! Tu m’as trouvé !'];
 let pet = {x:600, dir:1, last:''};
 function screenWake() {
-  if (!store.comp) return screenChoose(true);
+  if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(()=>screenChoose(true)));
   hush(); const c = CP();
   pet.x = rnd(400, 900);
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
@@ -1343,10 +1355,11 @@ function screenSuivi(tab) {
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
     <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
+    ${profil==='main'?`<div class="f sprof" data-act="kid" data-say="Prénom" style="${pos(1243,698,300,56)}">${store.child?'Prénom : '+store.child.replace(/</g,''):'Prénom'}</div>`:''}
     <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,766,300,56)}">Appareils</div>
     <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
     <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
-    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab),
+    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab), kid:()=>screenName(()=>screenSuivi(tab), ()=>screenSuivi(tab)),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
       set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
