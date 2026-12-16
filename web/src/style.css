@@ -296,3 +296,13 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .mdot.on{width:30px;height:30px;border-radius:15px;margin:5px 6px;box-shadow:0 0 0 4px rgba(255,255,255,.25)}
 .round.off{opacity:.25}
 .p-star{background:linear-gradient(135deg,#fff3c4,#ffd25e 50%,#d99a2b)}
+/* Appareils : code famille */
+.devtxt{font-size:40px;line-height:1.35;text-align:center;color:#ece8f2}
+.devtxt.small{font-size:30px;opacity:.8}
+.devcode{font-size:130px;font-weight:600;text-align:center;color:#ffe08a;letter-spacing:6px}
+.kslots{text-align:center;white-space:nowrap}
+.kslot{display:inline-block;width:92px;height:110px;margin:0 6px;border-radius:24px;background:#1d1826;border:4px solid #6f6878;font-size:72px;font-weight:600;line-height:110px;color:#ffe08a;vertical-align:top}
+.kslot.on{border-color:#ffe08a}
+.kslot.gap{margin-left:40px}
+.btn.key{font-size:60px;height:110px;line-height:110px;border-radius:36px}
+.btn.key.ghost{line-height:100px}
