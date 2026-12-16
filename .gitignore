@@ -1,2 +1,3 @@
 *.keystore
 web/dist/
+node_modules/
