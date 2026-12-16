@@ -21,6 +21,8 @@ Pour une mise à jour : refaire l'étape 4, l'app se met à jour sans perdre la 
 
 Ouvrir https://le108eme.github.io/Ardoise/ dans Safari, bouton Partager > « Sur l'écran d'accueil ».
 
+Mises à jour : rouvrir l'app suffit. Ne jamais supprimer l'icône de l'écran d'accueil : elle a son propre stockage, et la progression serait effacée.
+
 ## Profil Admin (pour les essais des parents)
 
 Suivi (bouton graphique de l'accueil) > bouton **Admin** en bas à droite > répondre à la multiplication. Le profil Admin a sa propre progression, son prénom, son compagnon et ses cartes ; un badge « Admin » s'affiche sur l'accueil. Pour revenir : Suivi > bouton **Profil <prénom>**, sans question.
