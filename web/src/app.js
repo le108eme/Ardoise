@@ -647,7 +647,7 @@ function afterWake() {
   const speech = `Bonjour${NOM()} ! J'ai un petit creux… Tu me donnes quelque chose ?`;
   const cards = inStock.map((id,k)=>`<div class="f card up r-${GIFTS[id].r}" data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(560+k*310,340,260,364)}"><div class="inner">${cardFace(id)}</div></div>`).join('');
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div><div class="layer veil"></div>
-    ${backBtn(true)}${compDiv(150,330,300,'open','up','hop')}
+    ${backBtn()}${compDiv(150,330,300,'open','up','hop')}
     ${bubble('bub',450,80,640,"J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>")}
     ${cards}
     ${speakBtn(40,760)}
@@ -664,7 +664,7 @@ function screenRoom() {
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     ${compDiv(600,370,310,'happy','up','hop')}
     ${bubble('bub',900,190,600,env)}
-    ${backBtn(true)}${collection(170,53)}
+    ${backBtn()}${collection(170,53)}
     ${speakBtn(40,760)}
     <div class="f btn mint seg" data-act="go" data-arg="read" style="${pos(200,760,420)}" data-say="Lecture"><span class="tico ion">${iconSvg('read','#1a1020',1)}</span><span class="tico ioff">${iconSvg('read',A.mint)}</span>Lecture</div>
     <div class="f btn butter seg" data-act="go" data-arg="mix" style="${pos(650,760,420)}" data-say="Mélange"><span class="tico ion">${iconSvg('bag','#1a1020',1)}</span><span class="tico ioff">${iconSvg('bag',A.butter)}</span>Mélange</div>
