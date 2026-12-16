@@ -1981,10 +1981,65 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       flipStart = !flipStart;
       S.mission = flipStart ? [r[0], c[0], r[1], c[1], r[2]] : [c[0], r[0], c[1], r[1], c[2]];
     }
+    if (!test) addFragile();
     S.res = [];
     S.i = 0;
     nextExercise();
   }
+  var FRAG_OK = 3;
+  var fragile = function fragile() {
+    return store.fragile || (store.fragile = {});
+  };
+  var fragSons = function fragSons(id) {
+    var K = known();
+    return LV[id] != null && LV[id] <= lecon() ? LECONS[LV[id]][1].filter(function (g) {
+      return GL[g] === id && K.indexOf(g) >= 0;
+    }) : [];
+  };
+  var fragList = function fragList(isL) {
+    return Object.keys(fragile()).filter(function (id) {
+      return isL ? fragSons(id).length : MV[id] != null && MV[id] <= leconMath();
+    }).sort(function (a, b) {
+      var st = store.stats || {},
+        r = function r(id) {
+          var t = st[id];
+          return t && t.n ? t.ok / t.n : 1;
+        };
+      return r(a) - r(b);
+    });
+  };
+  function addFragile() {
+    var room = 2;
+    var used = {};
+    var put = function put(isL, id) {
+      if (!room || used[id]) return;
+      var idx = S.mission.map(function (m, i) {
+        return (isL ? READ.indexOf(m) >= 0 : /^m:/.test(m)) ? i : -1;
+      }).filter(function (i) {
+        return i >= 0;
+      });
+      var free = idx.filter(function (i) {
+        return !/^F:/.test(S.mission[i]) && S.mission[i] !== 'm:' + id;
+      });
+      if (!free.length) return;
+      S.mission[pick(free)] = isL ? 'F:' + id : 'm:' + id;
+      used[id] = 1;
+      room--;
+    };
+    var L = S.kind !== 'calc' ? fragList(true) : [],
+      M = S.kind !== 'read' ? fragList(false) : [];
+    for (var k = 0; k < 2; k++) {
+      if (L[k]) put(true, L[k]);
+      if (M[k]) put(false, M[k]);
+    }
+  }
+  var markFragile = function markFragile(track, first) {
+    var f = fragile();
+    if (!first) f[track] = 0;else if (f[track] != null) {
+      f[track]++;
+      if (f[track] >= FRAG_OK) delete f[track];
+    }
+  };
   var placeEnd = function placeEnd(lv) {
     S.place.done = true;
     store.placed = 1;
@@ -2040,6 +2095,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       S.ex = GEN[P.t](P);
       S.ex.palier = st;
       if (!S.place.k) S.ex.speech = "Tu peux m'aider".concat(NOM(), " ? Je ne me souviens plus. ") + S.ex.speech;
+    } else if (/^F:/.test(id)) {
+      var lid = id.substr(2),
+        gs = fragSons(lid);
+      S.ex = gs.length ? GEN.son({
+        tg: gs,
+        pool: known()
+      }) : GEN[pick(READ)]();
     } else {
       if (id === 'P') id = pick(READ);
       S.ex = GEN[id]();
@@ -2979,6 +3041,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         });
       t.n++;
       if (!S.err) t.ok++;
+      if (ex.palier == null) markFragile(ex.track, !S.err);
       save();
     }
     if (o.good && S.ex.palier == null && ex.track) S.res.push({
@@ -3425,8 +3488,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   var PERIODES = [[0, 11], [12, 21], [22, 30], [31, 39], [40, 47]];
   var stTxt = function stTxt(id) {
-    var t = (store.stats || {})[id];
-    return t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % du premier coup") : 'pas encore travaillée';
+    var t = (store.stats || {})[id],
+      fr = (store.fragile || {})[id];
+    return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % du premier coup") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
   };
   function screenSuivi(tab) {
     hush();

@@ -584,8 +584,26 @@ function startMission() {
   if (S.kind==='read') S.mission = test ? ['P','P','P','P','P'] : r.concat(shuffle(READ).slice(0,2));
   else if (S.kind==='calc') S.mission = calcPicks(5);
   else { flipStart = !flipStart; S.mission = flipStart ? [r[0],c[0],r[1],c[1],r[2]] : [c[0],r[0],c[1],r[1],c[2]]; }
+  if (!test) addFragile();
   S.res = []; S.i = 0; nextExercise();
 }
+/* Révision automatique : une leçon ratée (erreur avant la bonne réponse) devient « fragile ».
+   Elle revient dans 1 à 2 exercices sur 5 au plus, jusqu'à 3 réussites du premier coup d'affilée. */
+const FRAG_OK = 3;
+const fragile = () => store.fragile || (store.fragile = {});
+const fragSons = id => { const K = known(); return LV[id]!=null && LV[id] <= lecon() ? LECONS[LV[id]][1].filter(g=>GL[g]===id && K.indexOf(g)>=0) : []; };
+const fragList = isL => Object.keys(fragile()).filter(id=>isL ? fragSons(id).length : (MV[id]!=null && MV[id] <= leconMath()))
+  .sort((a,b)=>{ const st = store.stats||{}, r = id => { const t = st[id]; return t && t.n ? t.ok/t.n : 1; }; return r(a)-r(b); });
+function addFragile() {
+  let room = 2; const used = {};
+  const put = (isL, id) => { if (!room || used[id]) return; const idx = S.mission.map((m,i)=>(isL ? READ.indexOf(m)>=0 : /^m:/.test(m)) ? i : -1).filter(i=>i>=0);
+    const free = idx.filter(i=>!/^F:/.test(S.mission[i]) && S.mission[i]!=='m:'+id); if (!free.length) return;
+    S.mission[pick(free)] = isL ? 'F:'+id : 'm:'+id; used[id] = 1; room--; };
+  const L = S.kind!=='calc' ? fragList(true) : [], M = S.kind!=='read' ? fragList(false) : [];
+  for (let k=0; k<2; k++) { if (L[k]) put(true, L[k]); if (M[k]) put(false, M[k]); }
+}
+const markFragile = (track, first) => { const f = fragile();
+  if (!first) f[track] = 0; else if (f[track]!=null) { f[track]++; if (f[track] >= FRAG_OK) delete f[track]; } };
 const placeEnd = lv => { S.place.done = true; store.placed = 1; if (lv) store.lecon = lv; save(); };
 /* Après chaque séance : 2 séances sans faute => leçon suivante ; 2 séances difficiles => leçon précédente */
 function adapt() {
@@ -605,6 +623,7 @@ function nextExercise() {
   let id = S.mission[S.i];
   if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
     S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
+  else if (/^F:/.test(id)) { const lid = id.substr(2), gs = fragSons(lid); S.ex = gs.length ? GEN.son({tg:gs, pool:known()}) : GEN[pick(READ)](); }
   else { if (id === 'P') id = pick(READ); S.ex = GEN[id](); }
   S.err = 0; renderExercise(S.ex);
 }
@@ -955,7 +974,7 @@ const PRAISE = ['Bravo !','Super !','Génial !','Bien joué !',"Oui, c'est ça !
 function answer(i, el) {
   const ex = S.ex, o = ex.opts[i];
   disarm();
-  if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; save(); }
+  if (o.good && ex.track) { const st = store.stats || (store.stats = {}), t = st[ex.track] || (st[ex.track] = {n:0, ok:0}); t.n++; if (!S.err) t.ok++; if (ex.palier == null) markFragile(ex.track, !S.err); save(); }
   if (o.good && S.ex.palier == null && ex.track) S.res.push({a: MV[ex.track]!=null ? 'calc' : 'lect', ok: !S.err});
   if (o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
     store.lecon = PALIERS[ex.palier].pass; S.place.k++; if (S.place.k >= S.place.steps.length) placeEnd(); else save(); }
@@ -1133,7 +1152,7 @@ function screenGate(tab) {
 /* --- Suivi (parents) : leçons de Kit et Siam et réussites --- */
 const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
 const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
-const stTxt = id => { const t = (store.stats||{})[id]; return t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % du premier coup` : 'pas encore travaillée'; };
+const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % du premier coup` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
 function screenSuivi(tab) {
   hush(); tab = tab || 'lect'; const isL = tab === 'lect';
   const L = isL ? lecon() : leconMath(), items = isL ? LECONS : MATHS;
