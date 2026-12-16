@@ -1,5 +1,5 @@
 #!/bin/bash
-# Fabrique l APK Ardoise (fichier pompon-tv.apk, nom gardé pour l adresse Downloader) à partir du prototype web (un seul code de jeu).
+# Fabrique l APK Ardoise (fichier ardoise.apk) à partir du prototype web (un seul code de jeu).
 # Usage : ./build.sh <pompon-v1.html> <dossier de sortie>
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"; SRC_HTML="$1"; OUT="$2"
@@ -20,6 +20,6 @@ dalvik-exchange --dex --min-sdk-version=21 --output="$W/classes.dex" "$W/classes
 aapt package -f -M "$HERE/AndroidManifest.xml" -S "$HERE/res" -A "$W/assets" -I "$SDK" -F "$W/u.apk" -0 arsc
 (cd "$W" && aapt add u.apk classes.dex >/dev/null)
 zipalign -f -p 4 "$W/u.apk" "$W/a.apk"
-apksigner sign --ks "$HERE/signature/pompon.keystore" --ks-pass pass:pompon-tv --out "$OUT/pompon-tv.apk" "$W/a.apk"
-apksigner verify -v "$OUT/pompon-tv.apk" | head -4
-rm -rf "$W"; ls -la "$OUT/pompon-tv.apk"
+apksigner sign --ks "$HERE/signature/pompon.keystore" --ks-pass pass:pompon-tv --out "$OUT/ardoise.apk" "$W/a.apk"
+apksigner verify -v "$OUT/ardoise.apk" | head -4
+rm -rf "$W"; ls -la "$OUT/ardoise.apk"
