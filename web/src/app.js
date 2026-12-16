@@ -246,7 +246,7 @@ const NOM = () => store.child ? ' '+store.child : '';
    Fusion à trois (base, appareil, en ligne) : les compteurs (cartes, Miam, étoiles, réussites) additionnent ce que
    chaque appareil a gagné depuis la base, les cartes vues et les coffres s'ajoutent, le chemin garde le plus loin,
    et pour le reste (prénom, compagnon, tenue, leçons) le dernier changement l'emporte. Rien ne se perd. */
-const SYNC_URL = '';  /* adresse du Worker Cloudflare, ex. https://ardoise-sync.xxx.workers.dev */
+const SYNC_URL = 'https://ardoise-sync.afficheur-vt.workers.dev';  /* adresse du Worker Cloudflare, ex. https://ardoise-sync.xxx.workers.dev */
 const SYNC_ON = () => !!SYNC_URL;
 const KCODE = 'ardoiseFamille', KBASE = 'ardoiseBase', KMAIN = 'pomponV1b';
 const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
