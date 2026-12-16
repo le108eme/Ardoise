@@ -317,3 +317,6 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .namebox.big{border-radius:60px}
 .namebox.big .nlab{left:44px;top:18px;font-size:28px}
 .namebox.big input{left:44px;right:44px;top:56px;height:80px;font-size:64px}
+
+.slegend{white-space:normal;font-size:21px;line-height:31px;opacity:.85}.slegend b{font-weight:600;opacity:.7}.lgc{display:inline-block;vertical-align:top;margin-right:44px}.lgc .lg{margin:0 12px 0 0}.lgc .sdot{margin:0 12px 0 4px}
+.lg.avenir{box-shadow:inset 0 0 0 2px #4a4356}

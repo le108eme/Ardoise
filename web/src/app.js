@@ -1339,7 +1339,7 @@ function screenKeypad(tab, typed, msg) {
 /* --- Suivi (parents) : leçons de Kit et Siam et réussites --- */
 const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
 const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
-const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % du premier coup` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
+const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % réussis sans aide` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
 function screenSuivi(tab) {
   hush(); tab = tab || 'lect'; const isL = tab === 'lect';
   const L = isL ? lecon() : leconMath(), items = isL ? LECONS : MATHS;
@@ -1358,7 +1358,7 @@ function screenSuivi(tab) {
     ${profil==='main'?`<div class="f sprof" data-act="kid" data-say="Prénom" style="${pos(1243,698,300,56)}">${store.child?'Prénom : '+store.child.replace(/</g,''):'Prénom'}</div>`:''}
     <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,766,300,56)}">Appareils</div>
     <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
-    <div class="abs slegend" style="${pos(57,868,1170)}"><i class="lg vue"></i>vue <i class="lg cours"></i>en cours <i class="lg avenir"></i>à venir &nbsp;&nbsp; du premier coup : <i class="sdot" style="background:${A.mint}"></i>≥ 80 % <i class="sdot" style="background:${A.butter}"></i>50 à 79 % <i class="sdot" style="background:${A.pink}"></i>moins de 50 % <i class="sdot nul"></i>pas encore travaillée</div>
+    <div class="abs slegend" style="${pos(662,724,560)}"><div class="lgc"><b>Leçons</b><br><i class="lg vue"></i>vues<br><i class="lg cours"></i>en cours<br><i class="lg avenir"></i>à venir</div><div class="lgc"><b>Réussi sans aide</b><br><i class="sdot" style="background:${A.mint}"></i>80 % et plus<br><i class="sdot" style="background:${A.butter}"></i>de 50 à 79 %<br><i class="sdot" style="background:${A.pink}"></i>moins de 50 %<br><i class="sdot nul"></i>pas encore travaillée</div></div>
     ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab), kid:()=>screenName(()=>screenSuivi(tab), ()=>screenSuivi(tab)),
       prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
       set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);

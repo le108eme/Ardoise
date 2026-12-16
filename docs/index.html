@@ -328,6 +328,9 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .namebox.big{border-radius:60px}
 .namebox.big .nlab{left:44px;top:18px;font-size:28px}
 .namebox.big input{left:44px;right:44px;top:56px;height:80px;font-size:64px}
+
+.slegend{white-space:normal;font-size:21px;line-height:31px;opacity:.85}.slegend b{font-weight:600;opacity:.7}.lgc{display:inline-block;vertical-align:top;margin-right:44px}.lgc .lg{margin:0 12px 0 0}.lgc .sdot{margin:0 12px 0 4px}
+.lg.avenir{box-shadow:inset 0 0 0 2px #4a4356}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -4017,7 +4020,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var stTxt = function stTxt(id) {
     var t = (store.stats || {})[id],
       fr = (store.fragile || {})[id];
-    return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % du premier coup") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
+    return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % réussis sans aide") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
   };
   function screenSuivi(tab) {
     hush();
@@ -4051,7 +4054,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var tabs = [['lect', 'Lecture', A.mint], ['calc', 'Calcul', A.peach]].map(function (t, i) {
       return "<div class=\"f tab".concat(t[0] === tab ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(400 + i * 250, 52, 230, 84), "line-height:84px;font-size:38px;").concat(t[0] === tab ? "background:".concat(t[2], ";") : "color:".concat(t[2], ";"), "\">").concat(t[1], "</div>");
     }).join('');
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    ").concat(profil === 'main' ? "<div class=\"f sprof\" data-act=\"kid\" data-say=\"Prénom\" style=\"".concat(pos(1243, 698, 300, 56), "\">").concat(store.child ? 'Prénom : ' + store.child.replace(/</g, '') : 'Prénom', "</div>") : '', "\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 766, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(57, 868, 1170), "\"><i class=\"lg vue\"></i>vue <i class=\"lg cours\"></i>en cours <i class=\"lg avenir\"></i>à venir &nbsp;&nbsp; du premier coup : <i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>≥ 80 % <i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>50 à 79 % <i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 % <i class=\"sdot nul\"></i>pas encore travaillée</div>\n    ").concat(cols), {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    ").concat(profil === 'main' ? "<div class=\"f sprof\" data-act=\"kid\" data-say=\"Prénom\" style=\"".concat(pos(1243, 698, 300, 56), "\">").concat(store.child ? 'Prénom : ' + store.child.replace(/</g, '') : 'Prénom', "</div>") : '', "\n    <div class=\"f sprof\" data-act=\"dev\" data-say=\"Appareils\" style=\"").concat(pos(1243, 766, 300, 56), "\">Appareils</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(662, 724, 560), "\"><div class=\"lgc\"><b>Leçons</b><br><i class=\"lg vue\"></i>vues<br><i class=\"lg cours\"></i>en cours<br><i class=\"lg avenir\"></i>à venir</div><div class=\"lgc\"><b>Réussi sans aide</b><br><i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>80 % et plus<br><i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>de 50 à 79 %<br><i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 %<br><i class=\"sdot nul\"></i>pas encore travaillée</div></div>\n    ").concat(cols), {
       focus: '.schip.cours',
       back: screenWake,
       actions: {
