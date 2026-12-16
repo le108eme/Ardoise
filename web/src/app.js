@@ -522,7 +522,8 @@ document.addEventListener('touchmove', e => { if (!document.body.classList.conta
 
 /* ================= éléments d'interface ================= */
 const pos = (x,y,w,h) => `left:${x}px;top:${y}px;width:${w}px;${h!=null?`height:${h}px;`:''}`;
-const backBtn = () => `<div class="f round" data-act="back" style="${pos(40,40,110,110)}" data-say="Retour">${iconSvg('back',A.fg,1)}</div>`;
+/* touchOnly : visible au doigt, hors des flèches (la télécommande a sa touche Retour, et on garde 4 choix au plus). */
+const backBtn = touchOnly => `<div class="f round${touchOnly?' nonav':''}" data-act="back" style="${pos(40,40,110,110)}" data-say="Retour">${iconSvg('back',A.fg,1)}</div>`;
 const speakBtn = (x,y) => `<div class="f round fill" data-act="repeat" style="${pos(x,y,110,110)}" data-say="">${iconSvg('speaker','#000',1)}</div>`;
 const compDiv = (x,y,w,m,pose,cls) => `<div id="pompon" class="${cls||''}" style="${pos(x,y,w,w*PB.h/PB.w)}">${compSvg(cid(),m,pose,store.worn)}</div>`;
 const setMood = (m,pose,anim) => { const p=$('pompon'); if(!p) return; p.innerHTML=compSvg(cid(),m,pose,store.worn);
@@ -535,7 +536,7 @@ const sparkle = (x,y,n) => { n=n||6; for(let i=0;i<n;i++){ const d=document.crea
 const confetti = n => { const cols=[A.peach,A.mint,A.lilac,A.butter,A.pink]; for(let i=0;i<(n||40);i++){ const d=document.createElement('div'), du=2.2+Math.random()*1.6, de=Math.random()*1.2;
   d.className='confetti'; d.style.cssText=`left:${Math.random()*1600}px;top:-40px;background:${cols[i%5]};-webkit-animation-delay:${de}s;animation-delay:${de}s;-webkit-animation-duration:${du}s;animation-duration:${du}s`;
   scr.appendChild(d); setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 5000); } };
-const collection = () => `<div class="abs pill" style="${pos(40,40,250,84)}"><div class="abs" style="${pos(18,12,60,60)}">${iconSvg('album',A.peach)}</div><div class="abs" style="left:92px;top:18px;font-size:40px;font-weight:600;color:${A.peach}">${ownedCount()} / ${GIFT_IDS.length}</div></div>`;
+const collection = (x, y) => `<div class="abs pill" style="${pos(x||40,y||40,250,84)}"><div class="abs" style="${pos(18,12,60,60)}">${iconSvg('album',A.peach)}</div><div class="abs" style="left:92px;top:18px;font-size:40px;font-weight:600;color:${A.peach}">${ownedCount()} / ${GIFT_IDS.length}</div></div>`;
 
 /* ================= cartes ================= */
 const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
@@ -646,12 +647,12 @@ function afterWake() {
   const speech = `Bonjour${NOM()} ! J'ai un petit creux… Tu me donnes quelque chose ?`;
   const cards = inStock.map((id,k)=>`<div class="f card up r-${GIFTS[id].r}" data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(560+k*310,340,260,364)}"><div class="inner">${cardFace(id)}</div></div>`).join('');
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div><div class="layer veil"></div>
-    ${compDiv(150,330,300,'open','up','hop')}
+    ${backBtn(true)}${compDiv(150,330,300,'open','up','hop')}
     ${bubble('bub',450,80,640,"J'ai un petit creux…<br><span style=\"color:${A.mint}\">Tu me donnes quelque chose ?</span>")}
     ${cards}
     ${speakBtn(40,760)}
     <div class="f btn ghost" data-act="later" style="${pos(1180,760,380)}font-size:44px" data-say="Plus tard">Plus tard</div>`,
-    {focus:'.card', back:screenWake, actions:{repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
+    {focus:'.card', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
   later(()=>say(speech), 400);
 }
 
@@ -663,12 +664,12 @@ function screenRoom() {
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     ${compDiv(600,370,310,'happy','up','hop')}
     ${bubble('bub',900,190,600,env)}
-    ${collection()}
+    ${backBtn(true)}${collection(170,53)}
     ${speakBtn(40,760)}
     <div class="f btn mint seg" data-act="go" data-arg="read" style="${pos(200,760,420)}" data-say="Lecture"><span class="tico ion">${iconSvg('read','#1a1020',1)}</span><span class="tico ioff">${iconSvg('read',A.mint)}</span>Lecture</div>
     <div class="f btn butter seg" data-act="go" data-arg="mix" style="${pos(650,760,420)}" data-say="Mélange"><span class="tico ion">${iconSvg('bag','#1a1020',1)}</span><span class="tico ioff">${iconSvg('bag',A.butter)}</span>Mélange</div>
     <div class="f btn peach seg" data-act="go" data-arg="calc" style="${pos(1100,760,420)}" data-say="Calcul"><span class="tico ion">${iconSvg('abacus','#1a1020',1)}</span><span class="tico ioff">${iconSvg('abacus',A.peach)}</span>Calcul</div>`,
-    {focus:'[data-arg=mix]', back:screenWake, actions:{repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
+    {focus:'[data-arg=mix]', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
   later(()=>say(speech), 500);
 }
 
