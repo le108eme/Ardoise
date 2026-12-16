@@ -5,6 +5,7 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 - `docs/index.html` : le jeu (version web, pour iPad et iPhone). Publié sur https://le108eme.github.io/Ardoise/
 - `docs/pompon-tv.apk` : l'application Google TV / Android TV.
 - `android/` : l'enveloppe Android (WebView plein écran, voix Google en français, touche Retour). `build.sh` fabrique l'APK à partir de `docs/index.html`, donc le jeu reste un seul code.
+- `web/` : sources du jeu (`src/app.js`, `src/style.css`). `node build.js` (avec `@babel/core` et `@babel/preset-env`) produit `dist/index.html`, compatible avec un ancien Safari, polices incluses.
 
 ## Installer sur Google TV (Chromecast avec Google TV, Google TV Streamer)
 
@@ -12,10 +13,23 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 2. Installer l'app **Downloader** (AFTVnews) depuis le Play Store.
 3. Paramètres > Applications > Sécurité et restrictions > Sources inconnues > autoriser **Downloader**.
 4. Ouvrir Downloader et taper l'adresse : `le108eme.github.io/Ardoise/pompon-tv.apk`
-5. Installer. Pompon apparaît dans « Vos applis » sur l'accueil.
+5. Installer. Ardoise apparaît dans « Vos applis » sur l'accueil.
 
 Pour une mise à jour : refaire l'étape 4, l'app se met à jour sans perdre la sauvegarde.
 
 ## Installer sur iPad / iPhone
 
 Ouvrir https://le108eme.github.io/Ardoise/ dans Safari, bouton Partager > « Sur l'écran d'accueil ».
+
+## Profil Admin (pour les essais des parents)
+
+Suivi (bouton graphique de l'accueil) > bouton **Admin** en bas à droite > répondre à la multiplication. Le profil Admin a sa propre progression, son prénom, son compagnon et ses cartes ; un badge « Admin » s'affiche sur l'accueil. Pour revenir : Suivi > bouton **Profil <prénom>**, sans question.
+
+## À ne jamais changer (sinon la sauvegarde de l'enfant est perdue)
+
+- Identifiant du paquet Android : `fr.pompon.tv` (seul le nom affiché a changé en « Ardoise »).
+- Clé de signature : `pompon.keystore` (alias `pompon`), gardée hors du dépôt dans les fichiers du projet. Sans elle, une mise à jour ne s'installe pas par-dessus et il faut désinstaller, donc tout perdre.
+- Page chargée dans la WebView : `file:///android_asset/index.html` (même origine, même stockage).
+- Clés de sauvegarde (`localStorage`) : `pomponV1b` = profil de l'enfant, `pomponV1b_admin` = profil Admin, `ardoiseProfil` = profil actif.
+- Nom du fichier APK : `pompon-tv.apk` (adresse Downloader).
+- À chaque nouvelle version : augmenter `versionCode` dans `android/AndroidManifest.xml`.
