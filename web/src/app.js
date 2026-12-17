@@ -1279,17 +1279,21 @@ function screenAlbum(type, focusId, msg) {
   const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}${k!=='miam'?dot(freshOf(k).length):''}</div>`).join('');
   const use = id => type==='miam' && owns(id) && stock(id)>0;
   const tog = id => type!=='miam' && owns(id);
-  const cards = ids.map((id,k)=>{ const act = use(id) || tog(id), x = 107+(k%6)*245, y = 172+Math.floor(k/6)*232;
+  const cards = ids.map((id,k)=>{ const act = use(id) || tog(id), x = 220+(k%6)*200, y = 168+Math.floor(k/6)*230;
     const inner = `<div class="card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''} sm" style="left:0;top:0;width:235px;height:318px"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`;
     const badges = `${tog(id)&&isOn(id)?`<i class="onb">${iconSvg('check','#1a1020',1)}</i>`:''}${tog(id)&&store.fresh&&store.fresh[id]&&!isOn(id)?dot(1):''}`;
-    return `<div class="${act?'f ':''}cw"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:tog(id)?` data-act="toggle" data-arg="${id}" data-say="${GIFTS[id].art}${isOn(id)?(type==='tenue'?', portée':', posée'):''}"`:''} style="${pos(x,y,160,216)}">${inner}${badges}</div>`; }).join('');
+    const data = use(id) ? ` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`
+      : tog(id) ? ` data-act="toggle" data-arg="${id}" data-say="${GIFTS[id].art}${isOn(id)?(type==='tenue'?', portée':', posée'):''}"`
+      : ` data-act="info" data-arg="${id}" data-say="${owns(id) ? GIFTS[id].art+', plus en stock' : 'Carte à gagner'}"`;
+    return `<div class="f cw${act?'':' off'}"${data} style="${pos(x,y,160,216)}">${inner}${badges}</div>`; }).join('');
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.peach}">Album</div>${tabs}
     <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${type!=='miam'?' · OK pour '+(type==='tenue'?'mettre ou enlever':'poser ou enlever'):''}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
     {focus:focusId ? `[data-arg="${focusId}"]` : `.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k),
       toggle:id=>{ const G = GIFTS[id]; sfx.pop(); let m;
         if (isOn(id)) { if (G.type==='tenue') store.worn = store.worn.filter(w=>w!==id); else delete decoOn()[id]; m = G.type==='tenue' ? `Tu as enlevé ${G.art}.` : `Tu as enlevé ${G.art} de la chambre.`; }
         else { if (G.type==='tenue') store.worn = store.worn.filter(w=>SLOT[w]!==SLOT[id]).concat([id]); else decoOn()[id] = 1; m = G.type==='tenue' ? `Tu as mis ${G.art}.` : `Tu as posé ${G.art} dans la chambre.`; }
-        if (store.fresh) delete store.fresh[id]; save(); screenAlbum(type, id, m); }, give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }}});
+        if (store.fresh) delete store.fresh[id]; save(); screenAlbum(type, id, m); }, give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); },
+      info:id=>say(owns(id) ? `Tu n’as plus ${GIFTS[id].art}. Gagne des missions pour en avoir d’autres !` : 'Cette carte est encore à gagner. Continue les missions !')}});
   say(msg || `${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.':' Choisis une carte pour '+(type==='tenue'?'la mettre ou l’enlever.':'la poser ou l’enlever.')}`);
 }
 

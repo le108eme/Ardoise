@@ -4060,11 +4060,12 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
     var cards = ids.map(function (id, k) {
       var act = use(id) || tog(id),
-        x = 107 + k % 6 * 245,
-        y = 172 + Math.floor(k / 6) * 232;
+        x = 220 + k % 6 * 200,
+        y = 168 + Math.floor(k / 6) * 230;
       var inner = "<div class=\"card mini".concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', " sm\" style=\"left:0;top:0;width:235px;height:318px\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div></div>");
       var badges = "".concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(tog(id) && store.fresh && store.fresh[id] && !isOn(id) ? dot(1) : '');
-      return "<div class=\"".concat(act ? 'f ' : '', "cw\"").concat(use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : '', " style=\"").concat(pos(x, y, 160, 216), "\">").concat(inner).concat(badges, "</div>");
+      var data = use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : " data-act=\"info\" data-arg=\"".concat(id, "\" data-say=\"").concat(owns(id) ? GIFTS[id].art + ', plus en stock' : 'Carte à gagner', "\"");
+      return "<div class=\"f cw".concat(act ? '' : ' off', "\"").concat(data, " style=\"").concat(pos(x, y, 160, 216), "\">").concat(inner).concat(badges, "</div>");
     }).join('');
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.peach, "\">Album</div>").concat(tabs, "\n    <div class=\"abs small\" style=\"").concat(pos(0, 862, 1600), "text-align:center;font-size:30px;color:").concat(T.col, "\">").concat(T.long, " · ").concat(n, " / ").concat(ids.length).concat(type !== 'miam' ? ' · OK pour ' + (type === 'tenue' ? 'mettre ou enlever' : 'poser ou enlever') : '').concat(SHOW_ALL ? ' · aperçu de toutes les cartes' : '', "</div>").concat(cards), {
       focus: focusId ? "[data-arg=\"".concat(focusId, "\"]") : ".tab.on",
@@ -4099,6 +4100,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           S.gift = id;
           S.snack = true;
           screenPlay();
+        },
+        info: function info(id) {
+          return say(owns(id) ? "Tu n’as plus ".concat(GIFTS[id].art, ". Gagne des missions pour en avoir d’autres !") : 'Cette carte est encore à gagner. Continue les missions !');
         }
       }
     });
