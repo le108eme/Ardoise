@@ -2723,11 +2723,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   };
   var TWSTAR = '<svg viewBox="0 0 20 20"><path d="M10 0 Q11 9 20 10 Q11 11 10 20 Q9 11 0 10 Q9 9 10 0Z"/></svg>';
   var TWPOS = {
-    epique: [[8, 8, 0], [78, 14, .8], [14, 44, 1.6], [82, 48, .4], [50, 4, 1.2]],
-    legendaire: [[6, 6, 0], [80, 10, .6], [10, 40, 1.2], [84, 44, 1.8], [46, 2, .3], [88, 28, 1.5], [2, 24, .9]]
+    epique: [[8, 8, 0], [78, 14, .8], [14, 44, 1.6], [82, 48, .4], [50, 4, 1.2]]
   };
   var cardFx = function cardFx(r) {
-    return TWPOS[r] ? "<div class=\"cfx\">".concat(TWPOS[r].map(function (p) {
+    return r === 'epique' || r === 'legendaire' ? "<div class=\"cfx\">".concat(TWPOS.epique.map(function (p) {
       return "<i class=\"ctw\" style=\"left:".concat(p[0], "%;top:").concat(p[1], "%;-webkit-animation-delay:").concat(p[2], "s;animation-delay:").concat(p[2], "s\">").concat(TWSTAR, "</i>");
     }).join(''), "</div>") : '';
   };

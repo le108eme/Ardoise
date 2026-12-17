@@ -681,8 +681,8 @@ const collection = (x, y) => `<div class="abs pill" style="${pos(x||40,y||40,250
 /* ================= cartes ================= */
 /* effets des cartes épiques et légendaires */
 const TWSTAR = '<svg viewBox="0 0 20 20"><path d="M10 0 Q11 9 20 10 Q11 11 10 20 Q9 11 0 10 Q9 9 10 0Z"/></svg>';
-const TWPOS = {epique:[[8,8,0],[78,14,.8],[14,44,1.6],[82,48,.4],[50,4,1.2]], legendaire:[[6,6,0],[80,10,.6],[10,40,1.2],[84,44,1.8],[46,2,.3],[88,28,1.5],[2,24,.9]]};
-const cardFx = r => TWPOS[r] ? `<div class="cfx">${TWPOS[r].map(p=>`<i class="ctw" style="left:${p[0]}%;top:${p[1]}%;-webkit-animation-delay:${p[2]}s;animation-delay:${p[2]}s">${TWSTAR}</i>`).join('')}</div>` : '';
+const TWPOS = {epique:[[8,8,0],[78,14,.8],[14,44,1.6],[82,48,.4],[50,4,1.2]]};  // mêmes étincelles pour épiques et légendaires
+const cardFx = r => (r==='epique'||r==='legendaire') ? `<div class="cfx">${TWPOS.epique.map(p=>`<i class="ctw" style="left:${p[0]}%;top:${p[1]}%;-webkit-animation-delay:${p[2]}s;animation-delay:${p[2]}s">${TWSTAR}</i>`).join('')}</div>` : '';
 const RAYS = `<div class="crays"><svg viewBox="-50 -50 100 100">${range(12).map(i=>`<path d="M0 0 L-5 -50 L5 -50Z" fill="#ffe7a8" opacity=".5" transform="rotate(${i*30})"/>`).join('')}</svg></div>`;
 const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
 const cardFace = (id,small) => { const G=GIFTS[id], r=G.r;
