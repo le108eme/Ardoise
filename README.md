@@ -9,6 +9,7 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 - `docs/index.html` : le jeu (version web, pour iPad et iPhone). Publié sur https://le108eme.github.io/Ardoise/
 - `docs/ardoise.apk` : l'application Google TV / Android TV.
 - `android/` : l'enveloppe Android (WebView plein écran, voix Google en français, touche Retour). `build.sh` fabrique l'APK à partir de `docs/index.html`, donc le jeu reste un seul code.
+- `export/exercices.md` : la liste exhaustive des exercices (lecture et calcul), en tableaux. Se régénère avec `node export/export-exercices.js > export/exercices.md` après toute modification des exercices.
 - `web/` : sources du jeu (`src/app.js`, `src/style.css`). `node build.js` (avec `@babel/core` et `@babel/preset-env`) produit `dist/index.html`, compatible avec un ancien Safari, polices incluses.
 
 ## Installer sur Google TV (Chromecast avec Google TV, Google TV Streamer)
