@@ -648,6 +648,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var o = '';
     if (has(acc, 'lunettes') && m !== 'sleep') o += "<g stroke=\"".concat(A.butter, "\" stroke-width=\"3.5\" fill=\"none\"><circle cx=\"").concat(e[0], "\" cy=\"").concat(e[2], "\" r=\"11\"/><circle cx=\"").concat(e[1], "\" cy=\"").concat(e[2], "\" r=\"11\"/><path d=\"M").concat(e[0] + 11, " ").concat(e[2] - 1, " H").concat(e[1] - 11, "\"/></g>");
     if (has(acc, 'soleil') && m !== 'sleep') o += "<g fill=\"#2a1f3d\" stroke=\"".concat(A.butter, "\" stroke-width=\"3\"><circle cx=\"").concat(e[0], "\" cy=\"").concat(e[2], "\" r=\"11\"/><circle cx=\"").concat(e[1], "\" cy=\"").concat(e[2], "\" r=\"11\"/><path d=\"M").concat(e[0] + 11, " ").concat(e[2] - 1, " H").concat(e[1] - 11, "\" fill=\"none\"/></g><path d=\"M").concat(e[0] - 6, " ").concat(e[2] - 5, " l5 -2 M").concat(e[1] - 6, " ").concat(e[2] - 5, " l5 -2\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\" opacity=\".6\"/>");
+    if (has(acc, 'masque') && m !== 'sleep') o += MASK(e[0], e[1], e[2]);
     acc.forEach(function (a) {
       if (WEAR[a]) o += WEAR[a]();
     });
@@ -662,10 +663,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var fl = pose === 'up' ? "<path d=\"M24 92 Q2 74 8 58 Q20 74 30 88Z\" fill=\"".concat(F(c.arm), "\"/>") : "<path d=\"M22 90 Q4 106 12 122 Q22 110 28 98Z\" fill=\"".concat(F(c.arm), "\"/>");
     var tail = c.tail ? cid === 'renard' ? "<path d=\"M72 118 Q112 112 104 74 Q96 92 74 100Z\" fill=\"".concat(F(c.tail), "\"/><path d=\"M104 74 Q108 86 100 92 Q98 82 104 74Z\" fill=\"#fff1e6\"/>") : "<path d=\"M70 120 Q104 128 108 100 Q96 110 72 108Z\" fill=\"".concat(F(c.tail), "\"/>") : '';
     var owlFeathers = cid === 'chouette' ? "<path d=\"M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0\" stroke=\"#c98a5e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" : '';
-    var neck = (has(acc, 'papillon') ? NECK.papillon() : '') + (has(acc, 'collier') ? NECK.collier() : '');
+    var neck = (has(acc, 'papillon') ? NECK.papillon() : '') + (has(acc, 'collier') ? NECK.collier() : '') + (has(acc, 'bandana') ? NECK.bandana() : '');
+    var snk = has(acc, 'baskets') ? "<ellipse cx=\"36\" cy=\"129\" rx=\"13\" ry=\"7\" fill=\"".concat(F(A.blue), "\"/><ellipse cx=\"64\" cy=\"129\" rx=\"13\" ry=\"7\" fill=\"").concat(F(A.blue), "\"/><path d=\"M24 133 H48 M52 133 H76\" stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M32 125 l6 3 M60 125 l6 3\" stroke=\"#fff\" stroke-width=\"2\" stroke-linecap=\"round\"/>") : '';
     var slip = has(acc, 'pantoufles') ? "<ellipse cx=\"36\" cy=\"129\" rx=\"14\" ry=\"7\" fill=\"".concat(F(A.pink), "\"/><ellipse cx=\"64\" cy=\"129\" rx=\"14\" ry=\"7\" fill=\"").concat(F(A.pink), "\"/><circle cx=\"30\" cy=\"125\" r=\"4\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"58\" cy=\"125\" r=\"4\" fill=\"").concat(F('#fff1e6'), "\"/>") : '';
     var scarf = has(acc, 'echarpe') ? "<rect x=\"22\" y=\"80\" width=\"56\" height=\"13\" rx=\"6.5\" fill=\"".concat(F(A.mint), "\"/><rect x=\"58\" y=\"86\" width=\"12\" height=\"26\" rx=\"5\" fill=\"").concat(F(A.mint), "\"/>") : '';
-    return "".concat(noHead ? '' : '<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>').concat(has(acc, 'ailes') ? WINGS : '').concat(has(acc, 'cape') ? CAPEB : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'cape') ? CAPEF : '').concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(slip).concat(scarf).concat(neck).concat(noHead ? '' : headOf(cid, m, acc));
+    return "".concat(noHead ? '' : '<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>').concat(has(acc, 'ailes') ? WINGS : '').concat(has(acc, 'jetpack') ? JET : '').concat(has(acc, 'cape') ? CAPEB : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'cape') ? CAPEF : '').concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(slip).concat(snk).concat(scarf).concat(neck).concat(noHead ? '' : headOf(cid, m, acc));
   };
   var PB = {
     x: -12,
@@ -697,9 +699,21 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     collier: 'cou',
     papillon: 'cou',
     pantoufles: 'pieds',
-    ailes: 'dos'
+    ailes: 'dos',
+    barrette: 'oreille',
+    bandana: 'cou',
+    baskets: 'pieds',
+    pirate: 'tete',
+    masque: 'yeux',
+    jetpack: 'dos'
   };
   var WEAR = {
+    barrette: function barrette() {
+      return "<rect x=\"60\" y=\"18\" width=\"26\" height=\"6\" rx=\"3\" fill=\"".concat(F(A.lilac), "\" transform=\"rotate(-20 73 21)\"/>").concat(g(58, -4, .62, ICON.star(FI(A.butter))));
+    },
+    pirate: function pirate() {
+      return "<path d=\"M8 32 Q50 -16 92 32 Q50 20 8 32Z\" fill=\"".concat(F('#3a3444'), "\"/><path d=\"M8 32 Q50 20 92 32\" stroke=\"").concat(A.gold, "\" stroke-width=\"3\" fill=\"none\"/><circle cx=\"50\" cy=\"14\" r=\"6\" fill=\"#fff1e6\"/><path d=\"M43 23 L57 29 M57 23 L43 29\" stroke=\"#fff1e6\" stroke-width=\"2.5\" stroke-linecap=\"round\"/>");
+    },
     bonnet: function bonnet() {
       return "<path d=\"M15 34 Q50 -8 85 34Z\" fill=\"".concat(F('#ff8a7a'), "\"/><rect x=\"12\" y=\"26\" width=\"76\" height=\"13\" rx=\"6.5\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"50\" cy=\"4\" r=\"8\" fill=\"").concat(F('#fff1e6'), "\"/>");
     },
@@ -734,6 +748,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
   };
   var NECK = {
+    bandana: function bandana() {
+      return "<path d=\"M24 80 H76 L50 108Z\" fill=\"".concat(F('#ff8a7a'), "\"/>").concat([[40, 86], [58, 86], [50, 97]].map(function (p) {
+        return "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2.6\" fill=\"#fff1e6\"/>");
+      }).join(''));
+    },
     papillon: function papillon() {
       return "<path d=\"M50 88 L33 79 V97Z M50 88 L67 79 V97Z\" fill=\"".concat(F(A.pink), "\"/><circle cx=\"50\" cy=\"88\" r=\"5.5\" fill=\"").concat(F('#e0457f'), "\"/>");
     },
@@ -742,6 +761,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return "<circle cx=\"".concat((25 + i * 6.25).toFixed(1), "\" cy=\"").concat((84 + 11 * Math.sin(Math.PI * i / 8)).toFixed(1), "\" r=\"4.2\" fill=\"").concat(F('#fff1e6'), "\" stroke=\"#d8c9e8\" stroke-width=\"1\"/>");
       }).join('');
     }
+  };
+  var JET = "<rect x=\"6\" y=\"72\" width=\"20\" height=\"44\" rx=\"10\" fill=\"".concat(F('#c9c4d6'), "\"/><rect x=\"74\" y=\"72\" width=\"20\" height=\"44\" rx=\"10\" fill=\"").concat(F('#c9c4d6'), "\"/><path d=\"M6 84 Q16 62 26 84Z M74 84 Q84 62 94 84Z\" fill=\"").concat(F('#ff8a7a'), "\"/><path d=\"M10 116 L16 134 L22 116Z M78 116 L84 134 L90 116Z\" fill=\"").concat(F(A.butter), "\"/><circle cx=\"16\" cy=\"96\" r=\"4\" fill=\"").concat(A.blue, "\"/><circle cx=\"84\" cy=\"96\" r=\"4\" fill=\"").concat(A.blue, "\"/>");
+  var MASK = function MASK(x1, x2, y) {
+    return "<path fill-rule=\"evenodd\" d=\"M".concat(x1 - 17, " ").concat(y - 9, " Q").concat((x1 + x2) / 2, " ").concat(y - 16, " ").concat(x2 + 17, " ").concat(y - 9, " Q").concat(x2 + 19, " ").concat(y + 10, " ").concat(x2 + 6, " ").concat(y + 12, " Q").concat((x1 + x2) / 2, " ").concat(y + 4, " ").concat(x1 - 6, " ").concat(y + 12, " Q").concat(x1 - 19, " ").concat(y + 10, " ").concat(x1 - 17, " ").concat(y - 9, "Z M").concat(x1 - 7, " ").concat(y, " a7 6 0 1 0 14 0 a7 6 0 1 0 -14 0Z M").concat(x2 - 7, " ").concat(y, " a7 6 0 1 0 14 0 a7 6 0 1 0 -14 0Z\" fill=\"").concat(F('#ff6a7a'), "\"/>");
   };
   var WINGS = "<path d=\"M34 96 Q-22 84 -6 18 Q30 34 42 80Z M66 96 Q122 84 106 18 Q70 34 58 80Z\" fill=\"".concat(F('#cfe7ff'), "\" opacity=\".95\"/><path d=\"M32 90 Q-6 78 4 34 Q26 46 38 80Z M68 90 Q106 78 96 34 Q74 46 62 80Z\" fill=\"#fff\" opacity=\".45\"/>");
   var BOW = function BOW() {
@@ -1024,6 +1047,82 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         }).join(''), "<path d=\"M44 66 Q50 80 46 94 M56 66 Q52 80 58 94\" stroke=\"").concat(A.gold, "\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>");
       }
     },
+    carotte: {
+      type: 'miam',
+      r: 'commune',
+      cat: 'manger',
+      art: 'la carotte',
+      name: 'Carotte',
+      verb: 'Donner',
+      line: 'Crunch ! Une carotte bien croquante !',
+      svg: function svg() {
+        return "<path d=\"M30 30 Q46 22 64 40 L22 94 Q14 96 16 88Z\" fill=\"".concat(F(A.peach), "\"/><path d=\"M36 50 L44 54 M30 64 L38 68 M24 78 L32 80\" stroke=\"#c96a3a\" stroke-width=\"3\" stroke-linecap=\"round\"/><path d=\"M54 30 Q58 10 70 6 Q66 20 62 32 Q76 18 90 20 Q78 30 66 38Z\" fill=\"").concat(F(A.mint), "\"/>");
+      }
+    },
+    cerises: {
+      type: 'miam',
+      r: 'commune',
+      cat: 'manger',
+      art: 'les cerises',
+      name: 'Cerises',
+      verb: 'Donner',
+      line: 'Deux cerises, une pour toi, une pour moi !',
+      svg: function svg() {
+        return "<path d=\"M34 66 Q40 30 62 12 M68 64 Q62 34 62 12\" stroke=\"#5a8a4a\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M62 12 Q78 4 86 16 Q74 22 62 12Z\" fill=\"".concat(F(A.mint), "\"/><circle cx=\"32\" cy=\"74\" r=\"17\" fill=\"").concat(F('#ff6a7a'), "\"/><circle cx=\"70\" cy=\"72\" r=\"17\" fill=\"").concat(F('#ff6a7a'), "\"/>");
+      }
+    },
+    bonbon: {
+      type: 'miam',
+      r: 'commune',
+      cat: 'manger',
+      art: 'le bonbon',
+      name: 'Bonbon',
+      verb: 'Donner',
+      line: 'Un bonbon ! Il colle aux dents !',
+      svg: function svg() {
+        return "<path d=\"M30 50 L8 34 L10 66Z M70 50 L92 34 L90 66Z\" fill=\"".concat(F(A.lilac), "\"/><circle cx=\"50\" cy=\"50\" r=\"24\" fill=\"").concat(F(A.pink), "\"/><path d=\"M34 38 Q50 50 40 70 M52 28 Q66 46 58 72\" stroke=\"#fff\" stroke-opacity=\".5\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\"/>");
+      }
+    },
+    donut: {
+      type: 'miam',
+      r: 'rare',
+      cat: 'manger',
+      art: 'le donut',
+      name: 'Donut',
+      verb: 'Donner',
+      line: 'Un donut tout rose avec des vermicelles !',
+      svg: function svg() {
+        return "<circle cx=\"50\" cy=\"54\" r=\"38\" fill=\"".concat(F('#e0b07a'), "\"/><path d=\"M16 50 Q14 20 50 18 Q86 20 84 50 Q80 60 70 54 Q60 66 50 58 Q40 66 30 56 Q20 62 16 50Z\" fill=\"").concat(F(A.pink), "\"/><circle cx=\"50\" cy=\"50\" r=\"11\" fill=\"").concat(A.card, "\"/>").concat([[30, 34, A.mint], [42, 26, A.butter], [64, 30, A.lilac], [72, 42, A.mint], [26, 46, A.butter]].map(function (p) {
+          return "<rect x=\"".concat(p[0], "\" y=\"").concat(p[1], "\" width=\"8\" height=\"3\" rx=\"1.5\" fill=\"").concat(p[2], "\" transform=\"rotate(").concat(p[0] * 7, " ").concat(p[0] + 4, " ").concat(p[1] + 1.5, ")\"/>");
+        }).join(''));
+      }
+    },
+    milkshake: {
+      type: 'miam',
+      r: 'epique',
+      cat: 'manger',
+      art: 'le milk-shake',
+      name: 'Milk-shake',
+      verb: 'Donner',
+      line: 'Slurp ! Un milk-shake à la fraise !',
+      svg: function svg() {
+        return "<path d=\"M58 30 L70 2\" stroke=\"".concat(A.mint, "\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M26 36 H74 L66 94 Q64 98 58 98 H42 Q36 98 34 94Z\" fill=\"").concat(F(A.pink), "\"/><path d=\"M22 36 Q22 18 38 22 Q44 10 56 18 Q76 14 78 36Z\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"50\" cy=\"14\" r=\"7\" fill=\"").concat(F('#ff6a7a'), "\"/><path d=\"M30 58 H70\" stroke=\"#fff\" stroke-opacity=\".4\" stroke-width=\"5\"/>");
+      }
+    },
+    confettis: {
+      type: 'miam',
+      r: 'legendaire',
+      cat: 'jouer',
+      art: 'les confettis magiques',
+      name: 'Confettis magiques',
+      verb: 'Lancer',
+      line: 'Youpi ! C’est la fête dans la chambre !',
+      svg: function svg() {
+        return "<path d=\"M30 92 L46 40 L66 60Z\" fill=\"".concat(F(A.gold), "\"/><path d=\"M38 66 L58 78\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\"4\"/>").concat([[52, 22, A.pink], [70, 30, A.mint], [80, 48, A.lilac], [62, 10, A.butter], [86, 18, A.peach], [40, 18, A.mint], [76, 64, A.pink]].map(function (p, i) {
+          return "<rect x=\"".concat(p[0], "\" y=\"").concat(p[1], "\" width=\"9\" height=\"5\" rx=\"2\" fill=\"").concat(p[2], "\" transform=\"rotate(").concat(i * 40, " ").concat(p[0] + 4, " ").concat(p[1] + 2, ")\"/>");
+        }).join(''));
+      }
+    },
     echarpe: {
       type: 'tenue',
       r: 'commune',
@@ -1238,6 +1337,80 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       line: 'J’ai des ailes ! Je vole comme une fée !',
       svg: function svg() {
         return "<g transform=\"translate(0 -16)\">".concat(WINGS, "</g>");
+      }
+    },
+    barrette: {
+      type: 'tenue',
+      r: 'commune',
+      cat: 'habits',
+      art: 'la barrette étoile',
+      name: 'Barrette étoile',
+      verb: 'Mettre',
+      line: 'Une étoile dans les cheveux, je brille !',
+      svg: function svg() {
+        return "<rect x=\"14\" y=\"60\" width=\"72\" height=\"14\" rx=\"7\" fill=\"".concat(F(A.lilac), "\" transform=\"rotate(-20 50 67)\"/>").concat(g(18, 8, 1.6, ICON.star(FI(A.butter))));
+      }
+    },
+    bandana: {
+      type: 'tenue',
+      r: 'commune',
+      cat: 'habits',
+      art: 'le bandana',
+      name: 'Bandana',
+      verb: 'Mettre',
+      line: 'Un bandana, je suis prêt pour l’aventure !',
+      svg: function svg() {
+        return "<g transform=\"translate(50 46) scale(1.6) translate(-50 -92)\">".concat(NECK.bandana(), "</g>");
+      }
+    },
+    baskets: {
+      type: 'tenue',
+      r: 'commune',
+      cat: 'habits',
+      art: 'les baskets',
+      name: 'Baskets',
+      verb: 'Mettre',
+      line: 'Avec mes baskets, je cours super vite !',
+      svg: function svg() {
+        return "".concat([[8, 0], [50, 0]].map(function (p) {
+          return "<g transform=\"translate(".concat(p[0], " 34)\"><path d=\"M4 40 Q2 16 18 14 Q26 30 40 30 Q44 30 44 40Z\" fill=\"").concat(F(A.blue), "\"/><rect x=\"2\" y=\"38\" width=\"42\" height=\"9\" rx=\"4.5\" fill=\"#fff1e6\"/><path d=\"M16 22 l8 4 M14 28 l8 4\" stroke=\"#fff\" stroke-width=\"2.5\" stroke-linecap=\"round\"/></g>");
+        }).join(''));
+      }
+    },
+    pirate: {
+      type: 'tenue',
+      r: 'rare',
+      cat: 'habits',
+      art: 'le chapeau de pirate',
+      name: 'Chapeau de pirate',
+      verb: 'Mettre',
+      line: 'À l’abordage ! Je suis un pirate !',
+      svg: function svg() {
+        return "<g transform=\"translate(0 36)\">".concat(WEAR.pirate(), "</g>");
+      }
+    },
+    masque: {
+      type: 'tenue',
+      r: 'epique',
+      cat: 'habits',
+      art: 'le masque de super-héros',
+      name: 'Masque de héros',
+      verb: 'Mettre',
+      line: 'Avec mon masque, personne ne me reconnaît !',
+      svg: function svg() {
+        return "<g transform=\"translate(50 50) scale(1.6) translate(-50 -51)\">".concat(MASK(37, 63, 51), "</g>");
+      }
+    },
+    jetpack: {
+      type: 'tenue',
+      r: 'legendaire',
+      cat: 'habits',
+      art: 'le sac fusée',
+      name: 'Sac fusée',
+      verb: 'Mettre',
+      line: 'Trois, deux, un… je décolle avec mon sac fusée !',
+      svg: function svg() {
+        return "<g transform=\"translate(50 50) scale(1.1) translate(-50 -100)\">".concat(JET, "</g>");
       }
     },
     balle: {
@@ -1482,6 +1655,95 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return "".concat([['#ff8a7a', 44], ['#ffd08a', 36], ['#ffe08a', 28], ['#8fe3cf', 20], ['#8fb8ff', 12], ['#b9a2ff', 4]].map(function (c) {
           return "<path d=\"M".concat(50 - c[1] - 4, " 82 A").concat(c[1] + 4, " ").concat(c[1] + 4, " 0 0 1 ").concat(50 + c[1] + 4, " 82\" stroke=\"").concat(c[0], "\" stroke-width=\"8\" fill=\"none\"/>");
         }).join(''), "<ellipse cx=\"16\" cy=\"84\" rx=\"14\" ry=\"9\" fill=\"#fff1e6\"/><ellipse cx=\"84\" cy=\"84\" rx=\"14\" ry=\"9\" fill=\"#fff1e6\"/>");
+      }
+    },
+    cactus: {
+      type: 'deco',
+      r: 'commune',
+      cat: 'chambre',
+      art: 'le cactus',
+      name: 'Cactus',
+      verb: 'Poser',
+      line: 'Un cactus ! Il pique un peu, attention !',
+      slot: [40, 560, 170],
+      svg: function svg() {
+        return "<path d=\"M30 70 H70 L64 96 H36Z\" fill=\"".concat(F(A.peach), "\"/><rect x=\"40\" y=\"18\" width=\"20\" height=\"56\" rx=\"10\" fill=\"").concat(F('#5fbf8f'), "\"/><path d=\"M42 50 H30 Q24 50 24 42 V34\" stroke=\"").concat(F('#5fbf8f'), "\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><path d=\"M58 42 H70 Q76 42 76 34 V28\" stroke=\"").concat(F('#5fbf8f'), "\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"16\" r=\"6\" fill=\"").concat(F(A.pink), "\"/>");
+      }
+    },
+    dino: {
+      type: 'deco',
+      r: 'commune',
+      cat: 'chambre',
+      art: 'le dinosaure en peluche',
+      name: 'Dino en peluche',
+      verb: 'Poser',
+      line: 'Un petit dinosaure tout gentil ! Roar !',
+      slot: [1170, 410, 120],
+      svg: function svg() {
+        return "<path d=\"M14 80 Q10 50 40 46 Q46 20 66 22 Q84 24 82 42 Q80 54 66 54 Q72 80 60 92 H26 Q14 92 14 80Z\" fill=\"".concat(F(A.mint), "\"/><path d=\"M14 80 Q2 76 4 64\" stroke=\"").concat(F(A.mint), "\" stroke-width=\"10\" fill=\"none\" stroke-linecap=\"round\"/>").concat([[34, 46], [46, 40], [56, 22]].map(function (p) {
+          return "<path d=\"M".concat(p[0], " ").concat(p[1], " l5 -9 l5 9Z\" fill=\"").concat(F(A.peach), "\"/>");
+        }).join(''), "<circle cx=\"70\" cy=\"36\" r=\"3.5\" fill=\"#1a1020\"/><path d=\"M28 92 V98 M52 92 V98\" stroke=\"").concat(F(A.mint), "\" stroke-width=\"9\" stroke-linecap=\"round\"/>");
+      }
+    },
+    dessin: {
+      type: 'deco',
+      r: 'commune',
+      cat: 'chambre',
+      art: 'le dessin',
+      name: 'Dessin',
+      verb: 'Accrocher',
+      line: 'Mon dessin est accroché au mur !',
+      slot: [560, 90, 140],
+      svg: function svg() {
+        return "<rect x=\"12\" y=\"16\" width=\"76\" height=\"66\" rx=\"4\" fill=\"#fff1e6\" transform=\"rotate(-4 50 49)\"/><circle cx=\"70\" cy=\"34\" r=\"8\" fill=\"".concat(A.butter, "\"/><path d=\"M26 70 V50 L38 40 L50 50 V70Z\" fill=\"").concat(A.peach, "\"/><path d=\"M14 72 H86\" stroke=\"").concat(A.mint, "\" stroke-width=\"5\"/><circle cx=\"50\" cy=\"12\" r=\"4\" fill=\"").concat(A.pink, "\"/>");
+      }
+    },
+    champignon: {
+      type: 'deco',
+      r: 'rare',
+      cat: 'chambre',
+      art: 'la lampe champignon',
+      name: 'Lampe champignon',
+      verb: 'Poser',
+      line: 'Une lampe champignon, comme dans la forêt !',
+      slot: [760, 190, 110],
+      svg: function svg() {
+        return "<rect x=\"40\" y=\"50\" width=\"20\" height=\"40\" rx=\"8\" fill=\"".concat(F('#fff1e6'), "\"/><path d=\"M10 54 Q10 12 50 12 Q90 12 90 54Z\" fill=\"").concat(F('#ff8a7a'), "\"/>").concat([[30, 32, 7], [58, 24, 6], [72, 42, 5], [44, 44, 4]].map(function (c) {
+          return "<circle cx=\"".concat(c[0], "\" cy=\"").concat(c[1], "\" r=\"").concat(c[2], "\" fill=\"#fff1e6\"/>");
+        }).join(''), "<ellipse cx=\"50\" cy=\"92\" rx=\"24\" ry=\"5\" fill=\"").concat(F('#7d5440'), "\"/>");
+      }
+    },
+    boule: {
+      type: 'deco',
+      r: 'epique',
+      cat: 'chambre',
+      art: 'la boule à neige',
+      name: 'Boule à neige',
+      verb: 'Poser',
+      line: 'Je secoue la boule, il neige !',
+      slot: [655, 205, 98],
+      svg: function svg() {
+        return "<path d=\"M22 78 H78 L72 96 H28Z\" fill=\"".concat(F('#7d5440'), "\"/><circle cx=\"50\" cy=\"48\" r=\"34\" fill=\"").concat(A.blue, "\" fill-opacity=\".25\" stroke=\"#cfe7ff\" stroke-width=\"3\"/><path d=\"M36 74 L50 44 L64 74Z\" fill=\"").concat(F(A.mint), "\"/><rect x=\"47\" y=\"70\" width=\"6\" height=\"8\" fill=\"#7d5440\"/>").concat([[30, 32], [46, 24], [66, 30], [70, 50], [28, 54], [58, 40]].map(function (p) {
+          return "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2.5\" fill=\"#fff\"/>");
+        }).join(''), "<path d=\"M30 30 Q36 20 46 18\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>");
+      }
+    },
+    aurore: {
+      type: 'deco',
+      r: 'legendaire',
+      cat: 'chambre',
+      art: 'l’aurore boréale',
+      name: 'Aurore boréale',
+      verb: 'Allumer',
+      line: 'Des lumières qui dansent au plafond ! C’est magique !',
+      slot: [740, 40, 140],
+      special: true,
+      svg: function svg() {
+        return "<rect x=\"6\" y=\"6\" width=\"88\" height=\"88\" rx=\"16\" fill=\"#0b0818\"/>".concat([[A.mint, 30], [A.lilac, 46], [A.pink, 62]].map(function (c) {
+          return "<path d=\"M8 ".concat(c[1], " Q30 ").concat(c[1] - 22, " 50 ").concat(c[1], " T92 ").concat(c[1], "\" stroke=\"").concat(c[0], "\" stroke-width=\"9\" fill=\"none\" stroke-linecap=\"round\" opacity=\".8\"/>");
+        }).join('')).concat([[20, 16], [70, 14], [84, 80], [30, 84]].map(function (p) {
+          return "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2\" fill=\"#fff\"/>");
+        }).join(''));
       }
     }
   };
@@ -1893,6 +2155,22 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var owns = function owns(id) {
     return !!store.seen[id];
   };
+  var DPLACE = {
+    cactus: 'plante',
+    dino: 'doudou',
+    dessin: 'cadre',
+    champignon: 'lampe',
+    boule: 'bocal',
+    aurore: 'ciel'
+  };
+  var dplace = function dplace(id) {
+    return DPLACE[id] || id;
+  };
+  var poseDeco = function poseDeco(id) {
+    var d = decoOn();
+    for (var k in d) if (k !== id && dplace(k) === dplace(id)) delete d[k];
+    d[id] = 1;
+  };
   var decoOn = function decoOn() {
     if (!store.deco) {
       store.deco = {};
@@ -1919,6 +2197,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var dot = function dot(n) {
     return n ? "<i class=\"ndot\">".concat(iconSvg('sparkle', '#1a1020', 1), "</i>") : '';
   };
+  var byRarity = function byRarity(type) {
+    return GIFT_IDS.filter(function (id) {
+      return GIFTS[id].type === type;
+    }).map(function (id, i) {
+      return [id, i];
+    }).sort(function (a, b) {
+      return RAR[GIFTS[a[0]].r].n - RAR[GIFTS[b[0]].r].n || a[1] - b[1];
+    }).map(function (x) {
+      return x[0];
+    });
+  };
   var inAlbum = function inAlbum(id) {
     return SHOW_ALL || owns(id);
   };
@@ -1944,6 +2233,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       o += "<circle class=\"blink\" style=\"-webkit-animation-delay:".concat(i % 4 * .25, "s;animation-delay:").concat(i % 4 * .25, "s\" cx=\"").concat(x.toFixed(0), "\" cy=\"").concat((y + 14).toFixed(0), "\" r=\"13\" fill=\"").concat(F(cols[i % 5]), "\"/>");
     }
     return o;
+  };
+  var auroraRoom = function auroraRoom() {
+    return [[A.mint, 70, .22], [A.lilac, 110, .18], [A.pink, 150, .14]].map(function (c, i) {
+      return "<path d=\"M-20 ".concat(c[1], " Q200 ").concat(c[1] - 70, " 420 ").concat(c[1], " T860 ").concat(c[1], " T1300 ").concat(c[1], " T1740 ").concat(c[1], "\" stroke=\"").concat(c[0], "\" stroke-width=\"").concat(46 - i * 8, "\" fill=\"none\" stroke-linecap=\"round\" opacity=\"").concat(c[2], "\"/>");
+    }).join('');
   };
   var starrySky = function starrySky() {
     var o = '';
@@ -1995,11 +2289,12 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var deco = function deco(id) {
       return owns(id) && id !== skip && GIFTS[id].slot && decoOn()[id];
     };
-    var lamp = deco('lampe');
+    var lamp = deco('lampe') || deco('champignon');
     var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M150 390 L470 390 L690 640 L-10 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
       return "<path d=\"M".concat(i * 260 - 40, " 640 L").concat(i * 310 - 230, " 900\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\"3\"/>");
     }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    ").concat(lamp ? "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>" : '', "\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    <ellipse cx=\"1320\" cy=\"728\" rx=\"250\" ry=\"22\" fill=\"#000\" opacity=\".45\"/>\n    <rect x=\"1100\" y=\"560\" width=\"440\" height=\"160\" rx=\"40\" fill=\"").concat(F('#7d5440'), "\"/><rect x=\"1480\" y=\"400\" width=\"66\" height=\"320\" rx=\"33\" fill=\"").concat(F('#9c6b50'), "\"/>\n    <rect x=\"1110\" y=\"520\" width=\"420\" height=\"64\" rx=\"32\" fill=\"").concat(F('#f6f1ea'), "\"/>\n    <rect x=\"1378\" y=\"462\" width=\"136\" height=\"74\" rx=\"37\" fill=\"").concat(F('#fff1e6'), "\"/>\n    ").concat(o.noClock ? '' : clockSvg());
     if (deco('ciel')) back += starrySky();
+    if (deco('aurore')) back += auroraRoom();
     GIFT_IDS.forEach(function (id) {
       if (GIFTS[id].type === 'deco' && !GIFTS[id].special && deco(id)) {
         var s = GIFTS[id].slot;
@@ -4110,9 +4405,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function screenAlbum(type, focusId, msg) {
     type = type || 'miam';
     var T = TYPES[type];
-    var ids = GIFT_IDS.filter(function (id) {
-        return GIFTS[id].type === type;
-      }),
+    var ids = byRarity(type),
       n = ids.filter(owns).length;
     var tabs = ['miam', 'tenue', 'deco'].map(function (k, i) {
       return "<div class=\"f tab".concat(k === type ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(k, "\" data-say=\"").concat(TYPES[k].say, "\" style=\"").concat(pos(520 + i * 350, 40, 300, 100)).concat(k === type ? "background:".concat(TYPES[k].col, ";") : "color:".concat(TYPES[k].col, ";"), "\"><span class=\"tico\">").concat(k === type ? iconSvg(TYPES[k].ico, '#1a1020', 1) : iconSvg(TYPES[k].ico, TYPES[k].col), "</span>").concat(TYPES[k].label).concat(k !== 'miam' ? dot(freshOf(k).length) : '', "</div>");
@@ -4125,8 +4418,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
     var cards = ids.map(function (id, k) {
       var act = use(id) || tog(id),
-        x = 280 + k % 6 * 176,
-        y = 168 + Math.floor(k / 6) * 232;
+        x = 104 + k % 8 * 176,
+        y = 168 + Math.floor(k / 8) * 232;
       var inner = "<div class=\"card mini".concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', " sm\" style=\"left:0;top:0;width:235px;height:318px\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div></div>");
       var badges = "".concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(tog(id) && store.fresh && store.fresh[id] && !isOn(id) ? dot(1) : '');
       var data = use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : " data-act=\"info\" data-arg=\"".concat(id, "\" data-say=\"").concat(owns(id) ? GIFTS[id].art + ', plus en stock' : 'Carte à gagner', "\"");
@@ -4152,7 +4445,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           } else {
             if (G.type === 'tenue') store.worn = store.worn.filter(function (w) {
               return SLOT[w] !== SLOT[id];
-            }).concat([id]);else decoOn()[id] = 1;
+            }).concat([id]);else poseDeco(id);
             m = G.type === 'tenue' ? "Tu as mis ".concat(G.art, ".") : "Tu as posé ".concat(G.art, " dans la chambre.");
           }
           if (store.fresh) delete store.fresh[id];
@@ -4212,7 +4505,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     S.plays++;
     busy = true;
     var wait = 1700;
-    if (G.type === 'deco') decoOn()[id] = 1;
+    if (G.type === 'deco') poseDeco(id);
     if (store.fresh) delete store.fresh[id];
     save();
     var home = function home() {
@@ -4261,6 +4554,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       later(function () {
         return setMood('happy', 'up');
       }, 900);
+    } else if (id === 'confettis') {
+      setMood('wow', 'up', 'hop');
+      if (!stock(id)) gi.style.opacity = 0;
+      confetti(60);
+      later(function () {
+        return confetti(40);
+      }, 700);
+      later(function () {
+        return setMood('happy', 'up', 'hop');
+      }, 1400);
+      wait = 2400;
     } else if (id === 'feu' || id === 'etoiles') {
       setMood('wow', 'up', 'hop');
       if (!stock(id)) gi.style.opacity = 0;
@@ -5222,17 +5526,25 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
     var sec = function sec(k) {
       var T = TYPES[k],
-        ids = GIFT_IDS.filter(function (id) {
-          return GIFTS[id].type === k;
-        });
+        ids = byRarity(k);
       return "<section><h2 style=\"color:".concat(T.col, "\"><span class=\"tico\">").concat(iconSvg(T.ico, T.col), "</span>").concat(T.label, " <small>").concat(T.long, " · ").concat(ids.length, " cartes</small></h2>\n      <div class=\"bgrid\">").concat(ids.map(function (id) {
         var G = GIFTS[id];
-        return "<div class=\"bitem\"><div class=\"bcell\"><div class=\"card mini up r-".concat(G.r, "\" style=\"left:0;top:0;width:200px;height:280px\"><div class=\"inner\">").concat(cardFace(id, true).replace(/<div class="dup[^"]*">[^<]*<\/div>/, ''), "</div></div></div>\n          <p><b>").concat(G.name, "</b><br>").concat(RAR[G.r].label, " · ").concat(k === 'tenue' ? 'Se porte ' + SLOTNAME[SLOT[id]] : USE[k], "<br><i>« ").concat(G.line, " »</i></p></div>");
+        return "<div class=\"bitem\"><div class=\"bcell\"><div class=\"card mini up r-".concat(G.r, "\" style=\"left:0;top:0;width:200px;height:280px\"><div class=\"inner\">").concat(cardFace(id, true).replace(/<div class="dup[^"]*">[^<]*<\/div>/, ''), "</div></div></div>\n          <p><b>").concat(G.name, "</b><br>").concat(RAR[G.r].label, " · ").concat(k === 'tenue' ? 'Se porte ' + SLOTNAME[SLOT[id]] : k === 'deco' && DPLACE[id] ? 'Prend la place de ' + GIFTS[DPLACE[id]].name : k === 'deco' && GIFT_IDS.some(function (x) {
+          return DPLACE[x] === id;
+        }) ? 'Prend la place de ' + GIFTS[GIFT_IDS.filter(function (x) {
+          return DPLACE[x] === id;
+        })[0]].name : USE[k], "<br><i>« ").concat(G.line, " »</i></p></div>");
       }).join(''), "</div></section>");
     };
-    b.innerHTML = "<header><h1>Planche des cartes</h1><p>Les ".concat(GIFT_IDS.length, " cartes du jeu, rangées par album : 18 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.\n    Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#compagnons\">Planche des compagnons</a></header>").concat(['miam', 'tenue', 'deco'].map(sec).join(''));
+    b.innerHTML = "<header><h1>Planche des cartes</h1><p>Les ".concat(GIFT_IDS.length, " cartes du jeu, rangées par album : ").concat(GIFT_IDS.filter(function (id) {
+      return GIFTS[id].type === 'miam';
+    }).length, " surprises, ").concat(GIFT_IDS.filter(function (id) {
+      return GIFTS[id].type === 'tenue';
+    }).length, " tenues et ").concat(GIFT_IDS.filter(function (id) {
+      return GIFTS[id].type === 'deco';
+    }).length, " déco, de la moins rare à la plus rare. Une seule tenue par emplacement, et certaines déco prennent la place d’une autre. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.\n    Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#compagnons\">Planche des compagnons</a></header>").concat(['miam', 'tenue', 'deco'].map(sec).join(''));
   }
-  var POSES = [['open', '', 'Normal', []], ['happy', 'up', 'Content', []], ['wow', 'up', 'Surpris', []], ['sleep', '', 'Fatigué', []], ['happy', 'up', 'Habillé', ['bonnet', 'echarpe']], ['happy', 'up', 'Grande tenue', ['couronne', 'cape', 'lunettes', 'bottes']]];
+  var POSES = [['open', '', 'Normal', []], ['happy', 'up', 'Content', []], ['wow', 'up', 'Surpris', []], ['sleep', '', 'Fatigué', []], ['happy', 'up', 'Habillé', ['bonnet', 'echarpe']], ['happy', 'up', 'Grande tenue', ['couronne', 'cape', 'lunettes', 'bottes']], ['happy', 'up', 'Aventure', ['pirate', 'masque', 'bandana', 'baskets', 'jetpack']], ['open', '', 'Coquet', ['barrette', 'collier', 'pantoufles']]];
   var COLOR_NAMES = {
     pingouin: 'Bleu nuit et crème, bec orange',
     renard: 'Orange et crème, oreilles et pattes sombres, grande queue',
