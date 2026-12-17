@@ -13,7 +13,11 @@ const html=`<!DOCTYPE html>
 <meta name="color-scheme" content="dark"><meta name="darkreader-lock">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="Ardoise"><meta name="application-name" content="Ardoise">${fs.existsSync('icon.png')?`<link rel="apple-touch-icon" href="data:image/png;base64,${b64('icon.png')}">`:''}
+<meta name="apple-mobile-web-app-title" content="Ardoise"><meta name="application-name" content="Ardoise">
+<link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,${b64('favicon-32.png')}">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,${b64('icon-192.png')}">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,${b64('icon.png')}">
 <title>Ardoise</title>
 <meta name="claude:search" content="Ardoise : jeu éducatif pour enfant de CP en 16:9, avec un compagnon façon Tamagotchi. Missions de cinq exercices de lecture et de calcul, cartes à collectionner, puis il s’endort. Fond noir, formes douces, police Fredoka, jouable aux flèches et au toucher.">
 <style>${css}</style></head>
@@ -21,6 +25,8 @@ const html=`<!DOCTYPE html>
 <script>window.ARDOISE_V=${JSON.stringify(V)};
 ${js}</script></body></html>`;
 fs.mkdirSync('dist',{recursive:true}); fs.writeFileSync('dist/index.html',html);
+/* Icône d'onglet (favicon) : les PNG sont dans la page, favicon.ico est copié à côté pour les vieux navigateurs. */
+fs.copyFileSync('favicon.ico','dist/favicon.ico');
 /* version.json : lu par le jeu déjà installé pour savoir qu'une version plus récente est publiée. */
 fs.writeFileSync('dist/version.json',JSON.stringify({versionCode:V.code,version:V.nom})+'\n');
 console.log('ok',html.length,'version',V.nom,'('+V.code+')');
