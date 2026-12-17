@@ -1556,14 +1556,15 @@ function playAction() {
 /* --- Porte parent : une multiplication pour passer au profil Admin --- */
 const mainName = () => { try { const m = JSON.parse(localStorage.getItem('pomponV1b') || 'null'); if (m && m.child) return m.child; } catch (e) {} return 'l’enfant'; };
 /* Question pour les grands : onOk si la multiplication est juste, sinon onBack. */
-function screenGate(onOk, onBack, title) {
+function screenGate(onOk, onBack, title, retry) {
   hush(); const a = rnd(6, 9), b = rnd(6, 9), ok = a*b;
   const opts = shuffle([ok, ok+a, ok-b, ok+10]);
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">${title || 'Pour les parents'}</div>
+    ${retry ? `<div class="abs" style="${pos(200,170,1200)}text-align:center;font-size:40px;color:${A.pink}">Ce n’est pas ça. Essaie encore !</div>` : ''}
     <div class="abs" style="${pos(200,250,1200)}text-align:center;font-size:90px;font-weight:600;color:${A.butter}">${a} × ${b} = ?</div>
     ${opts.map((v,i)=>`<div class="f btn lilac" data-act="ans" data-arg="${v}" data-say="${v}" style="${pos(170+i*330,560,290)}text-align:center">${v}</div>`).join('')}`,
-    {horsJeu:1, back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else onBack(); }}});
+    {horsJeu:1, back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else { sfx.oops(); screenGate(onOk, onBack, title, true); say('Ce n’est pas ça. Essaie encore !'); } }}});
 }
 /* --- Remettre à zéro (Suivi) : tout, la progression ou l'album. Profil de l'enfant : multiplication puis confirmation. --- */
 const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','wm','stats','fragile','placed','snackDay'];
@@ -1590,9 +1591,9 @@ function screenConfirm(c, tab) {
   hush(); const back = () => screenReset(tab);
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Sûr ?</div>
     <div class="abs devtxt" style="${pos(200,260,1200)}">On efface : <b style="color:${c[3]}">${c[1].toLowerCase()}</b> (${c[2].toLowerCase()}).<br>${profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.'}</div>
-    <div class="f btn ghost" data-act="back" data-say="Non" style="${pos(250,620,520)}">Non</div>
+    <div class="f btn ghost" id="non" data-act="back" data-say="Non" style="${pos(250,620,520)}">Non</div>
     <div class="f btn peach" data-act="ok" data-say="Oui, effacer" style="${pos(830,620,520)}">Oui, effacer</div>`,
-    {horsJeu:1, focus:'[data-act=back]', back, actions:{back, ok:()=>{ doReset(c[0]); sfx.pop(); if (c[0] === 'tout') screenWake(); else { screenSuivi(tab); say('C’est effacé.'); } }}});
+    {horsJeu:1, focus:'#non', back, actions:{back, ok:()=>{ doReset(c[0]); sfx.pop(); if (c[0] === 'tout') screenWake(); else { screenSuivi(tab); say('C’est effacé.'); } }}});
 }
 /* --- Réglages (pour les grands) : compagnon, prénom, appareils, suivi --- */
 function screenReglages() {
@@ -1945,7 +1946,7 @@ function screenSleep() {
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
-if (/[?&]debug/.test(location.search)) window.__p = {doReset:doReset, screenAlbum:screenAlbum, screenWake:screenWake, GEN:GEN, renderExercise:renderExercise, chestReady:chestReady, nextSkipped:nextSkipped, far:far, screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+if (/[?&]debug/.test(location.search)) window.__p = {screenGate:screenGate, screenConfirm:screenConfirm, doReset:doReset, screenAlbum:screenAlbum, screenWake:screenWake, GEN:GEN, renderExercise:renderExercise, chestReady:chestReady, nextSkipped:nextSkipped, far:far, screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};

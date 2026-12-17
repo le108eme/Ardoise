@@ -423,7 +423,7 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>window.ARDOISE_V={"code":24,"nom":"1.13"};
+<script>window.ARDOISE_V={"code":25,"nom":"1.14"};
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
@@ -5043,13 +5043,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     } catch (e) {}
     return 'l’enfant';
   };
-  function screenGate(onOk, onBack, title) {
+  function screenGate(onOk, onBack, title, retry) {
     hush();
     var a = rnd(6, 9),
       b = rnd(6, 9),
       ok = a * b;
     var opts = shuffle([ok, ok + a, ok - b, ok + 10]);
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">").concat(title || 'Pour les parents', "</div>\n    <div class=\"abs\" style=\"").concat(pos(200, 250, 1200), "text-align:center;font-size:90px;font-weight:600;color:").concat(A.butter, "\">").concat(a, " × ").concat(b, " = ?</div>\n    ").concat(opts.map(function (v, i) {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">").concat(title || 'Pour les parents', "</div>\n    ").concat(retry ? "<div class=\"abs\" style=\"".concat(pos(200, 170, 1200), "text-align:center;font-size:40px;color:").concat(A.pink, "\">Ce n’est pas ça. Essaie encore !</div>") : '', "\n    <div class=\"abs\" style=\"").concat(pos(200, 250, 1200), "text-align:center;font-size:90px;font-weight:600;color:").concat(A.butter, "\">").concat(a, " × ").concat(b, " = ?</div>\n    ").concat(opts.map(function (v, i) {
       return "<div class=\"f btn lilac\" data-act=\"ans\" data-arg=\"".concat(v, "\" data-say=\"").concat(v, "\" style=\"").concat(pos(170 + i * 330, 560, 290), "text-align:center\">").concat(v, "</div>");
     }).join('')), {
       horsJeu: 1,
@@ -5060,7 +5060,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           if (+v === ok) {
             sfx.pop();
             onOk();
-          } else onBack();
+          } else {
+            sfx.oops();
+            screenGate(onOk, onBack, title, true);
+            say('Ce n’est pas ça. Essaie encore !');
+          }
         }
       }
     });
@@ -5130,9 +5134,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var back = function back() {
       return screenReset(tab);
     };
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Sûr ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">On efface : <b style=\"color:").concat(c[3], "\">").concat(c[1].toLowerCase(), "</b> (").concat(c[2].toLowerCase(), ").<br>").concat(profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.', "</div>\n    <div class=\"f btn ghost\" data-act=\"back\" data-say=\"Non\" style=\"").concat(pos(250, 620, 520), "\">Non</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Oui, effacer\" style=\"").concat(pos(830, 620, 520), "\">Oui, effacer</div>"), {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Sûr ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">On efface : <b style=\"color:").concat(c[3], "\">").concat(c[1].toLowerCase(), "</b> (").concat(c[2].toLowerCase(), ").<br>").concat(profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.', "</div>\n    <div class=\"f btn ghost\" id=\"non\" data-act=\"back\" data-say=\"Non\" style=\"").concat(pos(250, 620, 520), "\">Non</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Oui, effacer\" style=\"").concat(pos(830, 620, 520), "\">Oui, effacer</div>"), {
       horsJeu: 1,
-      focus: '[data-act=back]',
+      focus: '#non',
       back,
       actions: {
         back,
@@ -6051,6 +6055,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }, 900);
   }
   if (/[?&]debug/.test(location.search)) window.__p = {
+    screenGate: screenGate,
+    screenConfirm: screenConfirm,
     doReset: doReset,
     screenAlbum: screenAlbum,
     screenWake: screenWake,
