@@ -902,7 +902,7 @@ function nextExercise0() {
   let id = S.mission[S.i];
   if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
     S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
-  else if (/^S:/.test(id)) { const lid = id.substr(2), gs = LV[lid]!=null ? LECONS[LV[lid]][1].filter(g=>['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) : []; S.ex = gs.length ? GEN.son({tg:gs, pool:gs.concat(shuffle(known()).slice(0,3))}) : GEN.son(); }
+  else if (/^S:/.test(id)) { const lid = id.substr(2), gs = LV[lid]!=null ? LECONS[LV[lid]][1].filter(g=>['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) : []; S.ex = gs.length ? GEN.son({tg:gs, pool:gs.concat(shuffle(known()).slice(0,3)), lid:lid}) : GEN.son(); }
   else if (/^F:/.test(id)) { const lid = id.substr(2), gs = fragSons(lid); S.ex = gs.length ? GEN.son({tg:gs, pool:known()}) : GEN[pick(READ)](); }
   else { if (id === 'P') id = pick(READ); S.ex = GEN[id](); }
   S.err = 0; renderExercise(S.ex);
@@ -1013,12 +1013,42 @@ const MOTS = ('lire rire rue lila rôle ira ' +
   'zèbre roi poire montagne kiwi potion lait reine billes coin pain nuit chien taxi').split(' ');
 const MOTS_LV = {}; MOTS.forEach(w=>{ const l = motNiveau(w); if (l != null) MOTS_LV[w] = l; });
 
-/* Comment dire un graphème : le son, ou la lettre + son mot-repère */
-const GSAY = {a:'a',é:'é',i:'i',o:'o',u:'u',e:'e',ou:'ou',au:'au',eau:'eau',on:'on',om:'om',eu:'eu',è:'è',ê:'è',ë:'è',
-  an:'an',am:'am',en:'en',em:'em',in:'in',oi:'oi',ui:'ui',ai:'ai',ei:'ei'};
+/* Comment dire un graphème : on dit son SON, jamais le nom de la lettre (b = « beu », pas « bé »).
+   La voix de l'appareil lit du texte : chaque son est donc écrit comme un petit mot qu'elle prononce
+   à coup sûr (« eux » et non « eu », lu « u » ; « hein » et non « in », lu à l'anglaise…).
+   Les consonnes portent un petit « eu » : aucune voix de synthèse ne sait dire une consonne seule.
+   Tableau complet et vérification à l'oreille : #sons (planche des sons). */
+const GSAY = {
+  /* voyelles */
+  a:'a', i:'i', o:'o', u:'u', y:'i', e:'euh', 'é':'hé', 'è':'est', 'ê':'est', 'ë':'est',
+  ou:'ou', au:'au', eau:'au', eu:'eux', 'œ':'euh', 'œu':'euh', oi:'oie', ui:'hui',
+  ai:'est', ei:'est', es:'est', et:'est', er:'hé', ez:'hé',
+  on:'on', om:'on', an:'an', am:'an', en:'an', em:'an',
+  in:'hein', im:'hein', ain:'hein', ein:'hein', ym:'hein', yn:'hein', un:'un', um:'un',
+  oin:'ouin', ouin:'ouin', ien:'hien',
+  ill:'yeu', ail:'aïe', eil:'eille', ouil:'ouille', euil:'euille',
+  /* consonnes */
+  l:'leu', r:'reu', f:'feu', ph:'feu', j:'jeu', v:'veu', p:'peu', m:'meu', t:'teu', ch:'cheu',
+  b:'beu', n:'neu', d:'deu', s:'seu', 'ç':'seu', sc:'seu', z:'zeu', c:'keu', k:'keu', q:'keu',
+  g:'gueu', gn:'gneu', ti:'si', x:'ksse', w:'oueu' };
 const REP = {ail:'éventail', eil:'soleil', ouil:'grenouille', euil:'feuille', ez:'nez', e:'cerise'};
 LECONS.forEach(l=>{ const ws = l[2].split(' / '); l[1].forEach((g,k)=>{ if (REP[g]) return; const hit = ws.filter(w=>w.toLowerCase().indexOf(g)>=0)[0]; REP[g] = hit || ws[Math.min(k, ws.length-1)]; }); });
-const gSay = g => GSAY[g] ? `${GSAY[g]}, comme dans le mot ${REP[g]}` : `${g}, comme dans le mot ${REP[g]}`;
+/* Leçons où une lettre déjà vue prend un autre son (rose, ciseaux, girafe, sel) */
+const LSAY = {'s-z':['s','zeu','rose'], 'c-s':['c','seu','ciseaux'], 'g-j':['g','jeu','girafe'], 'e-è':['e','est','sel']};
+const sonSay = (g, lid) => { const L = LSAY[lid]; return L && L[0] === g ? L[1] : GSAY[g] || g; };
+const gSay = (g, lid) => { const L = LSAY[lid]; return `${sonSay(g, lid)}, comme dans le mot ${L && L[0] === g ? L[2] : REP[g]}`; };
+/* Syllabe C+V : écrite telle quelle, sauf les cas qu'une voix lirait comme un mot anglais ou un sigle
+   (to, do, fan, man, bin, gin…) : « an » → « ant », « in » → « int », « o » → « ô ». */
+const sylSay = s => { const c = /^(ch|gn|ph)/.test(s) ? s.slice(0,2) : s.charAt(0), v = s.slice(c.length);
+  return c + ({an:'ant', 'in':'int', o:'ô'}[v] || v); };
+/* Premier son d'un mot (pour l'indice « commence par… ») */
+const SON1 = ['eau','ch','ph','gn','qu','ou','au','eu','oi','on','om','an','am','en','em','in','im','un','um','ai','ei'];
+const firstSon = w => { const k = SON1.filter(g=>w.indexOf(g)===0 && !(/[nm]$/.test(g) && /[aeiouyéèênm]/.test(w.charAt(g.length))))[0];
+  if (k) return k === 'qu' ? 'q' : k;
+  const c = w.charAt(0), nx = w.charAt(1);
+  if (c === 'c' && 'eiyéèê'.indexOf(nx) >= 0) return 's';
+  if (c === 'g' && 'eiyéèê'.indexOf(nx) >= 0) return 'j';
+  return c; };
 /* graphèmes connus (sans doublons de son trop rares) */
 const known = () => { const out = []; LECONS.slice(0, lecon()+1).forEach(l=>l[1].forEach(g=>{ if (out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out; };
 const recent = () => { const out = []; LECONS.slice(Math.max(0,lecon()-5), lecon()+1).forEach(l=>l[1].forEach(g=>{ if(out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out.length ? out : known(); };
@@ -1046,32 +1076,37 @@ const rods = (d, u, cx, y, col) => { col = col || A.peach; const w = d*44 + (u ?
 const bigOpts = (n, alt) => { const c = [alt, n+1, n-1, n+10, n-10].filter((v,i,a)=>v!==n && v>=0 && v<=120 && a.indexOf(v)===i); return shuffle([n].concat(c.slice(0,3))); };
 const GEN = {
   son(P) {
-    const tg = pick(P ? P.tg : recent()), pool = (P ? P.pool : known()).filter(g=>g!==tg);
-    const opts = shuffle([tg].concat(shuffle(pool).slice(0,3)));
-    return { track:GL[tg], color:A.mint, prompt:'Écoute le son.<br>Quelles lettres l’écrivent ?',
-      speech:`Écoute : ${gSay(tg)}. Quelles lettres font ce son ? Touche les lettres pour les écouter.`,
-      visual:`<div class="f round fill big2" data-act="speak" data-say="${gSay(tg)}" style="${pos(840,220,240,240)}">${iconSvg('speaker','#000',1)}</div>`,
-      opts: opts.map(g=>({html:`<div class="t" style="font-size:${g.length>2?96:120}px">${g}</div>`, say:gSay(g), good:g===tg})),
-      hint1:()=>`Écoute encore : ${gSay(tg)}. Essaie encore !`,
-      hint2:()=>`Ce sont les lettres ${tg.split('').join(', ')}. Trouve-les !` };
+    const tg = pick(P ? P.tg : recent()), lid = P && P.lid, gS = g => gSay(g, lid);
+    /* pas de distracteur qui se dit pareil (ai / è, ç / s…) : une seule bonne réponse à l'oreille */
+    const pool = (P ? P.pool : known()).filter(g=>g!==tg && sonSay(g, lid)!==sonSay(tg, lid));
+    const heard = [sonSay(tg, lid)], picks = shuffle(pool).filter(g=>{ const k = sonSay(g, lid); if (heard.indexOf(k)>=0) return false; heard.push(k); return true; });
+    const opts = shuffle([tg].concat(picks.slice(0,3)));
+    return { track:(lid && LSAY[lid] && LSAY[lid][0]===tg ? lid : GL[tg]), color:A.mint, prompt:'Écoute le son.<br>Quelles lettres l’écrivent ?',
+      speech:`Écoute : ${gS(tg)}. Quelles lettres font ce son ? Touche les lettres pour les écouter.`,
+      visual:`<div class="f round fill big2" data-act="speak" data-say="${gS(tg)}" style="${pos(840,220,240,240)}">${iconSvg('speaker','#000',1)}</div>`,
+      opts: opts.map(g=>({html:`<div class="t" style="font-size:${g.length>2?96:120}px">${g}</div>`, say:gS(g), good:g===tg})),
+      hint1:()=>`Écoute encore : ${gS(tg)}. Essaie encore !`,
+      hint2:()=>tg.length > 1 ? `Ce son s'écrit avec ${tg.length} lettres, comme dans le mot ${REP[tg]}. Trouve-les !` : `Cherche la lettre qui fait ${sonSay(tg, lid)}. Essaie encore !` };
   },
   syllabe(P) {
     const K = known(), cs = P ? P.c : SC.filter(c=>K.indexOf(c)>=0), vs0 = P ? P.v : SV.filter(v=>K.indexOf(v)>=0);
     const cons = pick(cs.length ? cs : ['l']), voy = pick(vs0), good = cons+voy;
+    /* g devant é, è, i se dit « jeu » (girafe) */
+    const cSay = gSay(cons, cons==='g' && /^[éèi]/.test(voy) ? 'g-j' : null);
     const vs = shuffle(vs0.filter(v=>v!==voy)), c2 = shuffle(cs.filter(c=>c!==cons))[0] || cons;
     const opts = shuffle([good, cons+vs[0], cons+(vs[1]||vs[0]), c2+voy].filter((x,i,a)=>a.indexOf(x)===i));
     const fs = Math.max(cons.length + voy.length, 2) > 3 ? 96 : 120;
     return { track:(LV[GL[cons]]>LV[GL[voy]]?GL[cons]:GL[voy]), color:A.mint, prompt:'Assemble les lettres.<br>Quelle syllabe ça fait ?',
-      speech:`Écoute : ${gSay(cons)}. Et ${gSay(voy)}. Ensemble, ça fait quelle syllabe ?`,
-      visual:`<div id="l1" class="f letter" data-act="speak" data-say="${gSay(cons)}" style="${pos(560,195,200,220)}color:${A.peach};font-size:${cons.length>1?120:170}px">${cons}</div>
+      speech:`Écoute : ${cSay}. Et ${gSay(voy)}. Ensemble, ça fait quelle syllabe ?`,
+      visual:`<div id="l1" class="f letter" data-act="speak" data-say="${cSay}" style="${pos(560,195,200,220)}color:${A.peach};font-size:${cons.length>1?120:170}px">${cons}</div>
         <div id="lp" class="big" style="${pos(760,230,100)}font-size:130px;color:${A.dim}">+</div>
         <div id="l2" class="f letter" data-act="speak" data-say="${gSay(voy)}" style="${pos(860,195,200,220)}color:${A.butter};font-size:${voy.length>1?120:170}px">${voy}</div>
         <div id="le" class="big" style="${pos(1060,230,100)}font-size:130px;color:${A.dim}">=</div>
         <div class="abs qbox" style="${pos(1180,210,180,190)}"><div class="big" style="${pos(0,10,168)}font-size:130px">?</div></div>`,
-      opts: opts.map(s=>({html:`<div class="t" style="font-size:${s.length>3?84:fs}px">${s}</div>`, say:s, good:s===good})),
+      opts: opts.map(s=>({html:`<div class="t" style="font-size:${s.length>3?84:fs}px">${s}</div>`, say:sylSay(s), good:s===good})),
       hint1:()=>{ $('lp').style.opacity=0; $('l1').style.left='650px'; $('l2').style.left='770px';
         return `Colle les lettres et lis-les ensemble, sans t'arrêter. Essaie encore !`; },
-      hint2:()=>`Ça fait « ${good} ». Trouve « ${good} ».` };
+      hint2:()=>`Ça fait ${sylSay(good)}. Trouve ${sylSay(good)}.` };
   },
   mot() {
     const L = lecon(), pool = Object.keys(MOTS_LV).filter(w=>MOTS_LV[w]<=L);
@@ -1086,7 +1121,7 @@ const GEN = {
       visual:`<div class="f round fill big2" data-act="speak" data-say="${good}" style="${pos(840,220,240,240)}">${iconSvg('speaker','#000',1)}</div>`,
       opts: opts.map(w=>({html:`<div class="t" style="font-size:${w.length<=4?84:w.length===5?70:w.length===6?60:52}px">${w}</div>`, say:w, good:w===good})),
       hint1:()=>`Écoute encore : ${good}. Lis chaque mot doucement. Essaie encore !`,
-      hint2:()=>`Le mot ${good} commence par la lettre ${good.charAt(0)}. Trouve-le !` };
+      hint2:()=>`Le mot ${good} commence par le son ${sonSay(firstSon(good))}. Trouve-le !` };
   },
   compter(P) {
     P = P || {lo:3,hi:10}; const n = rnd(P.lo,P.hi), o = pick(OBJS);
@@ -1792,6 +1827,20 @@ if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath()
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};
+/* Planche des sons (#sons) : ce que la voix dit pour chaque graphème, à écouter sur chaque appareil */
+function renderSons() {
+  let b = $('board'); if (!b) { b = document.createElement('div'); b.id = 'board'; document.body.appendChild(b); }
+  const PER = [0, 12, 22, 31, 40, LECONS.length], seen = {};
+  const btn = (txt, lab) => `<button class="sbtn" data-dire="${txt}">${lab}</button>`;
+  const per = k => LECONS.slice(PER[k], PER[k+1]).map(l=>l[1].filter(g=>{ const f = !seen[g] || (LSAY[l[0]] && LSAY[l[0]][0] === g); seen[g] = 1; return f; }).map(g=>{ const L = LSAY[l[0]] && LSAY[l[0]][0] === g ? l[0] : null;
+    return `<tr><td class="sg">${g}</td><td>« ${sonSay(g, L)} »</td><td>${L ? LSAY[L][2] : REP[g]}</td><td>${btn(sonSay(g, L),'Son')} ${btn(gSay(g, L),'Avec le mot')}</td></tr>`; }).join('')).join('');
+  const syl = SV.map(v=>`<tr><td class="sg">${v}</td><td>${SC.map(c=>btn(sylSay(c+v), c+v)).join(' ')}</td></tr>`).join('');
+  b.innerHTML = `<header><h1>Planche des sons</h1><p>Ce que la voix dit pour chaque son de la méthode, dans l’ordre des leçons. Les consonnes se disent avec un petit « eu » (beu, et non bé) : une voix de synthèse ne sait pas dire une consonne seule. Touche un bouton pour écouter avec la voix de cet appareil (elle change entre l’iPad et la télé).</p>
+    <a class="blink2" href="#">Retour au jeu</a></header>
+    ${[0,1,2,3,4].map(k=>`<section><h2 style="color:${A.mint}">Période ${k+1}</h2><table class="stab"><tr><th>Lettres</th><th>La voix dit</th><th>Mot-repère</th><th>Écouter</th></tr>${per(k)}</table></section>`).join('')}
+    <section><h2 style="color:${A.butter}">Syllabes</h2><table class="stab">${syl}</table></section>`;
+  b.onclick = e => { let t = e.target; while (t && t !== b && !(t.getAttribute && t.getAttribute('data-dire'))) t = t.parentNode; if (t && t !== b) say(t.getAttribute('data-dire')); };
+}
 function renderBoard() {
   let b = $('board'); if (!b) { b = document.createElement('div'); b.id = 'board'; document.body.appendChild(b); }
   const sec = k => { const T = TYPES[k], ids = byRarity(k);
@@ -1813,7 +1862,7 @@ function renderComps() {
       <div class="bgrid">${POSES.map(p=>`<div class="pitem"><div class="pfig">${compSvg(id,p[0],p[1],p[3])}</div><p>${p[2]}</p></div>`).join('')}
       <div class="pitem"><div class="pfig bedfig"><svg viewBox="1080 330 490 420" xmlns="http://www.w3.org/2000/svg">${BED_FRAME()}${bedSleep(id,[])}${zz(1300,440,A.lilac,1)}</svg></div><p>Endormi au lit</p></div></div></section>`; }).join('')}`;
 }
-const route = () => { if (location.hash === '#planche' || location.hash === '#compagnons') { document.body.classList.add('boardmode'); hush(); if (location.hash==='#planche') renderBoard(); else renderComps(); const bd=$('board'); if (bd) bd.scrollTop=0; }
+const route = () => { if (location.hash === '#planche' || location.hash === '#compagnons' || location.hash === '#sons') { document.body.classList.add('boardmode'); hush(); if (location.hash==='#planche') renderBoard(); else if (location.hash==='#sons') renderSons(); else renderComps(); const bd=$('board'); if (bd) bd.scrollTop=0; }
   else { document.body.classList.remove('boardmode'); } };
 window.addEventListener('hashchange', ()=>{ setLecon(); route(); });
 setLecon();
