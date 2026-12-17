@@ -70,7 +70,7 @@ const ICON = {
   cupcake:c=>`<path d="M8 21 H32 L28 37 H12Z" fill="${c}"/><path d="M15 23 L16.5 35 M20 23 V35 M25 23 L23.5 35" stroke="#000" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M6 21 Q4 14 11 13 Q12 6 20 7 Q28 6 29 13 Q36 14 34 21Z" fill="${c}"/><path d="M8 18 Q20 22 32 18" stroke="#000" stroke-opacity=".38" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="5" r="3.5" fill="${c}"/>`,
   chart:c=>`<rect x="4" y="22" width="8" height="14" rx="3" fill="${c}"/><rect x="16" y="13" width="8" height="23" rx="3" fill="${c}"/><rect x="28" y="4" width="8" height="32" rx="3" fill="${c}"/>`,
   flag:c=>`<circle cx="9" cy="35" r="3.2" fill="${c}"/><circle cx="18" cy="31" r="3.2" fill="${c}"/><rect x="25" y="4" width="5" height="33" rx="2.5" fill="${c}"/><path d="M30 5 L8 12 L30 20Z" fill="${c}"/>`,
-  gear:c=>`<path fill-rule="evenodd" fill="${c}" d="M17 3 H23 L24 8 L28 10 L32 7 L36 11 L33 15 L35 19 L40 20 V26 L35 27 L33 31 L36 35 L32 39 L28 36 L24 38 L23 40 H17 L16 38 L12 36 L8 39 L4 35 L7 31 L5 27 L0 26 V20 L5 19 L7 15 L4 11 L8 7 L12 10 L16 8Z M20 15 A7 7 0 1 0 20.1 15Z" transform="translate(2 0) scale(.9)"/>`,
+  gear:c=>`<path fill-rule="evenodd" fill="${c}" d="M16.37 6.89 L17.00 2.05 L23.00 2.05 L23.63 6.89 L26.70 8.16 L30.57 5.18 L34.82 9.43 L31.84 13.30 L33.11 16.37 L37.95 17.00 L37.95 23.00 L33.11 23.63 L31.84 26.70 L34.82 30.57 L30.57 34.82 L26.70 31.84 L23.63 33.11 L23.00 37.95 L17.00 37.95 L16.37 33.11 L13.30 31.84 L9.43 34.82 L5.18 30.57 L8.16 26.70 L6.89 23.63 L2.05 23.00 L2.05 17.00 L6.89 16.37 L8.16 13.30 L5.18 9.43 L9.43 5.18 L13.30 8.16Z M20.00 13.80 A6.2 6.2 0 1 0 20.00 26.20 A6.2 6.2 0 1 0 20.00 13.80 Z" transform="translate(2 2) scale(.9)"/>`,
   tv:c=>`<rect x="3" y="6" width="34" height="22" rx="4" fill="${c}"/><rect x="13" y="31" width="14" height="4" rx="2" fill="${c}"/>`,
   sparkle:c=>`<path d="M20 2 Q22 16 36 20 Q22 24 20 38 Q18 24 4 20 Q18 16 20 2Z" fill="${c}"/><path d="M33 3 Q34 8 38 9 Q34 10 33 15 Q32 10 28 9 Q32 8 33 3Z" fill="${c}" opacity=".7"/>`,
   swap:c=>`<path d="M8 15 H30 L24 9 M32 25 H10 L16 31" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
@@ -571,7 +571,7 @@ const roomSvg = (o) => {
   const deco = id => owns(id) && id!==skip && GIFTS[id].slot && decoOn()[id];
   const lamp = deco('lampe') || deco('champignon');
   let back = `<rect width="1600" height="640" fill="url(#wall)"/>
-    <path d="M150 390 L470 390 L690 640 L-10 640Z" fill="url(#beam)"/>
+    <path d="M122 398 L458 398 L670 640 L-30 640Z" fill="url(#beam)"/>
     <rect y="640" width="1600" height="260" fill="url(#floor)"/>
     ${range(7).map(i=>`<path d="M${i*260-40} 640 L${i*310-230} 900" stroke="#000" stroke-opacity=".25" stroke-width="3"/>`).join('')}
     <path d="M0 640 H1600" stroke="#2e2433" stroke-width="5"/>
