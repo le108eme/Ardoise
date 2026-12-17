@@ -46,7 +46,7 @@ const others = ex => ex.opts.filter(o => !o.good).map(txt);
 const nbCases = f => { const n = []; for (let k = 0; k < 300; k++) n.push(f().opts.length); const a = Math.min.apply(null, n), b = Math.max.apply(null, n); return a === b ? '' + a : a + ' à ' + b; };
 const HIDDEN = ['es','et','ë','eau','om','ê','yn','ym','sc','œu'];   /* graphèmes jamais proposés seuls (voir known() dans app.js) */
 const MOIS = ['septembre','octobre','novembre','décembre','janvier','février','mars','avril','mai','juin'];
-const alertes = [];
+const alertes = [], choix = [];
 
 /* ---------- Lecture : une ligne par leçon et par type ---------- */
 const TYPES_L = { son: 1, syllabe: 2, mot: 3 };
@@ -62,13 +62,18 @@ LECONS.forEach((L, i) => {
 
   /* T1 son */
   const exS = GEN.son(), nOpt = nbCases(() => GEN.son());
-  if (nOpt !== '4') alertes.push(`Leçon ${L[0]} (son) : ${nOpt} cases au lieu de 4.`);
+  if (nOpt !== '4') (vs.length < 4 && !cs.length ? choix : alertes).push(`Leçon ${L[0]} (son) : ${nOpt} cases au lieu de 4${vs.length < 4 && !cs.length ? ` (seuls ${vs.length} sons sont connus)` : ''}.`);
   lectRows.push(base('son', 'Son de la leçon atteinte et des 5 précédentes').concat([
     list(R), list(K), nOpt, exS.speech, `${goodOf(exS)} parmi ${list(others(exS))}`, exS.hint1(), exS.hint2()]));
 
   /* T2 syllabe */
-  const exY = GEN.syllabe(), csU = cs.length ? cs : ['l'];
-  if (!cs.length) alertes.push(`Leçon ${L[0]} (syllabe) : aucune consonne vue, le jeu prend « l » par défaut.`);
+  if (!cs.length) {
+    choix.push(`Leçon ${L[0]} : aucune consonne vue, la syllabe et le mot sont remplacés par un exercice « son ».`);
+    lectRows.push(base('syllabe', 'Remplacé par un exercice « son » (aucune consonne vue)').concat(['—', '—', '—', '—', '—', '—', '—']));
+    lectRows.push(base('mot', 'Remplacé par un exercice « son » (aucune consonne vue)').concat(['—', '—', '—', '—', '—', '—', '—']));
+    return;
+  }
+  const exY = GEN.syllabe(), csU = cs;
   const nSyl = csU.length * vs.length, nY = nbCases(() => GEN.syllabe());
   if (nY !== '4') alertes.push(`Leçon ${L[0]} (syllabe) : ${nY} cases au lieu de 4.`);
   lectRows.push(base('syllabe', `${nSyl} syllabes possibles (consonne + voyelle vues)`).concat([
@@ -77,7 +82,7 @@ LECONS.forEach((L, i) => {
 
   /* T3 mot */
   if (pool.length < 4) {
-    alertes.push(`Leçon ${L[0]} (mot) : ${pool.length} mot(s) lisible(s), l'exercice « mot » est remplacé par une syllabe.`);
+    choix.push(`Leçon ${L[0]} (mot) : ${pool.length} mot(s) lisible(s), l'exercice « mot » est remplacé par une syllabe.`);
     lectRows.push(base('mot', 'Remplacé par une syllabe (moins de 4 mots lisibles)').concat([
       list(pool), '—', '—', '—', '—', '—', '—']));
   } else {
@@ -178,5 +183,9 @@ ${table(['N°', 'Typologie', 'Période', 'Niveau', 'Intitulé court', 'Intitulé
 ## Points à vérifier
 
 ${alertes.length ? alertes.map(a => '- ' + a).join('\n') : '- Rien à signaler.'}
+
+## Choix validés
+
+${choix.map(a => '- ' + a).join('\n')}
 `);
 process.stdout.write(out.join('\n'));

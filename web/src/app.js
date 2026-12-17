@@ -1029,7 +1029,7 @@ const MOTS = ('lire rire rue lila rôle ira ' +
   'ballon bouton mouton melon pompon nombre ombre rond monde ronde jupon lion bonbon pont ' +
   'feu jeu bleu peur beurre cheveu neveu meuble peluche deux ' +
   'sac stylo salade sapin rose valise tente lampe enfant maman ' +
-  'carotte canard café gâteau girafe lapin dauphin parfum ' +
+  'carotte canard café gâteau girafe dauphin parfum ' +
   'zèbre roi poire montagne kiwi potion lait reine billes coin pain nuit chien taxi').split(' ');
 const MOTS_LV = {}; MOTS.forEach(w=>{ const l = motNiveau(w); if (l != null) MOTS_LV[w] = l; });
 
@@ -1082,7 +1082,10 @@ const deO = o => (/^[aeiouéèêh]/i.test(o[2]) ? "d'" : 'de ') + o[2];         
 const nbO = (n, o) => n === 1 ? (o[4] ? 'une ' : 'un ') + o[3] : n + ' ' + o[2];  /* 1 pomme → une pomme */
 const tousO = o => o[4] ? 'toutes les' : 'tous les';
 const dzN = k => k === 1 ? 'une dizaine' : k + ' dizaines';
-const numOpts = (n, lo, hi) => shuffle([n].concat(shuffle([n-2,n-1,n+1,n+2].filter(v=>v>=lo&&v<=hi)).slice(0,3)));
+/* toujours 4 cases : d'abord ±1 et ±2, puis plus loin (±3, ±4…) si on touche le bord de la plage */
+const numOpts = (n, lo, hi) => { const ok = v => v>=lo && v<=hi, c = shuffle([n-2,n-1,n+1,n+2].filter(ok));
+  for (let d=3; c.length<3 && d<=8; d++) shuffle([n-d,n+d].filter(ok)).forEach(v=>c.push(v));
+  return shuffle([n].concat(c.slice(0,3))); };
 
 /* barres de dizaines + unités (centrées sur cx) */
 /* Barres de dizaine = 10 ronds identiques aux unités, posés dans une barre plus sombre (trait fin entre eux).
@@ -1110,11 +1113,12 @@ const GEN = {
   },
   syllabe(P) {
     const K = known(), cs = P ? P.c : SC.filter(c=>K.indexOf(c)>=0), vs0 = P ? P.v : SV.filter(v=>K.indexOf(v)>=0);
-    const cons = pick(cs.length ? cs : ['l']), voy = pick(vs0), good = cons+voy;
+    if (!cs.length) return GEN.son();   /* leçons a/é et i/o : aucune consonne vue, on travaille les sons */
+    const cons = pick(cs), voy = pick(vs0), good = cons+voy;
     /* g devant é, è, i se dit « jeu » (girafe) */
     const cSay = gSay(cons, cons==='g' && /^[éèi]/.test(voy) ? 'g-j' : null);
     const vs = shuffle(vs0.filter(v=>v!==voy)), c2 = shuffle(cs.filter(c=>c!==cons))[0] || cons;
-    const opts = shuffle([good, cons+vs[0], cons+(vs[1]||vs[0]), c2+voy].filter((x,i,a)=>a.indexOf(x)===i));
+    const opts = shuffle([good, cons+vs[0], cons+(vs[1]||vs[0]), c2+voy, cons+(vs[2]||vs[0])].filter((x,i,a)=>a.indexOf(x)===i).slice(0,4));
     const fs = Math.max(cons.length + voy.length, 2) > 3 ? 96 : 120;
     return { track:(LV[GL[cons]]>LV[GL[voy]]?GL[cons]:GL[voy]), color:A.mint, prompt:'Assemble les lettres.<br>Quelle syllabe ça fait ?',
       speech:`Écoute : ${cSay}. Et ${gSay(voy)}. Ensemble, ça fait quelle syllabe ?`,

@@ -390,6 +390,26 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .scap.on{opacity:1}
 .stone.armed{-webkit-transform:scale(1.06);transform:scale(1.06);box-shadow:0 0 0 5px #000,0 0 0 11px #fff,0 0 40px 14px rgba(255,255,255,.3)!important}
 .stone.armed .pstars,.kbd .stone.focus .pstars{bottom:-50px}
+/* Suivi > Temps */
+.tbig{font-size:30px;font-weight:600;color:#9a94a6;line-height:1.2}.tbig b{display:block;font-size:84px;color:#b9a6ff;line-height:1.1}
+.tline{border-top:3px solid #2b2533}
+.tbar{border-radius:14px 14px 4px 4px;background:#4b4170;background:linear-gradient(#6c5ca8,#3f3660)}
+.tbar.now{background:#b9a6ff;background:linear-gradient(#d4c8ff,#9c86f0);box-shadow:0 0 24px rgba(185,166,255,.35)}
+.tval{text-align:center;font-size:26px;font-weight:600;color:#ece8f2;opacity:.8;white-space:nowrap}.tval.now{color:#b9a6ff;opacity:1}
+.tday{text-align:center;font-size:24px;line-height:1.15;color:#9a94a6}.tday b{font-size:30px;color:#ece8f2}.tday.now,.tday.now b{color:#b9a6ff}.tday.fut{opacity:.4}
+.twk{border-radius:16px;box-sizing:border-box;background:#1d1826;border:3px solid #2a2333;color:#ece8f2;font-weight:600}
+.twk .twn{position:absolute;left:20px;top:8px;font-size:26px}.twk .tws{position:absolute;right:20px;top:8px;font-size:26px;color:#b9a6ff}
+.twk .twb{position:absolute;left:20px;bottom:10px;height:10px;border-radius:5px;background:#b9a6ff;opacity:.55;min-width:0}
+.twk.on{background:#2a2440;border-color:#b9a6ff}
+.tnote{font-size:22px;color:#9a94a6}
+
+/* planche des sons (#sons) */
+#board .stab{border-collapse:collapse;width:100%;font-size:20px;color:#ece8f2}
+#board .stab th{text-align:left;color:#9a94a6;font-weight:500;font-size:16px;padding:6px 10px}
+#board .stab td{padding:8px 10px;border-top:1px solid #2a2234;vertical-align:middle}
+#board .stab .sg{font-size:34px;font-weight:600;color:#ffb38a;width:110px}
+#board .sbtn{font:inherit;font-size:18px;background:#2a2234;color:#ece8f2;border:0;border-radius:14px;padding:8px 14px;margin:3px;cursor:pointer}
+#board .sbtn:active{background:#8fe3cf;color:#1a1020}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -1919,7 +1939,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     t: null
   };
   var COUNTERS = {
-    cards: 1
+    cards: 1,
+    temps: 1
   };
   var MAXES = {
     stars: 1
@@ -2141,6 +2162,50 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     } catch (e) {}
     if (profil === 'main') syncSoon();
   };
+  var IDLE = 120000,
+    TICK = 5000;
+  var horsJeu = false,
+    lastTouch = Date.now(),
+    tLast = Date.now(),
+    tSec = 0;
+  var p2 = function p2(n) {
+    return (n < 10 ? '0' : '') + n;
+  };
+  var dayKey = function dayKey(d) {
+    return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+  };
+  var addDays = function addDays(d, n) {
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  };
+  var flushTemps = function flushTemps() {
+    var s = Math.round(tSec);
+    tSec = 0;
+    if (s < 1 || !store) return;
+    var t = store.temps || (store.temps = {}),
+      k = dayKey(new Date()),
+      old = dayKey(addDays(new Date(), -120));
+    t[k] = (t[k] || 0) + s;
+    for (var j in t) if (j < old) delete t[j];
+    try {
+      localStorage.setItem(SKEY(), JSON.stringify(store));
+    } catch (e) {}
+  };
+  ['keydown', 'touchstart', 'mousedown'].forEach(function (e) {
+    return document.addEventListener(e, function () {
+      lastTouch = Date.now();
+    }, true);
+  });
+  setInterval(function () {
+    var now = Date.now(),
+      dt = Math.min(Math.max(now - tLast, 0), TICK * 2);
+    tLast = now;
+    if (!document.hidden && !horsJeu && now - lastTouch < IDLE) tSec += dt / 1000;
+    if (tSec >= 30) flushTemps();
+  }, TICK);
+  document.addEventListener('visibilitychange', function () {
+    tLast = Date.now();
+    if (document.hidden) flushTemps();else lastTouch = Date.now();
+  });
   var newCode = function newCode() {
     var s = '';
     var a = new Uint8Array(12);
@@ -2643,6 +2708,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     cur = null;
     armed = null;
     onSide = opt.side || null;
+    if (opt.horsJeu && !horsJeu) flushTemps();
+    horsJeu = !!opt.horsJeu;
     scr.className = '';
     scr.innerHTML = html;
     void scr.offsetWidth;
@@ -3286,7 +3353,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         }) : [];
       S.ex = gs.length ? GEN.son({
         tg: gs,
-        pool: gs.concat(shuffle(known()).slice(0, 3))
+        pool: gs.concat(shuffle(known()).slice(0, 3)),
+        lid: lid
       }) : GEN.son();
     } else if (/^F:/.test(id)) {
       var _lid = id.substr(2),
@@ -3531,7 +3599,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }
     return lv;
   }
-  var MOTS = ('lire rire rue lila rôle ira ' + 'fée fil file four fou foule joli jolie jus joue jour loupe roue roule ' + 'vélo vole vue rive lave vie ravi olive louve avion livre vivre ' + 'papa pile purée pull pou poule pur parole épée pipe lapin pirate ' + 'frite trou plume prune bravo arbre fleur ' + 'volet poulet jouet filet ' + 'ami mal mur mule lime rime mari moule mamie pomme fumée rame ' + 'tortue tomate tulipe tirelire patte tapis moto rapide pâte ' + 'chat chou vache ruche mouche niche riche bouche cheval chéri ' + 'bébé bol balle robe bulle boule bobo biberon barbe ' + 'lune une natte menu minute numéro nature ' + 'mère père frère chèvre rêve tête fête forêt bête fève élève ' + 'dé date dame malade dodo domino dune dur idée ride radis madame ' + 'auto chapeau bateau rideau taureau beau peau eau marteau poteau taupe épaule jaune chaud ' + 'ballon bouton mouton melon pompon nombre ombre rond monde ronde jupon lion bonbon pont ' + 'feu jeu bleu peur beurre cheveu neveu meuble peluche deux ' + 'sac stylo salade sapin rose valise tente lampe enfant maman ' + 'carotte canard café gâteau girafe lapin dauphin parfum ' + 'zèbre roi poire montagne kiwi potion lait reine billes coin pain nuit chien taxi').split(' ');
+  var MOTS = ('lire rire rue lila rôle ira ' + 'fée fil file four fou foule joli jolie jus joue jour loupe roue roule ' + 'vélo vole vue rive lave vie ravi olive louve avion livre vivre ' + 'papa pile purée pull pou poule pur parole épée pipe lapin pirate ' + 'frite trou plume prune bravo arbre fleur ' + 'volet poulet jouet filet ' + 'ami mal mur mule lime rime mari moule mamie pomme fumée rame ' + 'tortue tomate tulipe tirelire patte tapis moto rapide pâte ' + 'chat chou vache ruche mouche niche riche bouche cheval chéri ' + 'bébé bol balle robe bulle boule bobo biberon barbe ' + 'lune une natte menu minute numéro nature ' + 'mère père frère chèvre rêve tête fête forêt bête fève élève ' + 'dé date dame malade dodo domino dune dur idée ride radis madame ' + 'auto chapeau bateau rideau taureau beau peau eau marteau poteau taupe épaule jaune chaud ' + 'ballon bouton mouton melon pompon nombre ombre rond monde ronde jupon lion bonbon pont ' + 'feu jeu bleu peur beurre cheveu neveu meuble peluche deux ' + 'sac stylo salade sapin rose valise tente lampe enfant maman ' + 'carotte canard café gâteau girafe dauphin parfum ' + 'zèbre roi poire montagne kiwi potion lait reine billes coin pain nuit chien taxi').split(' ');
   var MOTS_LV = {};
   MOTS.forEach(function (w) {
     var l = motNiveau(w);
@@ -3539,29 +3607,76 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   });
   var GSAY = {
     a: 'a',
-    é: 'é',
     i: 'i',
     o: 'o',
     u: 'u',
-    e: 'e',
+    y: 'i',
+    e: 'euh',
+    'é': 'hé',
+    'è': 'est',
+    'ê': 'est',
+    'ë': 'est',
     ou: 'ou',
     au: 'au',
-    eau: 'eau',
+    eau: 'au',
+    eu: 'eux',
+    'œ': 'euh',
+    'œu': 'euh',
+    oi: 'oie',
+    ui: 'hui',
+    ai: 'est',
+    ei: 'est',
+    es: 'est',
+    et: 'est',
+    er: 'hé',
+    ez: 'hé',
     on: 'on',
-    om: 'om',
-    eu: 'eu',
-    è: 'è',
-    ê: 'è',
-    ë: 'è',
+    om: 'on',
     an: 'an',
-    am: 'am',
-    en: 'en',
-    em: 'em',
-    in: 'in',
-    oi: 'oi',
-    ui: 'ui',
-    ai: 'ai',
-    ei: 'ei'
+    am: 'an',
+    en: 'an',
+    em: 'an',
+    in: 'hein',
+    im: 'hein',
+    ain: 'hein',
+    ein: 'hein',
+    ym: 'hein',
+    yn: 'hein',
+    un: 'un',
+    um: 'un',
+    oin: 'ouin',
+    ouin: 'ouin',
+    ien: 'hien',
+    ill: 'yeu',
+    ail: 'aïe',
+    eil: 'eille',
+    ouil: 'ouille',
+    euil: 'euille',
+    l: 'leu',
+    r: 'reu',
+    f: 'feu',
+    ph: 'feu',
+    j: 'jeu',
+    v: 'veu',
+    p: 'peu',
+    m: 'meu',
+    t: 'teu',
+    ch: 'cheu',
+    b: 'beu',
+    n: 'neu',
+    d: 'deu',
+    s: 'seu',
+    'ç': 'seu',
+    sc: 'seu',
+    z: 'zeu',
+    c: 'keu',
+    k: 'keu',
+    q: 'keu',
+    g: 'gueu',
+    gn: 'gneu',
+    ti: 'si',
+    x: 'ksse',
+    w: 'oueu'
   };
   var REP = {
     ail: 'éventail',
@@ -3581,8 +3696,40 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       REP[g] = hit || ws[Math.min(k, ws.length - 1)];
     });
   });
-  var gSay = function gSay(g) {
-    return GSAY[g] ? "".concat(GSAY[g], ", comme dans le mot ").concat(REP[g]) : "".concat(g, ", comme dans le mot ").concat(REP[g]);
+  var LSAY = {
+    's-z': ['s', 'zeu', 'rose'],
+    'c-s': ['c', 'seu', 'ciseaux'],
+    'g-j': ['g', 'jeu', 'girafe'],
+    'e-è': ['e', 'est', 'sel']
+  };
+  var sonSay = function sonSay(g, lid) {
+    var L = LSAY[lid];
+    return L && L[0] === g ? L[1] : GSAY[g] || g;
+  };
+  var gSay = function gSay(g, lid) {
+    var L = LSAY[lid];
+    return "".concat(sonSay(g, lid), ", comme dans le mot ").concat(L && L[0] === g ? L[2] : REP[g]);
+  };
+  var sylSay = function sylSay(s) {
+    var c = /^(ch|gn|ph)/.test(s) ? s.slice(0, 2) : s.charAt(0),
+      v = s.slice(c.length);
+    return c + ({
+      an: 'ant',
+      'in': 'int',
+      o: 'ô'
+    }[v] || v);
+  };
+  var SON1 = ['eau', 'ch', 'ph', 'gn', 'qu', 'ou', 'au', 'eu', 'oi', 'on', 'om', 'an', 'am', 'en', 'em', 'in', 'im', 'un', 'um', 'ai', 'ei'];
+  var firstSon = function firstSon(w) {
+    var k = SON1.filter(function (g) {
+      return w.indexOf(g) === 0 && !(/[nm]$/.test(g) && /[aeiouyéèênm]/.test(w.charAt(g.length)));
+    })[0];
+    if (k) return k === 'qu' ? 'q' : k;
+    var c = w.charAt(0),
+      nx = w.charAt(1);
+    if (c === 'c' && 'eiyéèê'.indexOf(nx) >= 0) return 's';
+    if (c === 'g' && 'eiyéèê'.indexOf(nx) >= 0) return 'j';
+    return c;
   };
   var known = function known() {
     var out = [];
@@ -3625,9 +3772,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return k === 1 ? 'une dizaine' : k + ' dizaines';
   };
   var numOpts = function numOpts(n, lo, hi) {
-    return shuffle([n].concat(shuffle([n - 2, n - 1, n + 1, n + 2].filter(function (v) {
-      return v >= lo && v <= hi;
-    })).slice(0, 3)));
+    var ok = function ok(v) {
+        return v >= lo && v <= hi;
+      },
+      c = shuffle([n - 2, n - 1, n + 1, n + 2].filter(ok));
+    for (var d = 3; c.length < 3 && d <= 8; d++) shuffle([n - d, n + d].filter(ok)).forEach(function (v) {
+      return c.push(v);
+    });
+    return shuffle([n].concat(c.slice(0, 3)));
   };
   var RH = 275;
   var rods = function rods(d, u, cx, y, col) {
@@ -3653,28 +3805,39 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var GEN = {
     son(P) {
       var tg = pick(P ? P.tg : recent()),
-        pool = (P ? P.pool : known()).filter(function (g) {
-          return g !== tg;
+        lid = P && P.lid,
+        gS = function gS(g) {
+          return gSay(g, lid);
+        };
+      var pool = (P ? P.pool : known()).filter(function (g) {
+        return g !== tg && sonSay(g, lid) !== sonSay(tg, lid);
+      });
+      var heard = [sonSay(tg, lid)],
+        picks = shuffle(pool).filter(function (g) {
+          var k = sonSay(g, lid);
+          if (heard.indexOf(k) >= 0) return false;
+          heard.push(k);
+          return true;
         });
-      var opts = shuffle([tg].concat(shuffle(pool).slice(0, 3)));
+      var opts = shuffle([tg].concat(picks.slice(0, 3)));
       return {
-        track: GL[tg],
+        track: lid && LSAY[lid] && LSAY[lid][0] === tg ? lid : GL[tg],
         color: A.mint,
         prompt: 'Écoute le son.<br>Quelles lettres l’écrivent ?',
-        speech: "Écoute : ".concat(gSay(tg), ". Quelles lettres font ce son ? Touche les lettres pour les écouter."),
-        visual: "<div class=\"f round fill big2\" data-act=\"speak\" data-say=\"".concat(gSay(tg), "\" style=\"").concat(pos(840, 220, 240, 240), "\">").concat(iconSvg('speaker', '#000', 1), "</div>"),
+        speech: "Écoute : ".concat(gS(tg), ". Quelles lettres font ce son ? Touche les lettres pour les écouter."),
+        visual: "<div class=\"f round fill big2\" data-act=\"speak\" data-say=\"".concat(gS(tg), "\" style=\"").concat(pos(840, 220, 240, 240), "\">").concat(iconSvg('speaker', '#000', 1), "</div>"),
         opts: opts.map(function (g) {
           return {
             html: "<div class=\"t\" style=\"font-size:".concat(g.length > 2 ? 96 : 120, "px\">").concat(g, "</div>"),
-            say: gSay(g),
+            say: gS(g),
             good: g === tg
           };
         }),
         hint1: function hint1() {
-          return "Écoute encore : ".concat(gSay(tg), ". Essaie encore !");
+          return "Écoute encore : ".concat(gS(tg), ". Essaie encore !");
         },
         hint2: function hint2() {
-          return "Ce sont les lettres ".concat(tg.split('').join(', '), ". Trouve-les !");
+          return tg.length > 1 ? "Ce son s'écrit avec ".concat(tg.length, " lettres, comme dans le mot ").concat(REP[tg], ". Trouve-les !") : "Cherche la lettre qui fait ".concat(sonSay(tg, lid), ". Essaie encore !");
         }
       };
     },
@@ -3686,29 +3849,31 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         vs0 = P ? P.v : SV.filter(function (v) {
           return K.indexOf(v) >= 0;
         });
-      var cons = pick(cs.length ? cs : ['l']),
+      if (!cs.length) return GEN.son();
+      var cons = pick(cs),
         voy = pick(vs0),
         good = cons + voy;
+      var cSay = gSay(cons, cons === 'g' && /^[éèi]/.test(voy) ? 'g-j' : null);
       var vs = shuffle(vs0.filter(function (v) {
           return v !== voy;
         })),
         c2 = shuffle(cs.filter(function (c) {
           return c !== cons;
         }))[0] || cons;
-      var opts = shuffle([good, cons + vs[0], cons + (vs[1] || vs[0]), c2 + voy].filter(function (x, i, a) {
+      var opts = shuffle([good, cons + vs[0], cons + (vs[1] || vs[0]), c2 + voy, cons + (vs[2] || vs[0])].filter(function (x, i, a) {
         return a.indexOf(x) === i;
-      }));
+      }).slice(0, 4));
       var fs = Math.max(cons.length + voy.length, 2) > 3 ? 96 : 120;
       return {
         track: LV[GL[cons]] > LV[GL[voy]] ? GL[cons] : GL[voy],
         color: A.mint,
         prompt: 'Assemble les lettres.<br>Quelle syllabe ça fait ?',
-        speech: "Écoute : ".concat(gSay(cons), ". Et ").concat(gSay(voy), ". Ensemble, ça fait quelle syllabe ?"),
-        visual: "<div id=\"l1\" class=\"f letter\" data-act=\"speak\" data-say=\"".concat(gSay(cons), "\" style=\"").concat(pos(560, 195, 200, 220), "color:").concat(A.peach, ";font-size:").concat(cons.length > 1 ? 120 : 170, "px\">").concat(cons, "</div>\n        <div id=\"lp\" class=\"big\" style=\"").concat(pos(760, 230, 100), "font-size:130px;color:").concat(A.dim, "\">+</div>\n        <div id=\"l2\" class=\"f letter\" data-act=\"speak\" data-say=\"").concat(gSay(voy), "\" style=\"").concat(pos(860, 195, 200, 220), "color:").concat(A.butter, ";font-size:").concat(voy.length > 1 ? 120 : 170, "px\">").concat(voy, "</div>\n        <div id=\"le\" class=\"big\" style=\"").concat(pos(1060, 230, 100), "font-size:130px;color:").concat(A.dim, "\">=</div>\n        <div class=\"abs qbox\" style=\"").concat(pos(1180, 210, 180, 190), "\"><div class=\"big\" style=\"").concat(pos(0, 10, 168), "font-size:130px\">?</div></div>"),
+        speech: "Écoute : ".concat(cSay, ". Et ").concat(gSay(voy), ". Ensemble, ça fait quelle syllabe ?"),
+        visual: "<div id=\"l1\" class=\"f letter\" data-act=\"speak\" data-say=\"".concat(cSay, "\" style=\"").concat(pos(560, 195, 200, 220), "color:").concat(A.peach, ";font-size:").concat(cons.length > 1 ? 120 : 170, "px\">").concat(cons, "</div>\n        <div id=\"lp\" class=\"big\" style=\"").concat(pos(760, 230, 100), "font-size:130px;color:").concat(A.dim, "\">+</div>\n        <div id=\"l2\" class=\"f letter\" data-act=\"speak\" data-say=\"").concat(gSay(voy), "\" style=\"").concat(pos(860, 195, 200, 220), "color:").concat(A.butter, ";font-size:").concat(voy.length > 1 ? 120 : 170, "px\">").concat(voy, "</div>\n        <div id=\"le\" class=\"big\" style=\"").concat(pos(1060, 230, 100), "font-size:130px;color:").concat(A.dim, "\">=</div>\n        <div class=\"abs qbox\" style=\"").concat(pos(1180, 210, 180, 190), "\"><div class=\"big\" style=\"").concat(pos(0, 10, 168), "font-size:130px\">?</div></div>"),
         opts: opts.map(function (s) {
           return {
             html: "<div class=\"t\" style=\"font-size:".concat(s.length > 3 ? 84 : fs, "px\">").concat(s, "</div>"),
-            say: s,
+            say: sylSay(s),
             good: s === good
           };
         }),
@@ -3719,7 +3884,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           return "Colle les lettres et lis-les ensemble, sans t'arrêter. Essaie encore !";
         },
         hint2: function hint2() {
-          return "Ça fait « ".concat(good, " ». Trouve « ").concat(good, " ».");
+          return "Ça fait ".concat(sylSay(good), ". Trouve ").concat(sylSay(good), ".");
         }
       };
     },
@@ -3757,7 +3922,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           return "Écoute encore : ".concat(good, ". Lis chaque mot doucement. Essaie encore !");
         },
         hint2: function hint2() {
-          return "Le mot ".concat(good, " commence par la lettre ").concat(good.charAt(0), ". Trouve-le !");
+          return "Le mot ".concat(good, " commence par le son ").concat(sonSay(firstSon(good)), ". Trouve-le !");
         }
       };
     },
@@ -4774,6 +4939,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">").concat(title || 'Pour les parents', "</div>\n    <div class=\"abs\" style=\"").concat(pos(200, 250, 1200), "text-align:center;font-size:90px;font-weight:600;color:").concat(A.butter, "\">").concat(a, " × ").concat(b, " = ?</div>\n    ").concat(opts.map(function (v, i) {
       return "<div class=\"f btn lilac\" data-act=\"ans\" data-arg=\"".concat(v, "\" data-say=\"").concat(v, "\" style=\"").concat(pos(170 + i * 330, 560, 290), "text-align:center\">").concat(v, "</div>");
     }).join('')), {
+      horsJeu: 1,
       back: onBack,
       actions: {
         back: onBack,
@@ -4825,6 +4991,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Remettre à zéro</div>\n    <div class=\"abs small\" style=\"").concat(pos(190, 140, 1300), "font-size:34px;color:").concat(A.muted, "\">Qu’est-ce qu’on efface ").concat(who, " ?</div>\n    ").concat(C.map(function (c, i) {
       return "<div class=\"f tile rst\" data-act=\"pick\" data-arg=\"".concat(i, "\" data-say=\"").concat(c[1], "\" style=\"").concat(pos(140 + i * 460, 280, 400, 360), "border-color:").concat(c[3], "\">\n      <div class=\"rglab\" style=\"top:90px;color:").concat(c[3], ";font-size:58px\">").concat(c[1], "</div><div class=\"rgsub\">").concat(c[2], "</div></div>");
     }).join('')), {
+      horsJeu: 1,
       focus: '.rst',
       back,
       actions: {
@@ -4841,6 +5008,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return screenReset(tab);
     };
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Sûr ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">On efface : <b style=\"color:").concat(c[3], "\">").concat(c[1].toLowerCase(), "</b> (").concat(c[2].toLowerCase(), ").<br>").concat(profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.', "</div>\n    <div class=\"f btn ghost\" data-act=\"back\" data-say=\"Non\" style=\"").concat(pos(250, 620, 520), "\">Non</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Oui, effacer\" style=\"").concat(pos(830, 620, 520), "\">Oui, effacer</div>"), {
+      horsJeu: 1,
       focus: '[data-act=back]',
       back,
       actions: {
@@ -4863,6 +5031,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Réglages</div>\n    ").concat(T.map(function (t, i) {
       return "<div class=\"f tile rgt\" data-act=\"".concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(110 + i * 355, 250, 310, 420), "border-color:").concat(t[3], ";\">").concat(t[2], "<div class=\"rglab\" style=\"color:").concat(t[3], "\">").concat(t[1], "</div></div>");
     }).join(''), "\n    <div class=\"abs small\" style=\"").concat(pos(0, 760, 1600), "text-align:center;font-size:32px;color:").concat(A.muted, "\">Pour les grands</div>"), {
+      horsJeu: 1,
       focus: '.rgt',
       back: screenWake,
       actions: {
@@ -4895,6 +5064,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var head = "<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Appareils</div>");
     var back = screenReglages;
     if (!SYNC_ON()) return show("".concat(head, "<div class=\"abs devtxt\" style=\"").concat(pos(200, 300, 1200), "\">La sauvegarde partagée n’est pas encore branchée dans cette version.</div>"), {
+      horsJeu: 1,
       back,
       actions: {
         back
@@ -4902,6 +5072,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     });
     if (code) {
       show("".concat(head, "\n      <div class=\"abs devtxt\" style=\"").concat(pos(200, 190, 1200), "\">Cet appareil partage la progression de ").concat(nm, ".<br>Sur la télé ou l’iPad, dans Suivi &gt; Appareils, entre ce code :</div>\n      <div class=\"abs devcode\" style=\"").concat(pos(200, 350, 1200), "\">").concat(fmtCode(code), "</div>\n      <div id=\"devst\" class=\"abs devtxt small\" style=\"").concat(pos(200, 520, 1200), "\">").concat(msg || syncTxt(), "</div>\n      <div class=\"f btn mint\" data-act=\"now\" data-say=\"Synchroniser maintenant\" style=\"").concat(pos(250, 660, 520), "\">Synchroniser</div>\n      <div class=\"f btn ghost\" data-act=\"quit\" data-say=\"Délier cet appareil\" style=\"").concat(pos(830, 660, 520), "\">Délier</div>"), {
+        horsJeu: 1,
         back,
         actions: {
           back,
@@ -4921,6 +5092,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return;
     }
     show("".concat(head, "\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 200, 1200), "\">Partage la progression de ").concat(nm, " entre la télé et l’iPad : cartes, chemin, étoiles, leçons.<br>Le profil Admin reste sur chaque appareil.</div>\n    <div id=\"devst\" class=\"abs devtxt small\" style=\"").concat(pos(200, 420, 1200), "\">").concat(msg || 'Sur le premier appareil, crée le code. Sur les autres, entre-le. Rien de ce qui est déjà gagné ne se perd.', "</div>\n    <div class=\"f btn mint\" data-act=\"create\" data-say=\"Créer un code famille\" style=\"").concat(pos(200, 600, 580), "\">Créer un code</div>\n    <div class=\"f btn lilac\" data-act=\"join\" data-say=\"J’ai déjà un code\" style=\"").concat(pos(820, 600, 580), "\">J’ai un code</div>"), {
+      horsJeu: 1,
       back,
       actions: {
         back,
@@ -4946,6 +5118,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function screenLeave(tab) {
     hush();
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Délier cet appareil ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">La progression reste sur cet appareil, mais ne sera plus partagée.<br>Tu pourras le relier plus tard avec le même code.</div>\n    <div class=\"f btn ghost\" data-act=\"back\" data-say=\"Annuler\" style=\"").concat(pos(250, 560, 520), "\">Annuler</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Délier\" style=\"").concat(pos(830, 560, 520), "\">Délier</div>"), {
+      horsJeu: 1,
       back: function back() {
         return screenAppareils(tab);
       },
@@ -4981,6 +5154,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return "<div class=\"f btn key ".concat(cls, "\" data-act=\"k\" data-arg=\"").concat(k, "\" data-say=\"").concat(s, "\" style=\"").concat(pos(kx(i), ky(i), 150, 110), "\">").concat(lab, "</div>");
     }).join('');
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Code famille</div>\n    <div class=\"abs kslots\" style=\"").concat(pos(200, 170, 1200), "\">").concat(slots, "</div>\n    <div id=\"devst\" class=\"abs devtxt small\" style=\"").concat(pos(1100, 320, 440), "text-align:left\">").concat(msg || 'Le code est affiché sur l’autre appareil, dans Suivi &gt; Appareils.', "</div>").concat(kb), {
+      horsJeu: 1,
       focus: "[data-arg=\"".concat(typed.length >= 9 ? 'ok' : '1', "\"]"),
       back: function back() {
         return screenAppareils(tab);
@@ -5047,9 +5221,32 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       fr = (store.fragile || {})[id];
     return (t && t.n ? "".concat(t.n, " réussi").concat(t.n > 1 ? 's' : '', " · ").concat(Math.round(t.ok * 100 / t.n), " % réussis sans aide") : 'pas encore travaillée') + (fr != null ? " · <b style=\"color:".concat(A.lilac, "\">revient en révision (").concat(fr, "/").concat(FRAG_OK, ")</b>") : '');
   };
-  function screenSuivi(tab) {
+  var suiviTabs = function suiviTabs(tab) {
+    return [['lect', 'Lecture', A.mint], ['calc', 'Calcul', A.peach], ['temps', 'Temps', A.lilac]].map(function (t, i) {
+      return "<div class=\"f tab".concat(t[0] === tab ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(380 + i * 220, 52, 200, 84), "line-height:84px;font-size:38px;").concat(t[0] === tab ? "background:".concat(t[2], ";") : "color:".concat(t[2], ";"), "\">").concat(t[1], "</div>");
+    }).join('');
+  };
+  var suiviBtns = function suiviBtns() {
+    return "<div class=\"f sprof\" data-act=\"reset\" data-say=\"Remettre à zéro\" style=\"".concat(pos(1243, 766, 300, 56), "\">Remettre à zéro</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>");
+  };
+  var suiviProf = function suiviProf(tab) {
+    if (profil === 'admin') {
+      setProfil('main');
+      sfx.pop();
+      screenSuivi(tab);
+      say("Retour au profil de ".concat(mainName(), "."));
+    } else screenGate(function () {
+      setProfil('admin');
+      screenSuivi(tab);
+      say('Profil Admin.');
+    }, function () {
+      return screenSuivi(tab);
+    });
+  };
+  function screenSuivi(tab, arg) {
     hush();
     tab = tab || 'lect';
+    if (tab === 'temps') return screenTemps(arg);
     var isL = tab === 'lect';
     var L = isL ? lecon() : leconMath(),
       items = isL ? LECONS : MATHS;
@@ -5076,10 +5273,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       }
       return h;
     }).join('');
-    var tabs = [['lect', 'Lecture', A.mint], ['calc', 'Calcul', A.peach]].map(function (t, i) {
-      return "<div class=\"f tab".concat(t[0] === tab ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(400 + i * 250, 52, 230, 84), "line-height:84px;font-size:38px;").concat(t[0] === tab ? "background:".concat(t[2], ";") : "color:".concat(t[2], ";"), "\">").concat(t[1], "</div>");
-    }).join('');
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(940, 44, 620), "\"></div>\n    <div class=\"f sprof\" data-act=\"reset\" data-say=\"Remettre à zéro\" style=\"").concat(pos(1243, 766, 300, 56), "\">Remettre à zéro</div>\n    <div class=\"f sprof\" data-act=\"prof\" data-say=\"").concat(profil === 'admin' ? "Revenir au profil de ".concat(mainName()) : 'Profil Admin', "\" style=\"").concat(pos(1243, 834, 300, 56), "\">").concat(profil === 'admin' ? "Profil ".concat(mainName()) : 'Admin', "</div>\n    <div class=\"abs slegend\" style=\"").concat(pos(662, 724, 560), "\"><div class=\"lgc\"><b>Leçons</b><br><i class=\"lg vue\"></i>vues<br><i class=\"lg cours\"></i>en cours<br><i class=\"lg avenir\"></i>à venir</div><div class=\"lgc\"><b>Réussi sans aide</b><br><i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>80 % et plus<br><i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>de 50 à 79 %<br><i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 %<br><i class=\"sdot nul\"></i>pas encore travaillée</div></div>\n    ").concat(cols), {
+    var tabs = suiviTabs(tab);
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(tabs, "\n    <div id=\"sinfo\" class=\"abs sinfo\" style=\"").concat(pos(1070, 44, 490), "\"></div>\n    ").concat(suiviBtns(), "\n    <div class=\"abs slegend\" style=\"").concat(pos(662, 724, 560), "\"><div class=\"lgc\"><b>Leçons</b><br><i class=\"lg vue\"></i>vues<br><i class=\"lg cours\"></i>en cours<br><i class=\"lg avenir\"></i>à venir</div><div class=\"lgc\"><b>Réussi sans aide</b><br><i class=\"sdot\" style=\"background:").concat(A.mint, "\"></i>80 % et plus<br><i class=\"sdot\" style=\"background:").concat(A.butter, "\"></i>de 50 à 79 %<br><i class=\"sdot\" style=\"background:").concat(A.pink, "\"></i>moins de 50 %<br><i class=\"sdot nul\"></i>pas encore travaillée</div></div>\n    ").concat(cols), {
+      horsJeu: 1,
       focus: '.schip.cours',
       back: screenReglages,
       actions: {
@@ -5091,18 +5287,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           return screenReset(tab);
         },
         prof: function prof() {
-          if (profil === 'admin') {
-            setProfil('main');
-            sfx.pop();
-            screenSuivi(tab);
-            say("Retour au profil de ".concat(mainName(), "."));
-          } else screenGate(function () {
-            setProfil('admin');
-            screenSuivi(tab);
-            say('Profil Admin.');
-          }, function () {
-            return screenSuivi(tab);
-          });
+          return suiviProf(tab);
         },
         set: function set(id) {
           if (isL) {
@@ -5135,6 +5320,94 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       });
     });
     sinfoFn = info;
+  }
+  var MOIS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+  var JOURS = ['lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.', 'dim.'];
+  var fmtMin = function fmtMin(s) {
+    var m = Math.round((s || 0) / 60);
+    if (!s) return '0 min';
+    if (m < 1) return 'moins d’1 min';
+    return m < 60 ? "".concat(m, " min") : "".concat(Math.floor(m / 60), " h ").concat(p2(m % 60));
+  };
+  var sayMin = function sayMin(s) {
+    var m = Math.round((s || 0) / 60);
+    if (m < 1) return s ? 'moins d’une minute' : 'zéro minute';
+    var h = Math.floor(m / 60),
+      r = m % 60,
+      mm = function mm(n) {
+        return "".concat(n, " minute").concat(n > 1 ? 's' : '');
+      };
+    return h ? "".concat(h, " heure").concat(h > 1 ? 's' : '').concat(r ? ' ' + r : '') : mm(m);
+  };
+  var monday = function monday(d) {
+    return addDays(d, -((d.getDay() + 6) % 7));
+  };
+  function screenTemps(w) {
+    flushTemps();
+    w = +w || 0;
+    var t = store.temps || {},
+      today = new Date(),
+      tk = dayKey(today),
+      m0 = monday(today);
+    var days = function days(k) {
+      return [0, 1, 2, 3, 4, 5, 6].map(function (i) {
+        return addDays(addDays(m0, -7 * k), i);
+      });
+    };
+    var sum = function sum(k) {
+      return days(k).reduce(function (a, d) {
+        return a + (t[dayKey(d)] || 0);
+      }, 0);
+    };
+    var wk = days(w),
+      vals = wk.map(function (d) {
+        return t[dayKey(d)] || 0;
+      }),
+      top = Math.max(900, Math.max.apply(null, vals));
+    var played = vals.filter(function (v) {
+        return v >= 60;
+      }).length,
+      tot = sum(w);
+    var wName = function wName(k) {
+      return k === 0 ? 'Cette semaine' : k === 1 ? 'Semaine dernière' : "Semaine du ".concat(days(k)[0].getDate(), " ").concat(MOIS[days(k)[0].getMonth()]);
+    };
+    var bars = wk.map(function (d, i) {
+      var k = dayKey(d),
+        v = vals[i],
+        fut = k > tk,
+        h = v ? Math.max(8, Math.round(v * 330 / top)) : 0,
+        x = 70 + i * 136;
+      return "".concat(fut ? '' : "<div class=\"abs tval".concat(k === tk ? ' now' : '', "\" style=\"").concat(pos(x - 10, 700 - h - 52, 120), "\">").concat(v ? fmtMin(v).replace('moins d’1 min', '< 1 min') : '–', "</div>"), "\n      <div class=\"abs tbar").concat(k === tk ? ' now' : '', "\" style=\"").concat(pos(x + 18, 700 - h, 64, h), "\"></div>\n      <div class=\"abs tday").concat(k === tk ? ' now' : '').concat(fut ? ' fut' : '', "\" style=\"").concat(pos(x - 10, 716, 120), "\">").concat(JOURS[i], "<br><b>").concat(d.getDate(), "</b></div>");
+    }).join('');
+    var maxW = Math.max(900, Math.max.apply(null, [0, 1, 2, 3, 4, 5].map(sum)));
+    var rows = [0, 1, 2, 3, 4, 5].map(function (k) {
+      var s = sum(k);
+      return "<div class=\"f twk".concat(k === w ? ' on' : '', "\" data-act=\"wk\" data-arg=\"").concat(k, "\" data-say=\"").concat(wName(k), " : ").concat(sayMin(s), "\" style=\"").concat(pos(1100, 190 + k * 90, 443, 76), "\">\n      <span class=\"twn\">").concat(wName(k), "</span><span class=\"tws\">").concat(fmtMin(s), "</span><i class=\"twb\" style=\"width:").concat(Math.round(s * 395 / maxW), "px\"></i></div>");
+    }).join('');
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Suivi</div>").concat(suiviTabs('temps'), "\n    <div class=\"abs tbig\" style=\"").concat(pos(57, 175, 470), "\"><span>").concat(w ? wName(w) : 'Aujourd’hui', "</span><b>").concat(fmtMin(w ? tot : t[tk]), "</b></div>\n    <div class=\"abs tbig\" style=\"").concat(pos(530, 175, 470), "\"><span>").concat(w ? 'Par jour joué' : 'Cette semaine', "</span><b>").concat(w ? fmtMin(played ? tot / played : 0) : fmtMin(tot), "</b></div>\n    <div class=\"abs tline\" style=\"").concat(pos(57, 700, 960, 0), "\"></div>").concat(bars, "\n    <div class=\"abs sper\" style=\"").concat(pos(1100, 140, 443), "\">6 dernières semaines</div>").concat(rows, "\n    <div class=\"abs tnote\" style=\"").concat(pos(57, 820, 1000), "\">Compté pendant le jeu seulement : ni la veille, ni les Réglages, ni après 2 minutes sans toucher à rien.</div>\n    ").concat(suiviBtns()), {
+      horsJeu: 1,
+      focus: "[data-act=wk][data-arg=\"".concat(w, "\"]"),
+      back: screenReglages,
+      actions: {
+        back: screenReglages,
+        tab: function tab(x) {
+          return screenSuivi(x);
+        },
+        wk: function wk(k) {
+          sfx.pop();
+          screenTemps(k);
+        },
+        reset: function reset() {
+          return screenReset('temps');
+        },
+        prof: function prof() {
+          return suiviProf('temps');
+        }
+      }
+    });
+    if (!w) later(function () {
+      return say("Aujourd’hui : ".concat(sayMin(t[tk]), ". Cette semaine : ").concat(sayMin(tot), "."));
+    }, 300);
   }
   var sinfoFn = null;
   document.addEventListener('keyup', function () {
@@ -5582,6 +5855,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     show("<div class=\"layer\">".concat(roomSvg({
       sleep: true
     }), "</div><div class=\"layer vignette\"></div>\n    <div class=\"abs title\" style=\"left:520px;top:400px;color:").concat(A.lilac, "\">Bonne nuit ").concat(c.name, "</div>\n    <div class=\"abs small\" style=\"left:522px;top:490px;font-size:36px\">Merci").concat(NOM(), ", à demain !</div>\n    <div class=\"f btn ghost\" data-act=\"again\" style=\"").concat(pos(520, 600, 460), "font-size:40px\" data-say=\"Nouvelle séance\">Nouvelle séance</div>"), {
+      horsJeu: 1,
       actions: {
         again: function again() {
           return screenWake();
@@ -5631,6 +5905,44 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     dos: 'dans le dos',
     pieds: 'aux pieds'
   };
+  function renderSons() {
+    var b = $('board');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'board';
+      document.body.appendChild(b);
+    }
+    var PER = [0, 12, 22, 31, 40, LECONS.length],
+      seen = {};
+    var btn = function btn(txt, lab) {
+      return "<button class=\"sbtn\" data-dire=\"".concat(txt, "\">").concat(lab, "</button>");
+    };
+    var per = function per(k) {
+      return LECONS.slice(PER[k], PER[k + 1]).map(function (l) {
+        return l[1].filter(function (g) {
+          var f = !seen[g] || LSAY[l[0]] && LSAY[l[0]][0] === g;
+          seen[g] = 1;
+          return f;
+        }).map(function (g) {
+          var L = LSAY[l[0]] && LSAY[l[0]][0] === g ? l[0] : null;
+          return "<tr><td class=\"sg\">".concat(g, "</td><td>« ").concat(sonSay(g, L), " »</td><td>").concat(L ? LSAY[L][2] : REP[g], "</td><td>").concat(btn(sonSay(g, L), 'Son'), " ").concat(btn(gSay(g, L), 'Avec le mot'), "</td></tr>");
+        }).join('');
+      }).join('');
+    };
+    var syl = SV.map(function (v) {
+      return "<tr><td class=\"sg\">".concat(v, "</td><td>").concat(SC.map(function (c) {
+        return btn(sylSay(c + v), c + v);
+      }).join(' '), "</td></tr>");
+    }).join('');
+    b.innerHTML = "<header><h1>Planche des sons</h1><p>Ce que la voix dit pour chaque son de la méthode, dans l’ordre des leçons. Les consonnes se disent avec un petit « eu » (beu, et non bé) : une voix de synthèse ne sait pas dire une consonne seule. Touche un bouton pour écouter avec la voix de cet appareil (elle change entre l’iPad et la télé).</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a></header>\n    ".concat([0, 1, 2, 3, 4].map(function (k) {
+      return "<section><h2 style=\"color:".concat(A.mint, "\">Période ").concat(k + 1, "</h2><table class=\"stab\"><tr><th>Lettres</th><th>La voix dit</th><th>Mot-repère</th><th>Écouter</th></tr>").concat(per(k), "</table></section>");
+    }).join(''), "\n    <section><h2 style=\"color:").concat(A.butter, "\">Syllabes</h2><table class=\"stab\">").concat(syl, "</table></section>");
+    b.onclick = function (e) {
+      var t = e.target;
+      while (t && t !== b && !(t.getAttribute && t.getAttribute('data-dire'))) t = t.parentNode;
+      if (t && t !== b) say(t.getAttribute('data-dire'));
+    };
+  }
   function renderBoard() {
     var b = $('board');
     if (!b) {
@@ -5683,10 +5995,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }).join(''));
   }
   var route = function route() {
-    if (location.hash === '#planche' || location.hash === '#compagnons') {
+    if (location.hash === '#planche' || location.hash === '#compagnons' || location.hash === '#sons') {
       document.body.classList.add('boardmode');
       hush();
-      if (location.hash === '#planche') renderBoard();else renderComps();
+      if (location.hash === '#planche') renderBoard();else if (location.hash === '#sons') renderSons();else renderComps();
       var bd = $('board');
       if (bd) bd.scrollTop = 0;
     } else {
