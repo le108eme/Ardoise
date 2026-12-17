@@ -376,7 +376,7 @@ const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else 
 const jget = k => { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } };
 const famille = () => lsGet(KCODE);
 const sync = {busy:false, again:false, ok:0, err:'', t:null};
-const COUNTERS = {cards:1};
+const COUNTERS = {cards:1, temps:1};  /* temps : secondes de jeu par jour, additionnées entre appareils */
 const MAXES = {stars:1};
 const UNIONS = {seen:1, chests:1};
 const PERKEY = {adapt:1, fragile:1};
@@ -459,6 +459,25 @@ const syncNow = (cb, tries) => {
 };
 const syncSoon = ms => { if (!SYNC_ON() || !famille()) return; clearTimeout(sync.t); sync.t = setTimeout(() => syncNow(), ms == null ? 3000 : ms); };
 const save = () => { try { localStorage.setItem(SKEY(), JSON.stringify(store)); } catch (e) {} if (profil === 'main') syncSoon(); };
+/* --- Temps de jeu (pour le Suivi) : compté écran allumé, pendant le jeu seulement (pas les écrans des parents ni le dodo),
+   et plus après 2 minutes sans aucune touche. Rangé par jour dans store.temps (secondes), partagé par la synchro. --- */
+const IDLE = 120000, TICK = 5000;
+let horsJeu = false, lastTouch = Date.now(), tLast = Date.now(), tSec = 0;
+const p2 = n => (n < 10 ? '0' : '') + n;
+const dayKey = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const flushTemps = () => {
+  const s = Math.round(tSec); tSec = 0; if (s < 1 || !store) return;
+  const t = store.temps || (store.temps = {}), k = dayKey(new Date()), old = dayKey(addDays(new Date(), -120));
+  t[k] = (t[k] || 0) + s;
+  for (const j in t) if (j < old) delete t[j];
+  try { localStorage.setItem(SKEY(), JSON.stringify(store)); } catch (e) {}   /* partagé à la prochaine synchro, sans réseau à chaque fois */
+};
+['keydown', 'touchstart', 'mousedown'].forEach(e => document.addEventListener(e, () => { lastTouch = Date.now(); }, true));
+setInterval(() => { const now = Date.now(), dt = Math.min(Math.max(now - tLast, 0), TICK * 2); tLast = now;
+  if (!document.hidden && !horsJeu && now - lastTouch < IDLE) tSec += dt / 1000;
+  if (tSec >= 30) flushTemps(); }, TICK);
+document.addEventListener('visibilitychange', () => { tLast = Date.now(); if (document.hidden) flushTemps(); else lastTouch = Date.now(); });
 /* Code à 9 chiffres, tiré au hasard ; on vérifie qu'il est libre avant de le prendre. */
 const newCode = () => { let s = ''; const a = new Uint8Array(12); try { (window.crypto || window.msCrypto).getRandomValues(a); } catch (e) { for (let i=0;i<12;i++) a[i] = Math.floor(Math.random()*256); }
   for (let i=0; i<12 && s.length<9; i++) if (a[i] < 250) s += a[i] % 10; while (s.length < 9) s += Math.floor(Math.random()*10); return s[0]==='0' ? '1'+s.slice(1) : s; };
@@ -647,6 +666,7 @@ const saveName = () => { const i = document.getElementById('kidname'); if (i) { 
 document.addEventListener('input', saveName); document.addEventListener('change', saveName);
 const show = (html, opt) => {
   opt = opt || {}; timers.forEach(clearTimeout); timers=[]; busy=false; cur=null; armed=null; onSide=opt.side||null;
+  if (opt.horsJeu && !horsJeu) flushTemps(); horsJeu = !!opt.horsJeu;
   scr.className=''; scr.innerHTML = html; void scr.offsetWidth; scr.className='fade';
   actions = opt.actions || {}; onBack = opt.back || null;
   const first = (opt.focus && scr.querySelector(opt.focus)) || focusables()[0]; setFocus(first, true);
@@ -1472,7 +1492,7 @@ function screenGate(onOk, onBack, title) {
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">${title || 'Pour les parents'}</div>
     <div class="abs" style="${pos(200,250,1200)}text-align:center;font-size:90px;font-weight:600;color:${A.butter}">${a} × ${b} = ?</div>
     ${opts.map((v,i)=>`<div class="f btn lilac" data-act="ans" data-arg="${v}" data-say="${v}" style="${pos(170+i*330,560,290)}text-align:center">${v}</div>`).join('')}`,
-    {back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else onBack(); }}});
+    {horsJeu:1, back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else onBack(); }}});
 }
 /* --- Remettre à zéro (Suivi) : tout, la progression ou l'album. Profil de l'enfant : multiplication puis confirmation. --- */
 const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','stats','fragile','placed','snackDay'];
@@ -1491,7 +1511,7 @@ function screenReset(tab) {
     <div class="abs small" style="${pos(190,140,1300)}font-size:34px;color:${A.muted}">Qu’est-ce qu’on efface ${who} ?</div>
     ${C.map((c,i)=>`<div class="f tile rst" data-act="pick" data-arg="${i}" data-say="${c[1]}" style="${pos(140+i*460,280,400,360)}border-color:${c[3]}">
       <div class="rglab" style="top:90px;color:${c[3]};font-size:58px">${c[1]}</div><div class="rgsub">${c[2]}</div></div>`).join('')}`,
-    {focus:'.rst', back, actions:{back, pick:i=>confirm(C[+i])}});
+    {horsJeu:1, focus:'.rst', back, actions:{back, pick:i=>confirm(C[+i])}});
 }
 function screenConfirm(c, tab) {
   hush(); const back = () => screenReset(tab);
@@ -1499,7 +1519,7 @@ function screenConfirm(c, tab) {
     <div class="abs devtxt" style="${pos(200,260,1200)}">On efface : <b style="color:${c[3]}">${c[1].toLowerCase()}</b> (${c[2].toLowerCase()}).<br>${profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.'}</div>
     <div class="f btn ghost" data-act="back" data-say="Non" style="${pos(250,620,520)}">Non</div>
     <div class="f btn peach" data-act="ok" data-say="Oui, effacer" style="${pos(830,620,520)}">Oui, effacer</div>`,
-    {focus:'[data-act=back]', back, actions:{back, ok:()=>{ doReset(c[0]); sfx.pop(); if (c[0] === 'tout') screenWake(); else { screenSuivi(tab); say('C’est effacé.'); } }}});
+    {horsJeu:1, focus:'[data-act=back]', back, actions:{back, ok:()=>{ doReset(c[0]); sfx.pop(); if (c[0] === 'tout') screenWake(); else { screenSuivi(tab); say('C’est effacé.'); } }}});
 }
 /* --- Réglages (pour les grands) : compagnon, prénom, appareils, suivi --- */
 function screenReglages() {
@@ -1511,7 +1531,7 @@ function screenReglages() {
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Réglages</div>
     ${T.map((t,i)=>`<div class="f tile rgt" data-act="${t[0]}" data-say="${t[1]}" style="${pos(110+i*355,250,310,420)}border-color:${t[3]};">${t[2]}<div class="rglab" style="color:${t[3]}">${t[1]}</div></div>`).join('')}
     <div class="abs small" style="${pos(0,760,1600)}text-align:center;font-size:32px;color:${A.muted}">Pour les grands</div>`,
-    {focus:'.rgt', back:screenWake, actions:{back:screenWake, comp:()=>screenChoose(false, screenReglages),
+    {horsJeu:1, focus:'.rgt', back:screenWake, actions:{back:screenWake, comp:()=>screenChoose(false, screenReglages),
       kid:()=>screenName(screenReglages, screenReglages), dev:()=>screenAppareils(), suivi:()=>screenSuivi()}});
   later(()=>say('Réglages.'), 300);
 }
@@ -1522,7 +1542,7 @@ function screenAppareils(tab, msg) {
   hush(); const code = famille(), nm = mainName();
   const head = `<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Appareils</div>`;
   const back = screenReglages;
-  if (!SYNC_ON()) return show(`${head}<div class="abs devtxt" style="${pos(200,300,1200)}">La sauvegarde partagée n’est pas encore branchée dans cette version.</div>`, {back, actions:{back}});
+  if (!SYNC_ON()) return show(`${head}<div class="abs devtxt" style="${pos(200,300,1200)}">La sauvegarde partagée n’est pas encore branchée dans cette version.</div>`, {horsJeu:1, back, actions:{back}});
   if (code) {
     show(`${head}
       <div class="abs devtxt" style="${pos(200,190,1200)}">Cet appareil partage la progression de ${nm}.<br>Sur la télé ou l’iPad, dans Suivi &gt; Appareils, entre ce code :</div>
@@ -1530,7 +1550,7 @@ function screenAppareils(tab, msg) {
       <div id="devst" class="abs devtxt small" style="${pos(200,520,1200)}">${msg || syncTxt()}</div>
       <div class="f btn mint" data-act="now" data-say="Synchroniser maintenant" style="${pos(250,660,520)}">Synchroniser</div>
       <div class="f btn ghost" data-act="quit" data-say="Délier cet appareil" style="${pos(830,660,520)}">Délier</div>`,
-      {back, actions:{back,
+      {horsJeu:1, back, actions:{back,
         now:()=>{ const st=$('devst'); if (st) st.textContent='Synchronisation…'; syncNow(e=>{ if ($('devst')) $('devst').textContent = e==='net' ? 'Pas de connexion. Vérifie le wifi et réessaie.' : syncTxt(); }); },
         quit:()=>screenLeave(tab)}});
     say(`Code famille : ${code.split('').join(' ')}`);
@@ -1541,7 +1561,7 @@ function screenAppareils(tab, msg) {
     <div id="devst" class="abs devtxt small" style="${pos(200,420,1200)}">${msg || 'Sur le premier appareil, crée le code. Sur les autres, entre-le. Rien de ce qui est déjà gagné ne se perd.'}</div>
     <div class="f btn mint" data-act="create" data-say="Créer un code famille" style="${pos(200,600,580)}">Créer un code</div>
     <div class="f btn lilac" data-act="join" data-say="J’ai déjà un code" style="${pos(820,600,580)}">J’ai un code</div>`,
-    {back, actions:{back,
+    {horsJeu:1, back, actions:{back,
       create:()=>{ if (busy) return; busy = true; const st=$('devst'); if (st) st.textContent='Création du code…';
         createFamily((e)=>{ busy = false; if (e) screenAppareils(tab, 'Pas de connexion. Vérifie le wifi et réessaie.'); else { sfx.gift(); screenAppareils(tab); } }); },
       join:()=>screenKeypad(tab, '')}});
@@ -1552,7 +1572,7 @@ function screenLeave(tab) {
     <div class="abs devtxt" style="${pos(200,260,1200)}">La progression reste sur cet appareil, mais ne sera plus partagée.<br>Tu pourras le relier plus tard avec le même code.</div>
     <div class="f btn ghost" data-act="back" data-say="Annuler" style="${pos(250,560,520)}">Annuler</div>
     <div class="f btn peach" data-act="ok" data-say="Délier" style="${pos(830,560,520)}">Délier</div>`,
-    {back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), ok:()=>{ leaveFamily(); sfx.pop(); screenAppareils(tab); }}});
+    {horsJeu:1, back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), ok:()=>{ leaveFamily(); sfx.pop(); screenAppareils(tab); }}});
 }
 /* Pavé de chiffres : flèches + OK à la télécommande, doigt sur l'iPad. */
 function screenKeypad(tab, typed, msg) {
@@ -1566,7 +1586,7 @@ function screenKeypad(tab, typed, msg) {
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Code famille</div>
     <div class="abs kslots" style="${pos(200,170,1200)}">${slots}</div>
     <div id="devst" class="abs devtxt small" style="${pos(1100,320,440)}text-align:left">${msg || 'Le code est affiché sur l’autre appareil, dans Suivi &gt; Appareils.'}</div>${kb}`,
-    {focus:`[data-arg="${typed.length>=9?'ok':'1'}"]`, back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), k:k=>{
+    {horsJeu:1, focus:`[data-arg="${typed.length>=9?'ok':'1'}"]`, back:()=>screenAppareils(tab), actions:{back:()=>screenAppareils(tab), k:k=>{
       if (busy) return;
       if (k==='del') { typed = typed.slice(0,-1); return paint(); }
       if (k==='ok') { if (typed.length < 9) { say('Il faut 9 chiffres.'); return; }
@@ -1582,8 +1602,12 @@ function screenKeypad(tab, typed, msg) {
 const SVAR = {'s-z':'z','c-k':'k','c-s':'s','g-j':'j','e-è':'è','ti':'si'};
 const PERIODES = [[0,11],[12,21],[22,30],[31,39],[40,47]];
 const stTxt = id => { const t = (store.stats||{})[id], fr = (store.fragile||{})[id]; return (t && t.n ? `${t.n} réussi${t.n>1?'s':''} · ${Math.round(t.ok*100/t.n)} % réussis sans aide` : 'pas encore travaillée') + (fr!=null ? ` · <b style="color:${A.lilac}">revient en révision (${fr}/${FRAG_OK})</b>` : ''); };
-function screenSuivi(tab) {
-  hush(); tab = tab || 'lect'; const isL = tab === 'lect';
+const suiviTabs = tab => [['lect','Lecture',A.mint],['calc','Calcul',A.peach],['temps','Temps',A.lilac]].map((t,i)=>`<div class="f tab${t[0]===tab?' on':''}" data-act="tab" data-arg="${t[0]}" data-say="${t[1]}" style="${pos(380+i*220,52,200,84)}line-height:84px;font-size:38px;${t[0]===tab?`background:${t[2]};`:`color:${t[2]};`}">${t[1]}</div>`).join('');
+const suiviBtns = () => `<div class="f sprof" data-act="reset" data-say="Remettre à zéro" style="${pos(1243,766,300,56)}">Remettre à zéro</div>
+    <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>`;
+const suiviProf = tab => { if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(()=>{ setProfil('admin'); screenSuivi(tab); say('Profil Admin.'); }, ()=>screenSuivi(tab)); };
+function screenSuivi(tab, arg) {
+  hush(); tab = tab || 'lect'; if (tab === 'temps') return screenTemps(arg); const isL = tab === 'lect';
   const L = isL ? lecon() : leconMath(), items = isL ? LECONS : MATHS;
   const per = isL ? PERIODES : [1,2,3,4,5].map(k=>{ const ids = MATHS.map((m,i)=>m[1]===k?i:-1).filter(i=>i>=0); return [ids[0], ids[ids.length-1]]; });
   const label = l => isL ? (l[0]==='ccv'?'CCV':l[1].join(' ')) + (SVAR[l[0]]?` <small>→ ${SVAR[l[0]]}</small>`:'') : l[2];
@@ -1593,15 +1617,14 @@ function screenSuivi(tab) {
       h += `<div class="f schip ${st}" data-act="set" data-arg="${l[0]}" data-say="${isL?l[1].join(' '):l[3]}" style="${pos(57+k*300,220+row*55,286,48)}">
         <span class="sg">${label(l)}</span>${pct>=0?`<i class="sdot" style="background:${pct>=80?A.mint:pct>=50?A.butter:A.pink}"></i>`:st!=='avenir'?'<i class="sdot nul"></i>':''}</div>`; }
     return h; }).join('');
-  const tabs = [['lect','Lecture',A.mint],['calc','Calcul',A.peach]].map((t,i)=>`<div class="f tab${t[0]===tab?' on':''}" data-act="tab" data-arg="${t[0]}" data-say="${t[1]}" style="${pos(400+i*250,52,230,84)}line-height:84px;font-size:38px;${t[0]===tab?`background:${t[2]};`:`color:${t[2]};`}">${t[1]}</div>`).join('');
+  const tabs = suiviTabs(tab);
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
-    <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
-    <div class="f sprof" data-act="reset" data-say="Remettre à zéro" style="${pos(1243,766,300,56)}">Remettre à zéro</div>
-    <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
+    <div id="sinfo" class="abs sinfo" style="${pos(1070,44,490)}"></div>
+    ${suiviBtns()}
     <div class="abs slegend" style="${pos(662,724,560)}"><div class="lgc"><b>Leçons</b><br><i class="lg vue"></i>vues<br><i class="lg cours"></i>en cours<br><i class="lg avenir"></i>à venir</div><div class="lgc"><b>Réussi sans aide</b><br><i class="sdot" style="background:${A.mint}"></i>80 % et plus<br><i class="sdot" style="background:${A.butter}"></i>de 50 à 79 %<br><i class="sdot" style="background:${A.pink}"></i>moins de 50 %<br><i class="sdot nul"></i>pas encore travaillée</div></div>
-    ${cols}`, {focus:'.schip.cours', back:screenReglages, actions:{back:screenReglages, tab:t=>screenSuivi(t), reset:()=>screenReset(tab),
-      prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(()=>{ setProfil('admin'); screenSuivi(tab); say('Profil Admin.'); }, ()=>screenSuivi(tab)); },
+    ${cols}`, {horsJeu:1, focus:'.schip.cours', back:screenReglages, actions:{back:screenReglages, tab:t=>screenSuivi(t), reset:()=>screenReset(tab),
+      prof:()=>suiviProf(tab),
       set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
@@ -1610,6 +1633,40 @@ function screenSuivi(tab) {
   const cur0 = scr.querySelector('.schip.cours'); if (cur0) info(cur0);
   all('.schip').forEach(el=>{ el.addEventListener('mouseenter', ()=>info(el)); });
   sinfoFn = info;
+}
+/* Temps : la semaine choisie jour par jour, et les 6 dernières semaines. Rien de tout ça n'est montré à l'enfant. */
+const MOIS = ['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const JOURS = ['lun.','mar.','mer.','jeu.','ven.','sam.','dim.'];
+const fmtMin = s => { const m = Math.round((s||0) / 60); if (!s) return '0 min'; if (m < 1) return 'moins d’1 min'; return m < 60 ? `${m} min` : `${Math.floor(m/60)} h ${p2(m%60)}`; };
+const sayMin = s => { const m = Math.round((s||0) / 60); if (m < 1) return s ? 'moins d’une minute' : 'zéro minute';
+  const h = Math.floor(m/60), r = m%60, mm = n => `${n} minute${n>1?'s':''}`; return h ? `${h} heure${h>1?'s':''}${r?' '+r:''}` : mm(m); };
+const monday = d => addDays(d, -((d.getDay() + 6) % 7));
+function screenTemps(w) {
+  flushTemps(); w = +w || 0;
+  const t = store.temps || {}, today = new Date(), tk = dayKey(today), m0 = monday(today);
+  const days = k => [0,1,2,3,4,5,6].map(i => addDays(addDays(m0, -7*k), i));
+  const sum = k => days(k).reduce((a, d) => a + (t[dayKey(d)] || 0), 0);
+  const wk = days(w), vals = wk.map(d => t[dayKey(d)] || 0), top = Math.max(900, Math.max.apply(null, vals));
+  const played = vals.filter(v => v >= 60).length, tot = sum(w);
+  const wName = k => k === 0 ? 'Cette semaine' : k === 1 ? 'Semaine dernière' : `Semaine du ${days(k)[0].getDate()} ${MOIS[days(k)[0].getMonth()]}`;
+  const bars = wk.map((d, i) => { const k = dayKey(d), v = vals[i], fut = k > tk, h = v ? Math.max(8, Math.round(v * 330 / top)) : 0, x = 70 + i*136;
+    return `${fut ? '' : `<div class="abs tval${k===tk?' now':''}" style="${pos(x-10,700-h-52,120)}">${v ? fmtMin(v).replace('moins d’1 min','< 1 min') : '–'}</div>`}
+      <div class="abs tbar${k===tk?' now':''}" style="${pos(x+18,700-h,64,h)}"></div>
+      <div class="abs tday${k===tk?' now':''}${fut?' fut':''}" style="${pos(x-10,716,120)}">${JOURS[i]}<br><b>${d.getDate()}</b></div>`; }).join('');
+  const maxW = Math.max(900, Math.max.apply(null, [0,1,2,3,4,5].map(sum)));
+  const rows = [0,1,2,3,4,5].map(k => { const s = sum(k);
+    return `<div class="f twk${k===w?' on':''}" data-act="wk" data-arg="${k}" data-say="${wName(k)} : ${sayMin(s)}" style="${pos(1100,190+k*90,443,76)}">
+      <span class="twn">${wName(k)}</span><span class="tws">${fmtMin(s)}</span><i class="twb" style="width:${Math.round(s*395/maxW)}px"></i></div>`; }).join('');
+  show(`<div class="layer bgex"></div>${backBtn()}
+    <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${suiviTabs('temps')}
+    <div class="abs tbig" style="${pos(57,175,470)}"><span>${w ? wName(w) : 'Aujourd’hui'}</span><b>${fmtMin(w ? tot : t[tk])}</b></div>
+    <div class="abs tbig" style="${pos(530,175,470)}"><span>${w ? 'Par jour joué' : 'Cette semaine'}</span><b>${w ? fmtMin(played ? tot/played : 0) : fmtMin(tot)}</b></div>
+    <div class="abs tline" style="${pos(57,700,960,0)}"></div>${bars}
+    <div class="abs sper" style="${pos(1100,140,443)}">6 dernières semaines</div>${rows}
+    <div class="abs tnote" style="${pos(57,820,1000)}">Compté pendant le jeu seulement : ni la veille, ni les Réglages, ni après 2 minutes sans toucher à rien.</div>
+    ${suiviBtns()}`, {horsJeu:1, focus:`[data-act=wk][data-arg="${w}"]`, back:screenReglages, actions:{back:screenReglages, tab:x=>screenSuivi(x),
+      wk:k=>{ sfx.pop(); screenTemps(k); }, reset:()=>screenReset('temps'), prof:()=>suiviProf('temps')}});
+  if (!w) later(()=>say(`Aujourd’hui : ${sayMin(t[tk])}. Cette semaine : ${sayMin(tot)}.`), 300);
 }
 let sinfoFn = null;
 document.addEventListener('keyup', ()=>{ const c = $('sinfo') && scr.querySelector('.schip.focus'); if (c && sinfoFn) sinfoFn(c); });
@@ -1784,7 +1841,7 @@ function screenSleep() {
     <div class="abs title" style="left:520px;top:400px;color:${A.lilac}">Bonne nuit ${c.name}</div>
     <div class="abs small" style="left:522px;top:490px;font-size:36px">Merci${NOM()}, à demain !</div>
     <div class="f btn ghost" data-act="again" style="${pos(520,600,460)}font-size:40px" data-say="Nouvelle séance">Nouvelle séance</div>`,
-    {actions:{again:()=>screenWake()}});
+    {horsJeu:1, actions:{again:()=>screenWake()}});
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
