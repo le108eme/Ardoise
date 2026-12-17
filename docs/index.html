@@ -2282,6 +2282,17 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     set('clk-h', a[0]);
     set('clk-m', a[1]);
   }, 10000);
+  var BED_FRAME = function BED_FRAME() {
+    return "<ellipse cx=\"1320\" cy=\"728\" rx=\"250\" ry=\"22\" fill=\"#000\" opacity=\".45\"/>\n    <rect x=\"1100\" y=\"560\" width=\"440\" height=\"160\" rx=\"40\" fill=\"".concat(F('#7d5440'), "\"/><rect x=\"1480\" y=\"400\" width=\"66\" height=\"320\" rx=\"33\" fill=\"").concat(F('#9c6b50'), "\"/>\n    <rect x=\"1110\" y=\"520\" width=\"420\" height=\"64\" rx=\"32\" fill=\"").concat(F('#f6f1ea'), "\"/>\n    <rect x=\"1378\" y=\"462\" width=\"136\" height=\"74\" rx=\"37\" fill=\"").concat(F('#fff1e6'), "\"/>");
+  };
+  var bedSleep = function bedSleep(id, worn) {
+    var c = COMP[id];
+    return "<path d=\"M1110 566 H1318 Q1372 528 1436 534 Q1480 540 1480 584 V660 Q1480 690 1450 690 H1140 Q1110 690 1110 660Z\" fill=\"".concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
+      return "<circle cx=\"".concat(1160 + i * 55, "\" cy=\"").concat(606 + i % 2 * 38, "\" r=\"7\" fill=\"#fff\" opacity=\".35\"/>");
+    }).join(''), "\n    <path d=\"M1330 566 Q1372 530 1436 536\" stroke=\"#fff\" stroke-opacity=\".25\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"1388\" cy=\"556\" rx=\"24\" ry=\"13\" transform=\"rotate(-18 1388 556)\" fill=\"").concat(F(c.arm), "\"/>\n    <g transform=\"translate(1444 486) scale(1.4) rotate(-8) translate(-50 -50)\">").concat(headOf(id, 'sleep', (worn || []).filter(function (a) {
+      return SLOT[a] === 'tete' || SLOT[a] === 'oreille';
+    })), "</g>");
+  };
   var roomSvg = function roomSvg(o) {
     o = o || {};
     var sleep = !!o.sleep,
@@ -2292,7 +2303,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var lamp = deco('lampe') || deco('champignon');
     var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M150 390 L470 390 L690 640 L-10 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
       return "<path d=\"M".concat(i * 260 - 40, " 640 L").concat(i * 310 - 230, " 900\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\"3\"/>");
-    }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    ").concat(lamp ? "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>" : '', "\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    <ellipse cx=\"1320\" cy=\"728\" rx=\"250\" ry=\"22\" fill=\"#000\" opacity=\".45\"/>\n    <rect x=\"1100\" y=\"560\" width=\"440\" height=\"160\" rx=\"40\" fill=\"").concat(F('#7d5440'), "\"/><rect x=\"1480\" y=\"400\" width=\"66\" height=\"320\" rx=\"33\" fill=\"").concat(F('#9c6b50'), "\"/>\n    <rect x=\"1110\" y=\"520\" width=\"420\" height=\"64\" rx=\"32\" fill=\"").concat(F('#f6f1ea'), "\"/>\n    <rect x=\"1378\" y=\"462\" width=\"136\" height=\"74\" rx=\"37\" fill=\"").concat(F('#fff1e6'), "\"/>\n    ").concat(o.noClock ? '' : clockSvg());
+    }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    ").concat(lamp ? "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>" : '', "\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    ").concat(BED_FRAME(), "\n    ").concat(o.noClock ? '' : clockSvg());
     if (deco('ciel')) back += starrySky();
     if (deco('aurore')) back += auroraRoom();
     GIFT_IDS.forEach(function (id) {
@@ -2303,14 +2314,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     });
     if (deco('guirlande')) back += guirlandeRoom();
     var bed = '';
-    if (sleep) {
-      var c = COMP[cid()];
-      bed += "<path d=\"M1110 566 H1318 Q1372 528 1436 534 Q1480 540 1480 584 V660 Q1480 690 1450 690 H1140 Q1110 690 1110 660Z\" fill=\"".concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
-        return "<circle cx=\"".concat(1160 + i * 55, "\" cy=\"").concat(606 + i % 2 * 38, "\" r=\"7\" fill=\"#fff\" opacity=\".35\"/>");
-      }).join(''), "\n    <path d=\"M1330 566 Q1372 530 1436 536\" stroke=\"#fff\" stroke-opacity=\".25\" stroke-width=\"6\" fill=\"none\" stroke-linecap=\"round\"/>\n    <ellipse cx=\"1388\" cy=\"556\" rx=\"24\" ry=\"13\" transform=\"rotate(-18 1388 556)\" fill=\"").concat(F(c.arm), "\"/>\n    <g transform=\"translate(1444 486) scale(1.4) rotate(-8) translate(-50 -50)\">").concat(headOf(cid(), 'sleep', store.worn.filter(function (a) {
-        return SLOT[a] === 'tete' || SLOT[a] === 'oreille';
-      })), "</g>");
-    } else {
+    if (sleep) bed += bedSleep(cid(), store.worn);else {
       bed += "<path d=\"M1110 548 H1440 Q1468 548 1468 578 V660 Q1468 690 1440 690 H1140 Q1110 690 1110 660Z\" fill=\"".concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
         return "<circle cx=\"".concat(1160 + i * 55, "\" cy=\"").concat(600 + i % 2 * 40, "\" r=\"7\" fill=\"#fff\" opacity=\".35\"/>");
       }).join(''));
@@ -2704,7 +2708,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var cardFace = function cardFace(id, small) {
     var G = GIFTS[id],
       r = G.r;
-    return "<div class=\"face\"><div class=\"art\"><div class=\"glowbg\"></div>".concat(giftSvg(id), "</div><div class=\"cname\" style=\"font-size:").concat(G.name.length > 10 ? small ? 22 : 30 : small ? 30 : 40, "px\">").concat(G.name, "</div>\n    ").concat(small ? '' : "<div class=\"rar\">".concat(RAR[r].label, "</div>"), "<div class=\"gems\">").concat(gems(r), "</div>").concat(GIFTS[id].type === 'miam' ? "<div class=\"dup".concat(stock(id) ? '' : ' empty', "\">").concat(stock(id), "</div>") : stock(id) > 1 && !small ? "<div class=\"dup\">×".concat(stock(id), "</div>") : '', "</div>");
+    return "<div class=\"face\"><div class=\"art\"><div class=\"glowbg\"></div>".concat(giftSvg(id), "</div><div class=\"cname\" style=\"font-size:").concat(G.name.length > 14 ? small ? 19 : 26 : G.name.length > 10 ? small ? 22 : 30 : small ? 30 : 40, "px\">").concat(G.name, "</div>\n    ").concat(small ? '' : "<div class=\"rar\">".concat(RAR[r].label, "</div>"), "<div class=\"gems\">").concat(gems(r), "</div>").concat(GIFTS[id].type === 'miam' ? "<div class=\"dup".concat(stock(id) ? '' : ' empty', "\">").concat(stock(id), "</div>") : stock(id) > 1 && !small ? "<div class=\"dup\">×".concat(stock(id), "</div>") : '', "</div>");
   };
   var cardBack = function cardBack() {
     return "<div class=\"back\"><div class=\"emb\">".concat(compSvg(cid(), 'happy', 'up', []), "</div></div>");
@@ -5563,7 +5567,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       var c = COMP[id];
       return "<section class=\"crow\"><h2 style=\"color:".concat(A.peach, "\">").concat(c.name, " <small>").concat(c.art.replace(c.name + ' ', ''), " · ").concat(COLOR_NAMES[id], "</small></h2>\n      <div class=\"bgrid\">").concat(POSES.map(function (p) {
         return "<div class=\"pitem\"><div class=\"pfig\">".concat(compSvg(id, p[0], p[1], p[3]), "</div><p>").concat(p[2], "</p></div>");
-      }).join(''), "\n      <div class=\"pitem\"><div class=\"pfig bedfig\"><svg viewBox=\"0 0 160 154\" xmlns=\"http://www.w3.org/2000/svg\"><rect x=\"6\" y=\"96\" width=\"150\" height=\"44\" rx=\"20\" fill=\"").concat(F('#7d5440'), "\"/><rect x=\"96\" y=\"70\" width=\"56\" height=\"34\" rx=\"17\" fill=\"").concat(F('#fff1e6'), "\"/>").concat(g(84, 22, .78, headOf(id, 'sleep', [])), "<path d=\"M10 92 H112 Q124 92 124 104 V124 Q124 134 112 134 H22 Q10 134 10 122Z\" fill=\"").concat(F(A.lilac), "\"/></svg></div><p>Endormi au lit</p></div></div></section>");
+      }).join(''), "\n      <div class=\"pitem\"><div class=\"pfig bedfig\"><svg viewBox=\"1080 330 490 420\" xmlns=\"http://www.w3.org/2000/svg\">").concat(BED_FRAME()).concat(bedSleep(id, [])).concat(zz(1300, 440, A.lilac, 1), "</svg></div><p>Endormi au lit</p></div></div></section>");
     }).join(''));
   }
   var route = function route() {

@@ -506,6 +506,18 @@ const clockSvg = () => { const [cx,cy,r]=CLK, a=clkAngles();
     <circle cx="${cx}" cy="${cy}" r="6" fill="${A.peach}"/></g>`; };
 setInterval(()=>{ const a=clkAngles(), set=(cls,v)=>{ const l=document.querySelectorAll('.'+cls); for(let i=0;i<l.length;i++) l[i].setAttribute('transform',`rotate(${v.toFixed(1)} ${CLK[0]} ${CLK[1]})`); };
   set('clk-h',a[0]); set('clk-m',a[1]); }, 10000);
+/* lit (cadre) et compagnon endormi : mêmes dessins dans la chambre et sur la planche des compagnons */
+const BED_FRAME = () => `<ellipse cx="1320" cy="728" rx="250" ry="22" fill="#000" opacity=".45"/>
+    <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
+    <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
+    <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>`;
+/* endormi : couché sous la couverture, la tête sur l'oreiller, une patte posée sur la couverture */
+const bedSleep = (id, worn) => { const c = COMP[id];
+  return `<path d="M1110 566 H1318 Q1372 528 1436 534 Q1480 540 1480 584 V660 Q1480 690 1450 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
+    ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${606+(i%2)*38}" r="7" fill="#fff" opacity=".35"/>`).join('')}
+    <path d="M1330 566 Q1372 530 1436 536" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="1388" cy="556" rx="24" ry="13" transform="rotate(-18 1388 556)" fill="${F(c.arm)}"/>
+    <g transform="translate(1444 486) scale(1.4) rotate(-8) translate(-50 -50)">${headOf(id,'sleep',(worn||[]).filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille'))}</g>`; };
 const roomSvg = (o) => {
   o=o||{}; const sleep=!!o.sleep, skip=o.skip||'';
   const deco = id => owns(id) && id!==skip && GIFTS[id].slot && decoOn()[id];
@@ -520,24 +532,15 @@ const roomSvg = (o) => {
     ${lamp?`<circle cx="815" cy="260" r="260" fill="url(#warm)"/>`:''}
     <rect x="540" y="300" width="340" height="20" rx="10" fill="${F('#7d5440')}"/>
     <rect x="565" y="226" width="26" height="74" rx="6" fill="${F(A.mint)}"/><rect x="597" y="240" width="26" height="60" rx="6" fill="${F(A.peach)}"/><rect x="629" y="232" width="22" height="68" rx="6" fill="${F(A.lilac)}" transform="rotate(8 640 300)"/>
-    <ellipse cx="1320" cy="728" rx="250" ry="22" fill="#000" opacity=".45"/>
-    <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
-    <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
-    <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>
+    ${BED_FRAME()}
     ${o.noClock?'':clockSvg()}`;
   if (deco('ciel')) back += starrySky();
   if (deco('aurore')) back += auroraRoom();
   GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
   if (deco('guirlande')) back += guirlandeRoom();
   let bed = '';
-  /* endormi : couché sous la couverture, la tête sur l'oreiller, une patte posée sur la couverture */
-  if (sleep) { const c = COMP[cid()];
-    bed += `<path d="M1110 566 H1318 Q1372 528 1436 534 Q1480 540 1480 584 V660 Q1480 690 1450 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
-    ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${606+(i%2)*38}" r="7" fill="#fff" opacity=".35"/>`).join('')}
-    <path d="M1330 566 Q1372 530 1436 536" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none" stroke-linecap="round"/>
-    <ellipse cx="1388" cy="556" rx="24" ry="13" transform="rotate(-18 1388 556)" fill="${F(c.arm)}"/>
-    <g transform="translate(1444 486) scale(1.4) rotate(-8) translate(-50 -50)">${headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille'))}</g>`;
-  } else {
+  if (sleep) bed += bedSleep(cid(), store.worn);
+  else {
     bed += `<path d="M1110 548 H1440 Q1468 548 1468 578 V660 Q1468 690 1440 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
     ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${600+(i%2)*40}" r="7" fill="#fff" opacity=".35"/>`).join('')}`;
   }
@@ -678,7 +681,7 @@ const collection = (x, y) => `<div class="abs pill" style="${pos(x||40,y||40,250
 /* ================= cartes ================= */
 const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
 const cardFace = (id,small) => { const G=GIFTS[id], r=G.r;
-  return `<div class="face"><div class="art"><div class="glowbg"></div>${giftSvg(id)}</div><div class="cname" style="font-size:${G.name.length>10?(small?22:30):(small?30:40)}px">${G.name}</div>
+  return `<div class="face"><div class="art"><div class="glowbg"></div>${giftSvg(id)}</div><div class="cname" style="font-size:${G.name.length>14?(small?19:26):G.name.length>10?(small?22:30):(small?30:40)}px">${G.name}</div>
     ${small?'':`<div class="rar">${RAR[r].label}</div>`}<div class="gems">${gems(r)}</div>${GIFTS[id].type==='miam'?`<div class="dup${stock(id)?'':' empty'}">${stock(id)}</div>`:(stock(id)>1&&!small?`<div class="dup">×${stock(id)}</div>`:'')}</div>`; };
 const cardBack = () => `<div class="back"><div class="emb">${compSvg(cid(),'happy','up',[])}</div></div>`;
 
@@ -1774,7 +1777,7 @@ function renderComps() {
     <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#planche">Planche des cartes</a></header>
     ${COMP_IDS.map(id=>{ const c=COMP[id]; return `<section class="crow"><h2 style="color:${A.peach}">${c.name} <small>${c.art.replace(c.name+' ','')} · ${COLOR_NAMES[id]}</small></h2>
       <div class="bgrid">${POSES.map(p=>`<div class="pitem"><div class="pfig">${compSvg(id,p[0],p[1],p[3])}</div><p>${p[2]}</p></div>`).join('')}
-      <div class="pitem"><div class="pfig bedfig"><svg viewBox="0 0 160 154" xmlns="http://www.w3.org/2000/svg"><rect x="6" y="96" width="150" height="44" rx="20" fill="${F('#7d5440')}"/><rect x="96" y="70" width="56" height="34" rx="17" fill="${F('#fff1e6')}"/>${g(84,22,.78,headOf(id,'sleep',[]))}<path d="M10 92 H112 Q124 92 124 104 V124 Q124 134 112 134 H22 Q10 134 10 122Z" fill="${F(A.lilac)}"/></svg></div><p>Endormi au lit</p></div></div></section>`; }).join('')}`;
+      <div class="pitem"><div class="pfig bedfig"><svg viewBox="1080 330 490 420" xmlns="http://www.w3.org/2000/svg">${BED_FRAME()}${bedSleep(id,[])}${zz(1300,440,A.lilac,1)}</svg></div><p>Endormi au lit</p></div></div></section>`; }).join('')}`;
 }
 const route = () => { if (location.hash === '#planche' || location.hash === '#compagnons') { document.body.classList.add('boardmode'); hush(); if (location.hash==='#planche') renderBoard(); else renderComps(); const bd=$('board'); if (bd) bd.scrollTop=0; }
   else { document.body.classList.remove('boardmode'); } };
