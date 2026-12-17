@@ -62,13 +62,16 @@ const ICON = {
   lock:c=>`<rect x="7" y="17" width="26" height="20" rx="5" fill="${c}"/><path d="M13 17 V12 A7 7 0 0 1 27 12 V17" stroke="${c}" stroke-width="4" fill="none"/>`,
   speaker:c=>`<path d="M5 15 H13 L23 6 V34 L13 25 H5Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M28 13 Q33 20 28 27 M32 8 Q41 20 32 32" stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"/>`,
   check:c=>`<path d="M7 21 L16 30 L33 10" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
-  back:c=>`<path d="M25 6 L11 20 L25 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
-  next:c=>`<path d="M15 6 L29 20 L15 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  back:c=>`<path d="M26 6 L12 20 L26 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  next:c=>`<path d="M14 6 L28 20 L14 34" stroke="${c}" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
   album:c=>`<rect x="6" y="6" width="20" height="28" rx="4" fill="${c}" transform="rotate(-10 16 20)"/><rect x="14" y="6" width="20" height="28" rx="4" fill="${c}" stroke="#000" stroke-opacity=".4" stroke-width="2" transform="rotate(8 24 20)"/>`,
   donut:c=>`<path d="M20 4 A16 16 0 1 1 19.9 4Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd" opacity=".55"/><path d="M20 7 Q27 6 31 11 Q35 15 33 20 Q35 25 30 27 Q25 31 20 29 Q14 32 10 27 Q5 24 7 19 Q5 13 10 10 Q14 6 20 7Z M20 14 A6 6 0 1 0 20.1 14Z" fill="${c}" fill-rule="evenodd"/><path d="M13 12 l2 -1 M26 10 l2 1 M29 19 l1 2 M11 21 l-1 2 M22 26 l2 -1 M16 26 l-2 -1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   cupcake:c=>`<path d="M8 21 H32 L28 37 H12Z" fill="${c}"/><path d="M15 23 L16.5 35 M20 23 V35 M25 23 L23.5 35" stroke="#000" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/><path d="M6 21 Q4 14 11 13 Q12 6 20 7 Q28 6 29 13 Q36 14 34 21Z" fill="${c}"/><path d="M8 18 Q20 22 32 18" stroke="#000" stroke-opacity=".38" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="21" cy="5" r="3.5" fill="${c}"/>`,
   chart:c=>`<rect x="4" y="22" width="8" height="14" rx="3" fill="${c}"/><rect x="16" y="13" width="8" height="23" rx="3" fill="${c}"/><rect x="28" y="4" width="8" height="32" rx="3" fill="${c}"/>`,
   flag:c=>`<circle cx="9" cy="35" r="3.2" fill="${c}"/><circle cx="18" cy="31" r="3.2" fill="${c}"/><rect x="25" y="4" width="5" height="33" rx="2.5" fill="${c}"/><path d="M30 5 L8 12 L30 20Z" fill="${c}"/>`,
+  gear:c=>`<path fill-rule="evenodd" fill="${c}" d="M17 3 H23 L24 8 L28 10 L32 7 L36 11 L33 15 L35 19 L40 20 V26 L35 27 L33 31 L36 35 L32 39 L28 36 L24 38 L23 40 H17 L16 38 L12 36 L8 39 L4 35 L7 31 L5 27 L0 26 V20 L5 19 L7 15 L4 11 L8 7 L12 10 L16 8Z M20 15 A7 7 0 1 0 20.1 15Z" transform="translate(2 0) scale(.9)"/>`,
+  tv:c=>`<rect x="3" y="6" width="34" height="22" rx="4" fill="${c}"/><rect x="13" y="31" width="14" height="4" rx="2" fill="${c}"/>`,
+  sparkle:c=>`<path d="M20 2 Q22 16 36 20 Q22 24 20 38 Q18 24 4 20 Q18 16 20 2Z" fill="${c}"/><path d="M33 3 Q34 8 38 9 Q34 10 33 15 Q32 10 28 9 Q32 8 33 3Z" fill="${c}" opacity=".7"/>`,
   swap:c=>`<path d="M8 15 H30 L24 9 M32 25 H10 L16 31" stroke="${c}" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
 const iconSvg = (n,c,flat) => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${ICON[n](flat?c:FI(c))}</svg>`;
@@ -217,7 +220,7 @@ const GIFTS = {
     svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
 };
 const GIFT_IDS = Object.keys(GIFTS);
-const TYPES = {miam:{ico:'cupcake',art:'glace',label:'Miam',long:'À manger et à souffler',col:A.peach,say:'Les choses à manger'},
+const TYPES = {miam:{ico:'sparkle',art:'glace',label:'Surprises',long:'Elles s’utilisent une fois',col:A.peach,say:'Les surprises'},
   tenue:{ico:'shirt',art:'noeud',label:'Tenues',long:'Pour se faire beau',col:A.lilac,say:'Les tenues'},
   deco:{ico:'school',art:'plante',label:'Déco',long:'Pour la chambre',col:A.mint,say:'La déco de la chambre'}};
 const typeIco = k => `<span class="tart" style="background:radial-gradient(circle at 50% 45%,${TYPES[k].col}66,rgba(0,0,0,0) 70%),rgba(0,0,0,.35)">${giftSvg(TYPES[k].art)}</span>`;
@@ -265,6 +268,8 @@ const add3 = (b, l, r) => Math.max(0, num(r) + num(l) - num(b));
 /* Fusion : b = base commune (null au premier branchement), l = appareil, r = en ligne. */
 const mergeSave = (b, l, r) => {
   if (!r) return l; if (!l) return r;
+  /* une remise à zéro (resetAt) l'emporte sur tout ce qui date d'avant elle */
+  if (num(l.resetAt) !== num(r.resetAt)) return num(l.resetAt) > num(r.resetAt) ? l : r;
   const first = !b; b = b || {};
   const out = {};
   keysOf(b, l, r).forEach(k => {
@@ -381,13 +386,13 @@ const roomSvg = (o) => {
   o=o||{}; const sleep=!!o.sleep, skip=o.skip||'';
   const deco = id => owns(id) && id!==skip && GIFTS[id].slot;
   const lamp = deco('lampe');
-  let back = `<rect width="1600" height="720" fill="url(#wall)"/>
-    <path d="M150 390 L470 390 L760 720 L-80 720Z" fill="url(#beam)"/>
-    <rect y="720" width="1600" height="180" fill="url(#floor)"/>
-    ${range(7).map(i=>`<path d="M${i*260-40} 720 L${i*300-200} 900" stroke="#000" stroke-opacity=".25" stroke-width="3"/>`).join('')}
-    <path d="M0 720 H1600" stroke="#2e2433" stroke-width="5"/>
-    <ellipse cx="760" cy="822" rx="420" ry="66" fill="#000" opacity=".35"/>
-    <ellipse cx="760" cy="815" rx="400" ry="62" fill="url(#rug)"/><ellipse cx="760" cy="815" rx="330" ry="42" fill="none" stroke="${A.peach}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="2 20" stroke-linecap="round"/>
+  let back = `<rect width="1600" height="640" fill="url(#wall)"/>
+    <path d="M150 390 L470 390 L690 640 L-10 640Z" fill="url(#beam)"/>
+    <rect y="640" width="1600" height="260" fill="url(#floor)"/>
+    ${range(7).map(i=>`<path d="M${i*260-40} 640 L${i*310-230} 900" stroke="#000" stroke-opacity=".25" stroke-width="3"/>`).join('')}
+    <path d="M0 640 H1600" stroke="#2e2433" stroke-width="5"/>
+    <ellipse cx="760" cy="752" rx="420" ry="56" fill="#000" opacity=".35"/>
+    <ellipse cx="760" cy="745" rx="400" ry="52" fill="url(#rug)"/><ellipse cx="760" cy="745" rx="330" ry="34" fill="none" stroke="${A.peach}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="2 20" stroke-linecap="round"/>
     ${lamp?`<circle cx="815" cy="260" r="260" fill="url(#warm)"/>`:''}
     <rect x="540" y="300" width="340" height="20" rx="10" fill="${F('#7d5440')}"/>
     <rect x="565" y="226" width="26" height="74" rx="6" fill="${F(A.mint)}"/><rect x="597" y="240" width="26" height="60" rx="6" fill="${F(A.peach)}"/><rect x="629" y="232" width="22" height="68" rx="6" fill="${F(A.lilac)}" transform="rotate(8 640 300)"/>
@@ -395,7 +400,7 @@ const roomSvg = (o) => {
     <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
     <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
     <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>
-    ${clockSvg()}`;
+    ${o.noClock?'':clockSvg()}`;
   if (deco('ciel')) back += starrySky();
   GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
   if (deco('guirlande')) back += guirlandeRoom();
@@ -542,7 +547,7 @@ const collection = (x, y) => `<div class="abs pill" style="${pos(x||40,y||40,250
 const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).join('');
 const cardFace = (id,small) => { const G=GIFTS[id], r=G.r;
   return `<div class="face"><div class="art"><div class="glowbg"></div>${giftSvg(id)}</div><div class="cname" style="font-size:${G.name.length>10?(small?22:30):(small?30:40)}px">${G.name}</div>
-    ${small?'':`<div class="rar">${RAR[r].label}</div>`}<div class="gems">${gems(r)}</div>${GIFTS[id].type==='miam'?`<div class="dup${stock(id)?'':' empty'}">×${stock(id)}</div>`:(stock(id)>1&&!small?`<div class="dup">×${stock(id)}</div>`:'')}</div>`; };
+    ${small?'':`<div class="rar">${RAR[r].label}</div>`}<div class="gems">${gems(r)}</div>${GIFTS[id].type==='miam'?`<div class="dup${stock(id)?'':' empty'}">${stock(id)}</div>`:(stock(id)>1&&!small?`<div class="dup">×${stock(id)}</div>`:'')}</div>`; };
 const cardBack = () => `<div class="back"><div class="emb">${compSvg(cid(),'happy','up',[])}</div></div>`;
 
 /* ================= utilitaires ================= */
@@ -568,10 +573,11 @@ function screenName(then, back) {
   later(()=>say('Bonjour ! Comment tu t’appelles ? Demande à un grand de t’aider à écrire ton prénom.'), 400);
 }
 let compIdx = 0;
-function screenChoose(firstTime) {
+function screenChoose(firstTime, backTo) {
+  const goBack = backTo || screenWake;
   compIdx = Math.max(0, COMP_IDS.indexOf(cid()));
   const draw = () => { const id=COMP_IDS[compIdx], c=COMP[id];
-    $('cc').innerHTML = `<div class="abs" style="${pos(90,40,340,340*PB.h/PB.w)}">${compSvg(id,'happy','up',[])}</div><div class="abs cname2">${c.name}</div>`;
+    $('cc').innerHTML = `<div class="abs cbody" style="${pos(90,40,340,340*PB.h/PB.w)}">${compSvg(id,'happy','up',[])}</div><div class="abs cname2">${c.name}</div>`;
     $('cc').setAttribute('data-say', c.art);
     all('.pdot').forEach((d,i)=>{ d.className='pdot'+(i===compIdx?' on':''); });
     ['l','r'].forEach((s,k)=>{ const j=(compIdx+(k?1:-1)+5)%5; $('peek'+s).innerHTML=compSvg(COMP_IDS[j],'open','',[]); }); };
@@ -580,13 +586,13 @@ function screenChoose(firstTime) {
     <div class="abs title" style="${pos(0,40,1600)}text-align:center;color:${A.peach}">Choisis ton compagnon</div>
     <div class="abs peek" id="peekl" style="${pos(150,330,220,220*PB.h/PB.w)}"></div>
     <div class="abs peek" id="peekr" style="${pos(1230,330,220,220*PB.h/PB.w)}"></div>
-    <div class="f round big" data-act="prev" style="${pos(370,400,130,130)}" data-say="Précédent">${iconSvg('back',A.fg,1)}</div>
+    <div class="f round big" data-act="prev" style="${pos(330,400,130,130)}" data-say="Précédent">${iconSvg('back',A.fg,1)}</div>
     <div class="f ccard" id="cc" data-act="pick" data-side="1" style="${pos(540,150,520,620)}"></div>
-    <div class="f round big" data-act="next" style="${pos(1100,400,130,130)}" data-say="Suivant">${iconSvg('next',A.fg,1)}</div>
-    <div class="abs" style="${pos(700,805,220,30)}">${range(5).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
+    <div class="f round big" data-act="next" style="${pos(1140,400,130,130)}" data-say="Suivant">${iconSvg('next',A.fg,1)}</div>
+    <div class="abs" style="${pos(700,822,220,30)}">${range(5).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
     ${firstTime?'':backBtn()}`,
-    {focus:'#cc', side:side, back:firstTime?null:screenWake, actions:{
-      prev:()=>side(-1), next:()=>side(1), back:screenWake,
+    {focus:'#cc', side:side, back:firstTime?null:goBack, actions:{
+      prev:()=>side(-1), next:()=>side(1), back:goBack,
       pick:()=>{ const id=COMP_IDS[compIdx]; store.comp=id; save(); sfx.gift(); hush(); busy=true;
         $('cc').classList.add('chosen'); sparkle(800,420,10); say(`Super ! Moi c'est ${COMP[id].name}. On va bien s'amuser !`);
         later(()=>screenWake(), 2400); } }});
@@ -595,7 +601,7 @@ function screenChoose(firstTime) {
 }
 
 /* --- 1. Accueil : le compagnon vit sa petite vie --- */
-const PET_W = 280, PET_Y = 430, PET_MIN = 180, PET_MAX = 1150;
+const PET_W = 280, PET_Y = 380, PET_MIN = 180, PET_MAX = 1150;
 const mine = a => a.replace(/^les /,'mes ').replace(/^le /,'mon ').replace(/^la /,'ma ').replace(/^l’/,'mon ');
 const THOUGHTS = ['La la la…', 'Tiens, un papillon !', 'Je compte : 1, 2, 3…', 'Qu’est-ce qu’on fait aujourd’hui ?', 'Hop, une petite danse !', 'J’aime bien ma chambre.'];
 const POKES = ['Hihi ! Ça chatouille !', 'Coucou !', 'Tu viens jouer avec moi ?', 'Hé ! Tu m’as trouvé !'];
@@ -604,17 +610,16 @@ function screenWake() {
   if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(()=>screenChoose(true)));
   hush(); const c = CP();
   pet.x = rnd(400, 900);
-  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
+  show(`<div class="layer">${roomSvg({noClock:1})}</div><div class="layer vignette"></div>
     <div id="walker" class="f pet" data-act="poke" data-say="${c.name}" style="${pos(pet.x,PET_Y,PET_W,PET_W*PB.h/PB.w)}">
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
-    ${collection()}${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
-    <div class="f btn peach" data-act="wake" style="${pos(440,760,560)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
-    <div class="f round" data-act="path" style="${pos(1045,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
-    <div class="f round" data-act="album" style="${pos(1180,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>
-    <div class="f round" data-act="swap" style="${pos(1315,760,110,110)}" data-say="Changer de compagnon">${iconSvg('swap',A.fg,1)}</div>
-    <div class="f round" data-act="suivi" style="${pos(1450,760,110,110)}" data-say="Suivi">${iconSvg('chart',A.mint)}</div>`,
-    {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum('miam'), path:()=>screenPath(), swap:()=>screenChoose(false), suivi:screenSuivi, poke:petPoke}});
+    ${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
+    <div class="f round reg" data-act="reg" style="${pos(1440,60,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}</div>
+    <div class="f btn peach" data-act="wake" style="${pos(330,755,600)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
+    <div class="f round" data-act="path" style="${pos(1000,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
+    <div class="f round" data-act="album" style="${pos(1170,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>`,
+    {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum(), path:()=>screenPath(), reg:screenReglages, poke:petPoke}});
   later(()=>{ petSay(`Coucou${NOM()} !`); say(`Coucou${NOM()} ! Tu viens jouer avec moi ?`); }, 500);
   later(petIdle, 4200);
 }
@@ -655,7 +660,8 @@ function petPoke() {
 /* --- 1b. Goûter : donner un Miam du stock --- */
 function afterWake() {
   const inStock = GIFT_IDS.filter(id=>GIFTS[id].type==='miam' && stock(id)>0).sort((a,b)=>stock(b)-stock(a)).slice(0,3);
-  if (!inStock.length) return screenRoom();
+  const today = new Date().toDateString();
+  if (!inStock.length || store.snackDay === today) return screenRoom();
   const speech = `Bonjour${NOM()} ! J'ai un petit creux… Tu me donnes quelque chose ?`;
   const cards = inStock.map((id,k)=>`<div class="f card up r-${GIFTS[id].r}" data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(560+k*310,340,260,364)}"><div class="inner">${cardFace(id)}</div></div>`).join('');
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div><div class="layer veil"></div>
@@ -664,7 +670,7 @@ function afterWake() {
     ${cards}
     ${speakBtn(40,760)}
     <div class="f btn ghost" data-act="later" style="${pos(1180,760,380)}font-size:44px" data-say="Plus tard">Plus tard</div>`,
-    {focus:'.card', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); screenRoom(); }}});
+    {focus:'.card', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), give:id=>{ hush(); sfx.pop(); store.snackDay=today; save(); S.gift=id; S.snack=true; screenPlay(); }, later:()=>{ hush(); store.snackDay=today; save(); screenRoom(); }}});
   later(()=>say(speech), 400);
 }
 
@@ -676,12 +682,12 @@ function screenRoom() {
   show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     ${compDiv(600,370,310,'happy','up','hop')}
     ${bubble('bub',900,190,600,env)}
-    ${backBtn()}${collection(170,53)}
+    ${backBtn()}
     ${speakBtn(40,760)}
     <div class="f btn mint seg" data-act="go" data-arg="read" style="${pos(200,760,420)}" data-say="Lecture"><span class="tico ion">${iconSvg('read','#1a1020',1)}</span><span class="tico ioff">${iconSvg('read',A.mint)}</span>Lecture</div>
     <div class="f btn butter seg" data-act="go" data-arg="mix" style="${pos(650,760,420)}" data-say="Mélange"><span class="tico ion">${iconSvg('bag','#1a1020',1)}</span><span class="tico ioff">${iconSvg('bag',A.butter)}</span>Mélange</div>
     <div class="f btn peach seg" data-act="go" data-arg="calc" style="${pos(1100,760,420)}" data-say="Calcul"><span class="tico ion">${iconSvg('abacus','#1a1020',1)}</span><span class="tico ioff">${iconSvg('abacus',A.peach)}</span>Calcul</div>`,
-    {focus:'[data-arg=mix]', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; startMission(); }}});
+    {focus:'[data-arg=mix]', back:screenWake, actions:{back:()=>{ hush(); screenWake(); }, repeat:()=>say(speech), go:k=>{ sfx.pop(); S.kind=k; S.free=null; startMission(); }}});
   later(()=>say(speech), 500);
 }
 
@@ -698,13 +704,14 @@ const PALIERS = [
   {t:'son', tg:['in','oi','ai','gn'], pool:['in','oi','ai','gn','on','an','ou','eu'], pass:'ai'}];
 function startMission() {
   const r = shuffle(READ), c = calcPicks(3);
-  const test = !store.placed && S.kind !== 'calc';
+  const test = !S.free && !store.placed && S.kind !== 'calc';
   S.place = test ? {steps: S.kind==='read' ? [0,1,2,3,4] : [0,2,4], k:0, done:false} : null;
   if (test) r[0] = r[1] = r[2] = 'P';
   if (S.kind==='read') S.mission = test ? ['P','P','P','P','P'] : r.concat(shuffle(READ).slice(0,2));
+  else if (S.free) S.mission = range(5).map(()=>S.free.t==='c' ? 'm:'+S.free.id : 'S:'+S.free.id);
   else if (S.kind==='calc') S.mission = calcPicks(5);
   else { flipStart = !flipStart; S.mission = flipStart ? [r[0],c[0],r[1],c[1],r[2]] : [c[0],r[0],c[1],r[1],c[2]]; }
-  if (!test) addFragile();
+  if (!test && !S.free) addFragile();
   S.res = []; S.i = 0; nextExercise();
 }
 /* Révision automatique : une leçon ratée (erreur avant la bonne réponse) devient « fragile ».
@@ -738,14 +745,20 @@ function adapt() {
   });
   save();
 }
-function nextExercise() {
+function nextExercise0() {
   if (S.i >= 5) return missionPath(screenPacks);
   let id = S.mission[S.i];
   if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
     S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
+  else if (/^S:/.test(id)) { const lid = id.substr(2), gs = LV[lid]!=null ? LECONS[LV[lid]][1].filter(g=>['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) : []; S.ex = gs.length ? GEN.son({tg:gs, pool:gs.concat(shuffle(known()).slice(0,3))}) : GEN.son(); }
   else if (/^F:/.test(id)) { const lid = id.substr(2), gs = fragSons(lid); S.ex = gs.length ? GEN.son({tg:gs, pool:known()}) : GEN[pick(READ)](); }
   else { if (id === 'P') id = pick(READ); S.ex = GEN[id](); }
   S.err = 0; renderExercise(S.ex);
+}
+/* Un exercice qui ne peut pas se construire ne doit jamais bloquer la séance : on en prend un autre. */
+function nextExercise() {
+  try { nextExercise0(); }
+  catch (e) { if (S.i >= 5) { busy = false; return screenWake(); } try { console.log('exercice', e && e.message); S.ex = GEN.son(); S.err = 0; renderExercise(S.ex); } catch (e2) { busy = false; screenWake(); } }
 }
 
 const PICS = {
@@ -853,7 +866,7 @@ const GSAY = {a:'a',é:'é',i:'i',o:'o',u:'u',e:'e',ou:'ou',au:'au',eau:'eau',on
   an:'an',am:'am',en:'en',em:'em',in:'in',oi:'oi',ui:'ui',ai:'ai',ei:'ei'};
 const REP = {ail:'éventail', eil:'soleil', ouil:'grenouille', euil:'feuille', ez:'nez', e:'cerise'};
 LECONS.forEach(l=>{ const ws = l[2].split(' / '); l[1].forEach((g,k)=>{ if (REP[g]) return; const hit = ws.filter(w=>w.toLowerCase().indexOf(g)>=0)[0]; REP[g] = hit || ws[Math.min(k, ws.length-1)]; }); });
-const gSay = g => GSAY[g] ? `${GSAY[g]}, comme dans ${REP[g]}` : `${g}, comme dans ${REP[g]}`;
+const gSay = g => GSAY[g] ? `${GSAY[g]}, comme dans le mot ${REP[g]}` : `${g}, comme dans le mot ${REP[g]}`;
 /* graphèmes connus (sans doublons de son trop rares) */
 const known = () => { const out = []; LECONS.slice(0, lecon()+1).forEach(l=>l[1].forEach(g=>{ if (out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out; };
 const recent = () => { const out = []; LECONS.slice(Math.max(0,lecon()-5), lecon()+1).forEach(l=>l[1].forEach(g=>{ if(out.indexOf(g)<0 && ['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) out.push(g); })); return out.length ? out : known(); };
@@ -861,14 +874,22 @@ const GL = {}; LECONS.forEach(l=>l[1].forEach(g=>{ if (GL[g]==null) GL[g] = l[0]
 const SV = ['a','é','i','o','u','ou','au','on','eu','è','an','in','oi'];
 const SC = ['l','r','f','j','v','p','m','t','ch','b','n','d','s','g','z'];
 const COLS = [A.peach, A.mint, A.lilac, A.butter];
-const OBJS = [['fish',A.peach,'poissons'],['star',A.butter,'étoiles'],['apple',A.pink,'pommes'],['ball',A.mint,'balles']];
+const OBJS = [['fish',A.peach,'poissons','poisson',0],['star',A.butter,'étoiles','étoile',1],['apple',A.pink,'pommes','pomme',1],['ball',A.mint,'balles','balle',1]];
+/* accords pour la voix : o[3] = singulier, o[4] = 1 si féminin */
+const deO = o => (/^[aeiouéèêh]/i.test(o[2]) ? "d'" : 'de ') + o[2];          /* de poissons, d'étoiles */
+const nbO = (n, o) => n === 1 ? (o[4] ? 'une ' : 'un ') + o[3] : n + ' ' + o[2];  /* 1 pomme → une pomme */
+const tousO = o => o[4] ? 'toutes les' : 'tous les';
+const dzN = k => k === 1 ? 'une dizaine' : k + ' dizaines';
 const numOpts = (n, lo, hi) => shuffle([n].concat(shuffle([n-2,n-1,n+1,n+2].filter(v=>v>=lo&&v<=hi)).slice(0,3)));
 
 /* barres de dizaines + unités (centrées sur cx) */
-const rods = (d, u, cx, y, col) => { col = col || A.peach; const w = d*46 + (u?20+Math.ceil(u/5)*40:0); let x = cx - w/2, h = '';
-  for (let i=0;i<d;i++) { h += `<div class="rod" style="left:${x+i*46}px;top:${y}px;background:${col}">${range(10).map(()=>'<i></i>').join('')}</div>`; }
-  x += d*46 + 20;
-  for (let i=0;i<u;i++) h += `<div class="unit" style="left:${x+Math.floor(i/5)*40}px;top:${y+(i%5)*44}px;background:${col}"></div>`;
+/* Barres de dizaine = 10 ronds identiques aux unités, posés dans une barre plus sombre (trait fin entre eux).
+   RH = hauteur d'une barre ; y = haut du groupe. */
+const RH = 275;
+const rods = (d, u, cx, y, col) => { col = col || A.peach; const w = d*44 + (u ? (d?16:0) + Math.ceil(u/5)*30 : 0); let x = cx - w/2, h = '';
+  for (let i=0;i<d;i++) { h += `<div class="rod" style="left:${x+i*44}px;top:${y}px;background:${mix(col,'#000000',.45)}">${range(10).map(()=>`<i style="background:${col}"></i>`).join('')}</div>`; }
+  x += d ? d*44 + 16 : 0;
+  for (let i=0;i<u;i++) h += `<div class="unit" style="left:${x+Math.floor(i/5)*30}px;top:${y+4+(i%5)*27}px;background:${col}"></div>`;
   return h; };
 const bigOpts = (n, alt) => { const c = [alt, n+1, n-1, n+10, n-10].filter((v,i,a)=>v!==n && v>=0 && v<=120 && a.indexOf(v)===i); return shuffle([n].concat(c.slice(0,3))); };
 const GEN = {
@@ -902,6 +923,7 @@ const GEN = {
   },
   mot() {
     const L = lecon(), pool = Object.keys(MOTS_LV).filter(w=>MOTS_LV[w]<=L);
+    if (pool.length < 4) return GEN.syllabe();   /* tout début d'année : pas encore assez de mots lisibles */
     const fresh = pool.filter(w=>MOTS_LV[w]>=L-5);
     const good = pick(fresh.length && Math.random()<.65 ? fresh : pool);
     const near = shuffle(pool.filter(w=>w!==good && (w[0]===good[0] || Math.abs(w.length-good.length)<=1)));
@@ -918,13 +940,13 @@ const GEN = {
     P = P || {lo:3,hi:10}; const n = rnd(P.lo,P.hi), o = pick(OBJS);
     const cells = shuffle(range(18)).slice(0,n);
     const objs = cells.map(c=>{ const col=c%6, row=Math.floor(c/6); return {x:400+col*185+rnd(0,60), y:185+row*120+rnd(0,20)}; });
-    return { track:'compter', color:A.peach, prompt:`Combien de ${o[2]} ?`,
-      speech:`Combien y a-t-il de ${o[2]} ?`,
+    return { track:'compter', color:A.peach, prompt:`Combien ${deO(o)} ?`,
+      speech:`Combien y a-t-il ${deO(o)} ?`,
       visual: objs.map(p=>`<div class="obj cnt" style="${pos(p.x,p.y,100,100)}">${iconSvg(o[0],o[1])}</div>`).join(''),
       opts: numOpts(n,1,12).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>{ all('.cnt').forEach((el,i)=>{ const r=Math.floor(i/5), c=i%5; el.style.left=(660+c*130)+'px'; el.style.top=(210+r*150)+'px'; });
         return `Je les range par 5. Compte avec ton doigt. Essaie encore !`; },
-      hint2:()=>`Il y a ${n} ${o[2]}. Trouve le ${n}.` };
+      hint2:()=>`Il y a ${nbO(n,o)}. Trouve le ${n}.` };
   },
   ajouter(P) {
     P = P || {hi:10}; let a, b;
@@ -938,11 +960,11 @@ const GEN = {
     vis += `<div id="plus" class="big" style="${pos(940,200,120)}font-size:120px;color:${A.dim}">+</div>
       <div class="big" style="${pos(360,380,1200)}font-size:120px">${a} + ${b} = <span style="color:${A.mint}">?</span></div>`;
     return { track:'ajouter', color:A.peach, prompt:'Ça fait combien en tout ?',
-      speech:`${a} ${o[2]}, et encore ${b}. Ça fait combien en tout ?`,
+      speech:`${nbO(a,o)}, et encore ${b}. Ça fait combien en tout ?`,
       visual:vis,
       opts: numOpts(n,1,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>{ $('plus').style.opacity=0; const els=all('.addA').concat(all('.addB')), x0=960-els.length*W/2;
-        els.forEach((el,i)=>{ el.style.left=(x0+i*W)+'px'; }); return `Mets-les tous ensemble et compte-les. Essaie encore !`; },
+        els.forEach((el,i)=>{ el.style.left=(x0+i*W)+'px'; }); return `Mets-les ${o[4]?'toutes':'tous'} ensemble et compte-les. Essaie encore !`; },
       hint2:()=>`${a} et ${b}, ça fait ${n}. Trouve le ${n}.` };
   },
   comparer(P) {
@@ -958,7 +980,7 @@ const GEN = {
     const n = rnd(P.lo,P.hi), o = pick(OBJS);
     let vis = `<div class="abs panel2" style="${pos(560,175,800,250)}"></div>`;
     for (let i=0;i<20;i++){ const c=i%10, r=Math.floor(i/10); vis += i<n ? `<div class="obj cnt" style="${pos(585+c*76,195+r*110,66,66)}">${iconSvg(o[0],o[1])}</div>` : `<div class="cell s empty" style="left:${589+c*76}px;top:${199+r*110}px"></div>`; }
-    return { color:A.peach, prompt:`Combien de ${o[2]} ?`, speech:`Combien y a-t-il de ${o[2]} ? Une rangée pleine, c'est une dizaine.`,
+    return { color:A.peach, prompt:`Combien ${deO(o)} ?`, speech:`Combien y a-t-il ${deO(o)} ? Une rangée pleine, c'est une dizaine.`,
       visual:vis, opts: numOpts(n,10,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>`La rangée du haut est pleine : ça fait 10. Compte la suite : 11, 12… Essaie encore !`,
       hint2:()=>`Il y en a ${n}. Trouve le ${n}.` };
@@ -966,9 +988,9 @@ const GEN = {
   dizaines(P) {
     const d = rnd(1, Math.floor(P.hi/10)), u = rnd(0, 9), n = Math.min(P.hi, d*10+u), uu = n-d*10;
     return { color:A.peach, prompt:'Quel nombre ça fait ?', speech:`Chaque barre, c'est une dizaine. Les ronds tout seuls, ce sont les unités. Quel nombre ça fait ?`,
-      visual: rods(d, uu, 960, 175), opts: bigOpts(n, uu*10+d).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
+      visual: rods(d, uu, 960, 370-RH/2), opts: bigOpts(n, uu*10+d).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>`Compte les barres de 10 en 10 : 10, 20… puis ajoute les ronds. Essaie encore !`,
-      hint2:()=>`${d} dizaine${d>1?'s':''} et ${uu} unité${uu>1?'s':''}, ça fait ${n}. Trouve le ${n}.` };
+      hint2:()=>`${dzN(d)}${uu ? ` et ${uu === 1 ? 'une unité' : uu + ' unités'}` : ''}, ça fait ${n}. Trouve le ${n}.` };
   },
   doubles() {
     const a = rnd(1,10), n = 2*a, o = pick(OBJS); let vis = '';
@@ -977,20 +999,20 @@ const GEN = {
     vis += `<div class="big" style="${pos(360,380,1200)}font-size:110px">${a} + ${a} = <span style="color:${A.mint}">?</span></div>`;
     return { color:A.peach, prompt:'Le double, ça fait combien ?', speech:`${a} plus ${a}. Le double de ${a}, ça fait combien ?`,
       visual:vis, opts: numOpts(n,2,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
-      hint1:()=>`Compte tous les ${o[2]}, des deux côtés. Essaie encore !`, hint2:()=>`${a} plus ${a}, ça fait ${n}. Trouve le ${n}.` };
+      hint1:()=>`Compte ${tousO(o)} ${o[2]}, des deux côtés. Essaie encore !`, hint2:()=>`${a} plus ${a}, ça fait ${n}. Trouve le ${n}.` };
   },
   plusdiz() {
     const a = rnd(11,59), t = 10*rnd(1, Math.min(3, Math.floor((99-a)/10))), n = a+t;
     return { color:A.peach, prompt:'Ajoute les dizaines.', speech:`${a} plus ${t}. Ça fait combien ?`,
-      visual: rods(Math.floor(a/10), a%10, 760, 175) + rods(t/10, 0, 1240, 175, A.mint) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} + ${t} = <span style="color:${A.mint}">?</span></div>`,
+      visual: rods(Math.floor(a/10), a%10, 760, 178) + rods(t/10, 0, 1240, 178, A.mint) + `<div class="big" style="${pos(360,463,1200)}font-size:90px">${a} + ${t} = <span style="color:${A.mint}">?</span></div>`,
       opts: bigOpts(n, a+t/10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
-      hint1:()=>`Les unités ne bougent pas. Ajoute seulement les dizaines : ${Math.floor(a/10)} dizaines et ${t/10} de plus. Essaie encore !`,
+      hint1:()=>`Les unités ne bougent pas. Ajoute seulement les dizaines : ${dzN(Math.floor(a/10))}, et ${t/10 === 1 ? 'une' : t/10} de plus. Essaie encore !`,
       hint2:()=>`${a} plus ${t}, ça fait ${n}. Trouve le ${n}.` };
   },
   ajouter100() {
     const a = rnd(12,59), b = rnd(11, Math.min(39, 99-a)), n = a+b;
     return { color:A.peach, prompt:'Ça fait combien en tout ?', speech:`${a} plus ${b}. Ça fait combien ?`,
-      visual: rods(Math.floor(a/10), a%10, 760, 175) + rods(Math.floor(b/10), b%10, 1240, 175, A.mint) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} + ${b} = <span style="color:${A.mint}">?</span></div>`,
+      visual: rods(Math.floor(a/10), a%10, 760, 178) + rods(Math.floor(b/10), b%10, 1240, 178, A.mint) + `<div class="big" style="${pos(360,463,1200)}font-size:90px">${a} + ${b} = <span style="color:${A.mint}">?</span></div>`,
       opts: bigOpts(n, n%10===0?n-10:n+10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>`Ajoute les dizaines ensemble, puis les unités. Si les unités font plus de 10, ça fait une dizaine de plus. Essaie encore !`,
       hint2:()=>`${a} plus ${b}, ça fait ${n}. Trouve le ${n}.` };
@@ -999,15 +1021,15 @@ const GEN = {
     const a = rnd(4, P.hi), b = rnd(1, Math.min(a-1, 9)), n = a-b, o = pick(OBJS), W = a > 10 ? 64 : 96; let vis = '';
     for (let i=0;i<a;i++) vis += `<div class="obj${i>=n?' gone':''}" style="${pos(960-a*W/2+i*W,220,W-10,W-10)}">${iconSvg(o[0],o[1])}</div>`;
     vis += `<div class="big" style="${pos(360,380,1200)}font-size:110px">${a} − ${b} = <span style="color:${A.mint}">?</span></div>`;
-    return { color:A.peach, prompt:'Combien en reste-t-il ?', speech:`Il y a ${a} ${o[2]}. On en enlève ${b}. Combien en reste-t-il ?`,
+    return { color:A.peach, prompt:'Combien en reste-t-il ?', speech:`Il y a ${nbO(a,o)}. On en enlève ${b}. Combien en reste-t-il ?`,
       visual:vis, opts: numOpts(n,0,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
-      hint1:()=>{ all('.gone').forEach(el=>{ el.style.opacity=0; }); return `J'enlève les ${o[2]} barrés. Compte ceux qui restent. Essaie encore !`; },
+      hint1:()=>{ all('.gone').forEach(el=>{ el.style.opacity=0; }); return `J'enlève les ${o[2]} ${o[4]?'barrées':'barrés'}. Compte ${o[4]?'celles':'ceux'} qui restent. Essaie encore !`; },
       hint2:()=>`${a} moins ${b}, ça fait ${n}. Trouve le ${n}.` };
   },
   soustraire100() {
     const a = 10*rnd(2,9) + rnd(0,4), b = rnd(5,9), n = a-b;
     return { color:A.peach, prompt:'Combien en reste-t-il ?', speech:`${a} moins ${b}. Ça fait combien ?`,
-      visual: rods(Math.floor(a/10), a%10, 960, 175) + `<div class="big" style="${pos(360,420,1200)}font-size:100px">${a} − ${b} = <span style="color:${A.mint}">?</span></div>`,
+      visual: rods(Math.floor(a/10), a%10, 960, 178) + `<div class="big" style="${pos(360,463,1200)}font-size:90px">${a} − ${b} = <span style="color:${A.mint}">?</span></div>`,
       opts: bigOpts(n, n+10).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>`Il n'y a pas assez d'unités : casse une dizaine en 10 unités, puis enlève ${b}. Essaie encore !`,
       hint2:()=>`${a} moins ${b}, ça fait ${n}. Trouve le ${n}.` };
@@ -1026,7 +1048,7 @@ const GEN = {
     else if (k===1) { a = rnd(6,15); b = rnd(2,Math.min(5,a-1)); n = a-b; o = OBJS[3]; txt = `${nm} a ${a} balles. Il en perd ${b}. Combien lui en reste-t-il ?`; }
     else { a = rnd(3,9); b = rnd(3,9); n = a+b; o = OBJS[1]; txt = `Il y a ${a} étoiles jaunes et ${b} étoiles roses. Combien d'étoiles en tout ?`; }
     return { color:A.peach, prompt:'Écoute l’histoire.', speech:txt,
-      visual:`<div class="abs" style="${pos(560,200,800)}font-size:46px;line-height:1.35;color:${A.ink}">${txt}</div>`,
+      visual:`<div class="abs" style="${pos(560,160,800,420)}display:table"><div style="display:table-cell;vertical-align:middle;font-size:46px;line-height:1.35;color:${A.ink}">${txt}</div></div>`,
       opts: numOpts(n,0,20).map(v=>({html:`<div class="t" style="font-size:130px">${v}</div>`, say:''+v, good:v===n})),
       hint1:()=>`Écoute encore : ${txt} Tu peux compter sur tes doigts. Essaie encore !`, hint2:()=>`Ça fait ${n}. Trouve le ${n}.` };
   },
@@ -1075,7 +1097,7 @@ function renderExercise(ex) {
   const tileH = ex.big ? 270 : 230, tileY = 870 - tileH;
   const dots = range(5).map(i=>`<div class="dot${i<S.i?' on':''}${i===S.i?' now':''}" style="left:${1300+i*58}px;top:73px"></div>`).join('');
   const tiles = ex.opts.map((o,i)=>`<div class="f sel2 tile ans" data-act="ans" data-arg="${i}" data-say="${o.say}"
-      style="${pos(380+i*300,tileY,270,tileH)}border-color:${COLS[i]};color:${COLS[i]}">${o.html}<div class="chk">${iconSvg('check','#000',1)}</div><div class="okb">OK ?</div></div>`).join('');
+      style="${pos(390+i*300,tileY,250,tileH)}border-color:${COLS[i]};color:${COLS[i]}">${o.html}<div class="chk">${iconSvg('check','#1d1826',1)}</div><div class="okb">OK ?</div></div>`).join('');
   show(`<div class="layer bgex"></div><div class="abs panel" style="${pos(350,160,1220,420)}"></div>
     ${backBtn()}${speakBtn(180,40)}
     <div class="abs prompt" style="${pos(320,40,960)}color:${ex.color}">${ex.prompt}</div>${dots}
@@ -1101,7 +1123,7 @@ function answer(i, el) {
   if (!o.good && ex.palier != null && !S.err && S.place && !S.place.done) {
     const k = S.place.k; placeEnd(k ? PALIERS[S.place.steps[k-1]].pass : 'i/o'); }
   if (o.good) {
-    busy = true; el.classList.remove('pulse'); el.classList.add('good'); el.style.background = COLS[i];
+    busy = true; el.classList.remove('pulse'); el.classList.add('good'); el.style.background = COLS[i]; el.style.color = '#1d1826';
     sfx.good(); const p = pick(PRAISE); setMood('happy','up','hop2'); setBubble(p, A.mint); say(p);
     sparkle(parseInt(el.style.left,10)+135, parseInt(el.style.top,10)+60, 6);
     const d = all('.dot')[S.i]; if (d) d.classList.add('on');
@@ -1176,12 +1198,13 @@ function revealCards(onDone) {
 function screenAlbum(type) {
   type = type || 'miam'; const T = TYPES[type];
   const ids = GIFT_IDS.filter(id=>GIFTS[id].type===type), n = ids.filter(owns).length;
-  const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(560+i*330,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}</div>`).join('');
-  const cards = ids.map((id,k)=>`<div class="card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}" style="${pos(130+(k%5)*275,175+Math.floor(k/5)*350,245,330)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`).join('');
+  const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}</div>`).join('');
+  const use = id => type==='miam' && owns(id) && stock(id)>0;
+  const cards = ids.map((id,k)=>`<div class="${use(id)?'f ':''}card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:''} style="${pos(135+(k%5)*275,178+Math.floor(k/5)*350,235,318)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`).join('');
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.peach}">Album</div>${tabs}
     <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
-    {focus:`.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k)}});
-  say(`${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Ce qui se mange disparaît quand on l’utilise.':''}`);
+    {focus:`.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }}});
+  say(`${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.':''}`);
 }
 
 /* --- 6. On joue avec le cadeau --- */
@@ -1194,12 +1217,12 @@ function screenPlay() {
     ${compDiv(600,370,310,'wow','up','hop')}
     <div id="gift" class="obj" style="${pos(GIFT_HOME[0],GIFT_HOME[1],GIFT_HOME[2],GIFT_HOME[2])}${worn?'opacity:0;':''}"><div id="giftIn" style="width:100%;height:100%">${giftSvg(id)}</div></div>
     ${bubble('bub',900,190,600,`Merci pour ${G.art} !`)}
-    ${G.type==='miam'?`<div class="abs pill" id="stk" style="${pos(1180,40,380,84)}text-align:center;line-height:84px;font-size:34px;color:${A.peach}">Il y en a ${stock(id)} · ça se mange !</div>`:''}
-    ${collection()}
+    ${G.type==='miam'?`<div class="abs pill" id="stk" style="${pos(960,40,400,84)}text-align:center;line-height:84px;font-size:34px;color:${A.peach}">Il y en a ${stock(id)}</div>`:''}
+    ${S.snack?backBtn():''}
     <div class="f btn peach" id="act" data-act="act" style="${pos(1080,760,460)}" data-say="${G.verb}">${G.verb}</div>
     ${S.snack?`<div class="f btn mint" id="sleep" data-act="next" style="${pos(40,760,460)}display:none" data-say="On fait une mission">Une mission !</div>`
       :`<div class="f btn lilac" id="sleep" data-act="sleep" style="${pos(40,760,420)}display:none" data-say="Au dodo">Au dodo</div>`}`,
-    {focus:'#act', actions:{act:playAction, sleep:screenSleep, next:()=>{ hush(); screenRoom(); }}});
+    {focus:'#act', back:S.snack?()=>{ hush(); screenWake(); }:null, actions:{act:playAction, sleep:screenSleep, next:()=>{ hush(); screenRoom(); }, back:()=>{ hush(); screenWake(); }}});
   later(()=>say(`Merci pour ${G.art} ! On joue ?`), 300);
 }
 function playAction() {
@@ -1241,16 +1264,17 @@ function playAction() {
       later(()=>{ $('room').innerHTML = roomSvg(); gi.style.opacity=0; sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }, 800);
     } else { sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }
   }
-  sfx.gift(); setBubble(G.line, A.peach); say(G.line);
+  let parts = 2; const both = f => () => { if (--parts === 0) f(); };
+  sfx.gift(); setBubble(G.line, A.peach);
   if ($('stk')) $('stk').innerHTML = stock(id) ? `Il en reste ${stock(id)}` : 'Il n’y en a plus';
-  later(()=>{
+  const step = both(()=>{
     busy = false;
     const act = $('act'), sl = $('sleep');
     act.innerHTML = 'Encore !'; act.setAttribute('data-say','Encore');
     if (sl.style.display === 'none') sl.style.display = '';
     if (G.type === 'miam') {
-      if (stock(id) > 0) { act.innerHTML = `Encore ! ×${stock(id)}`; }
-      else { act.style.display = 'none'; setMood('happy','',''); setBubble('Il n’y en a plus… C’était trop bon !', A.peach);
+      if (stock(id) > 0) { act.innerHTML = 'Encore !'; }
+      else { act.style.display = 'none'; setMood('happy','',''); setBubble(G.cat==='manger' ? 'Il n’y en a plus… C’était trop bon !' : 'Il n’y en a plus… C’était trop bien !', A.peach);
         say(S.snack ? `Il n'y en a plus ! Merci${NOM()}. On fait une mission ?` : `Il n'y en a plus ! Merci${NOM()}. Je commence à avoir sommeil…`); setFocus(sl, true); return; }
     }
     if (S.snack) { setBubble('Merci ! On fait une mission ?', A.mint); if (S.plays===1) later(()=>say(`Merci${NOM()} ! On fait une mission ?`), 1800); }
@@ -1258,20 +1282,63 @@ function playAction() {
       setMood('sleep','', ''); setBubble('Aaah… j’ai sommeil…', A.lilac); say('Aaah… je commence à avoir sommeil…');
       setFocus(sl, true);
     }
-  }, wait);
+  });
+  say(G.line, step); later(step, wait);
 }
 
 
 /* --- Porte parent : une multiplication pour passer au profil Admin --- */
 const mainName = () => { try { const m = JSON.parse(localStorage.getItem('pomponV1b') || 'null'); if (m && m.child) return m.child; } catch (e) {} return 'l’enfant'; };
-function screenGate(tab) {
+/* Question pour les grands : onOk si la multiplication est juste, sinon onBack. */
+function screenGate(onOk, onBack, title) {
   hush(); const a = rnd(6, 9), b = rnd(6, 9), ok = a*b;
   const opts = shuffle([ok, ok+a, ok-b, ok+10]);
   show(`<div class="layer bgex"></div>${backBtn()}
-    <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Pour les parents</div>
+    <div class="abs title" style="left:190px;top:52px;color:${A.fg}">${title || 'Pour les parents'}</div>
     <div class="abs" style="${pos(200,250,1200)}text-align:center;font-size:90px;font-weight:600;color:${A.butter}">${a} × ${b} = ?</div>
     ${opts.map((v,i)=>`<div class="f btn lilac" data-act="ans" data-arg="${v}" data-say="${v}" style="${pos(170+i*330,560,290)}text-align:center">${v}</div>`).join('')}`,
-    {back:()=>screenSuivi(tab), actions:{back:()=>screenSuivi(tab), ans:v=>{ if (+v === ok) { setProfil('admin'); sfx.pop(); screenSuivi(tab); say('Profil Admin.'); } else screenSuivi(tab); }}});
+    {back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else onBack(); }}});
+}
+/* --- Remettre à zéro (Suivi) : tout, la progression ou l'album. Profil de l'enfant : multiplication puis confirmation. --- */
+const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','stats','fragile','placed','snackDay'];
+function doReset(what) {
+  if (what === 'tout') { store = {comp:null, cards:{}, worn:[], seen:{}}; }
+  else if (what === 'prog') PROG_KEYS.forEach(k=>{ delete store[k]; });
+  else { store.cards = {}; store.seen = {}; store.worn = []; }
+  store.resetAt = Date.now(); save();
+}
+function screenReset(tab) {
+  hush(); const back = () => screenSuivi(tab);
+  const C = [['tout','Tout','Progression, cartes, prénom et compagnon',A.pink],['prog','Progression','Sons, calculs, étoiles et coffres',A.mint],['album','Album','Toutes les cartes',A.peach]];
+  const who = profil === 'admin' ? 'du profil Admin' : `de ${mainName()}`;
+  const confirm = c => { const go = () => screenConfirm(c, tab); if (profil === 'admin') go(); else screenGate(go, () => screenReset(tab), 'Remettre à zéro'); };
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Remettre à zéro</div>
+    <div class="abs small" style="${pos(190,140,1300)}font-size:34px;color:${A.muted}">Qu’est-ce qu’on efface ${who} ?</div>
+    ${C.map((c,i)=>`<div class="f tile rst" data-act="pick" data-arg="${i}" data-say="${c[1]}" style="${pos(140+i*460,280,400,360)}border-color:${c[3]}">
+      <div class="rglab" style="top:90px;color:${c[3]};font-size:58px">${c[1]}</div><div class="rgsub">${c[2]}</div></div>`).join('')}`,
+    {focus:'.rst', back, actions:{back, pick:i=>confirm(C[+i])}});
+}
+function screenConfirm(c, tab) {
+  hush(); const back = () => screenReset(tab);
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Sûr ?</div>
+    <div class="abs devtxt" style="${pos(200,260,1200)}">On efface : <b style="color:${c[3]}">${c[1].toLowerCase()}</b> (${c[2].toLowerCase()}).<br>${profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.'}</div>
+    <div class="f btn ghost" data-act="back" data-say="Non" style="${pos(250,620,520)}">Non</div>
+    <div class="f btn peach" data-act="ok" data-say="Oui, effacer" style="${pos(830,620,520)}">Oui, effacer</div>`,
+    {focus:'[data-act=back]', back, actions:{back, ok:()=>{ doReset(c[0]); sfx.pop(); if (c[0] === 'tout') screenWake(); else { screenSuivi(tab); say('C’est effacé.'); } }}});
+}
+/* --- Réglages (pour les grands) : compagnon, prénom, appareils, suivi --- */
+function screenReglages() {
+  hush(); const c = CP();
+  const T = [['comp','Compagnon',`<div class="rgcomp">${compSvg(cid(),'open','',[])}</div>`,A.peach],
+    ['kid','Prénom',`<div class="rgletter" style="color:${A.butter}">${(store.child||'?').replace(/</g,'').charAt(0).toUpperCase()}</div>`,A.butter],
+    ['dev','Appareils',`<div class="rgico">${iconSvg('tv',A.lilac)}</div>`,A.lilac],
+    ['suivi','Suivi',`<div class="rgico">${iconSvg('chart',A.mint)}</div>`,A.mint]];
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Réglages</div>
+    ${T.map((t,i)=>`<div class="f tile rgt" data-act="${t[0]}" data-say="${t[1]}" style="${pos(110+i*355,250,310,420)}border-color:${t[3]};">${t[2]}<div class="rglab" style="color:${t[3]}">${t[1]}</div></div>`).join('')}
+    <div class="abs small" style="${pos(0,760,1600)}text-align:center;font-size:32px;color:${A.muted}">Pour les grands</div>`,
+    {focus:'.rgt', back:screenWake, actions:{back:screenWake, comp:()=>screenChoose(false, screenReglages),
+      kid:()=>screenName(screenReglages, screenReglages), dev:()=>screenAppareils(), suivi:()=>screenSuivi()}});
+  later(()=>say('Réglages.'), 300);
 }
 /* --- Appareils (parents) : code famille pour partager la progression de l'enfant entre la télé et l'iPad --- */
 const syncTxt = () => sync.busy ? 'Synchronisation…' : sync.err === 'net' ? 'Pas de connexion pour l’instant, nouvel essai tout seul.'
@@ -1279,7 +1346,7 @@ const syncTxt = () => sync.busy ? 'Synchronisation…' : sync.err === 'net' ? 'P
 function screenAppareils(tab, msg) {
   hush(); const code = famille(), nm = mainName();
   const head = `<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Appareils</div>`;
-  const back = () => screenSuivi(tab);
+  const back = screenReglages;
   if (!SYNC_ON()) return show(`${head}<div class="abs devtxt" style="${pos(200,300,1200)}">La sauvegarde partagée n’est pas encore branchée dans cette version.</div>`, {back, actions:{back}});
   if (code) {
     show(`${head}
@@ -1355,12 +1422,11 @@ function screenSuivi(tab) {
   show(`<div class="layer bgex"></div>${backBtn()}
     <div class="abs title" style="left:190px;top:52px;color:${A.fg}">Suivi</div>${tabs}
     <div id="sinfo" class="abs sinfo" style="${pos(940,44,620)}"></div>
-    ${profil==='main'?`<div class="f sprof" data-act="kid" data-say="Prénom" style="${pos(1243,698,300,56)}">${store.child?'Prénom : '+store.child.replace(/</g,''):'Prénom'}</div>`:''}
-    <div class="f sprof" data-act="dev" data-say="Appareils" style="${pos(1243,766,300,56)}">Appareils</div>
+    <div class="f sprof" data-act="reset" data-say="Remettre à zéro" style="${pos(1243,766,300,56)}">Remettre à zéro</div>
     <div class="f sprof" data-act="prof" data-say="${profil==='admin'?`Revenir au profil de ${mainName()}`:'Profil Admin'}" style="${pos(1243,834,300,56)}">${profil==='admin'?`Profil ${mainName()}`:'Admin'}</div>
     <div class="abs slegend" style="${pos(662,724,560)}"><div class="lgc"><b>Leçons</b><br><i class="lg vue"></i>vues<br><i class="lg cours"></i>en cours<br><i class="lg avenir"></i>à venir</div><div class="lgc"><b>Réussi sans aide</b><br><i class="sdot" style="background:${A.mint}"></i>80 % et plus<br><i class="sdot" style="background:${A.butter}"></i>de 50 à 79 %<br><i class="sdot" style="background:${A.pink}"></i>moins de 50 %<br><i class="sdot nul"></i>pas encore travaillée</div></div>
-    ${cols}`, {focus:'.schip.cours', back:screenWake, actions:{back:screenWake, tab:t=>screenSuivi(t), dev:()=>screenAppareils(tab), kid:()=>screenName(()=>screenSuivi(tab), ()=>screenSuivi(tab)),
-      prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(tab); },
+    ${cols}`, {focus:'.schip.cours', back:screenReglages, actions:{back:screenReglages, tab:t=>screenSuivi(t), reset:()=>screenReset(tab),
+      prof:()=>{ if (profil==='admin') { setProfil('main'); sfx.pop(); screenSuivi(tab); say(`Retour au profil de ${mainName()}.`); } else screenGate(()=>{ setProfil('admin'); screenSuivi(tab); say('Profil Admin.'); }, ()=>screenSuivi(tab)); },
       set:id=>{ if (isL) { store.lecon = id; startAt(LV[id]); } else store.leconMath = id; far()[isL?'l':'c'] = isL ? LV[id] : MV[id]; save(); sfx.pop(); screenSuivi(tab);
         say(isL ? `Leçon en cours : ${LECONS[LV[id]][1].join(', ')||'les groupes de consonnes'}.` : `Leçon en cours : ${MATHS[MV[id]][3]}.`); }}});
   const info = el => { const id = el.getAttribute('data-arg');
@@ -1431,22 +1497,21 @@ const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 
     <path d="${pathD}" stroke="#000" stroke-opacity=".45" stroke-width="92" fill="none" stroke-linecap="round" transform="translate(0 10)"/>
     <path d="${pathD}" stroke="${mix(c,'#1a1420',.72)}" stroke-width="84" fill="none" stroke-linecap="round"/>
     <path d="${pathD}" stroke="${c}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/></svg>`; };
-const chestSvg = (open, col, dim) => { const W = c => dim ? mix(c,'#000000',.55) : c; col = W(col); return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+const chestSvg = (st, col) => { const open = st > 0; return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="50" cy="92" rx="42" ry="7" fill="#000" opacity=".45"/>
-  ${open ? `<path d="M50 44 L22 -4 M50 44 L50 -8 M50 44 L78 -4" stroke="${A.butter}" stroke-width="7" stroke-linecap="round" opacity=".35"/>
-  <path d="M14 50 L8 16 Q8 10 14 10 H86 Q92 10 92 16 L86 50Z" fill="${F(W('#7d5440'))}"/><path d="M18 48 L14 18 H86 L82 48Z" fill="${A.butter}" opacity=".55"/>
-  <rect x="26" y="20" width="22" height="30" rx="4" fill="${A.peach}" transform="rotate(-14 37 35)"/><rect x="52" y="18" width="22" height="30" rx="4" fill="${A.lilac}" transform="rotate(12 63 33)"/>
-  ${g(36,0,.7,ICON.star(FI(A.butter)))}` : ''}
-  <path d="M8 48 H92 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="${F(W('#a8714f'))}"/>
-  ${open ? '' : `<path d="M8 50 V36 Q8 18 50 18 Q92 18 92 36 V50Z" fill="${F(W('#c38a63'))}"/><path d="M28 19 V50 M72 19 V50" stroke="${col}" stroke-width="7"/>`}
+  ${st===1 ? `<path d="M50 44 L22 -4 M50 44 L50 -8 M50 44 L78 -4" stroke="${A.butter}" stroke-width="7" stroke-linecap="round" opacity=".35"/>` : ''}
+  ${open ? `<path d="M14 50 L8 16 Q8 10 14 10 H86 Q92 10 92 16 L86 50Z" fill="${F('#7d5440')}"/><path d="M18 48 L14 18 H86 L82 48Z" fill="${st===1 ? A.butter : '#2a1c1c'}" opacity="${st===1 ? .55 : .9}"/>` : ''}
+  ${st===1 ? `<rect x="26" y="20" width="22" height="30" rx="4" fill="${A.peach}" transform="rotate(-14 37 35)"/><rect x="52" y="18" width="22" height="30" rx="4" fill="${A.lilac}" transform="rotate(12 63 33)"/>` : ''}
+  <path d="M8 48 H92 V82 Q92 90 84 90 H16 Q8 90 8 82Z" fill="${F('#a8714f')}"/>
+  ${open ? '' : `<path d="M8 50 V36 Q8 18 50 18 Q92 18 92 36 V50Z" fill="${F('#c38a63')}"/><path d="M28 19 V50 M72 19 V50" stroke="${col}" stroke-width="7"/>`}
   <path d="M28 48 V90 M72 48 V90" stroke="${col}" stroke-width="7"/><rect x="8" y="46" width="84" height="7" fill="#000" opacity=".25"/>
-  <rect x="40" y="42" width="20" height="24" rx="5" fill="${F(W(A.gold))}"/><circle cx="50" cy="52" r="3.5" fill="#5a3a20"/></svg>`; };
+  <rect x="40" y="42" width="20" height="24" rx="5" fill="${F(A.gold)}"/><circle cx="50" cy="52" r="3.5" fill="#5a3a20"/></svg>`; };
 const stoneHtml = (s, k, idx, cur, fresh) => { const p = ptAt(idx*PLEN/(STONES[k].length-1)), on = reached(s), isC = s.t==='c';
   const L = isC ? null : LECONS[s.i], lab = isC ? MLAB[s.id] : (s.id==='ccv' ? 'fr' : L[1][0]);
   const col = isC ? A.peach : A.mint, sz = cur ? 120 : 100, n = nStars(s.id);
   const say = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]));
   const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh&&j===n-1?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
-  return `<div class="f nonav stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
+  return `<div class="f${on?'':' nonav'} stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-t="${s.t}" data-i="${s.i}" data-id="${s.id}" data-on="${on?1:0}" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
     <span class="slab${lab.length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
 /* opt : {k: monde affiché, after: {gained:[ids], moved:bool, next:fn}} */
 function screenPath(opt) {
@@ -1454,29 +1519,31 @@ function screenPath(opt) {
   const rd = [0,1,2,3,4].filter(chestReady); let k = opt.k != null ? opt.k : rd.length ? rd[0] : here;
   const after = opt.after, M = MONDES[k], list = STONES[k], c = CP();
   const curIdx = k === here ? list.map(s=>s.t==='l'&&s.i<=f.l).lastIndexOf(true) : -1;
-  const done = k < here, ready = chestReady(k), opened = !!(store.chests||{})[k];
+  const done = k < here, ready = chestReady(k), opened = !!(store.chests||{})[k], cst = ready ? 1 : opened ? 2 : 0;
   const stones = list.map((s,i)=>stoneHtml(s, k, i, i===curIdx, after && has(after.gained, s.id))).join('');
   const cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx*PLEN/(list.length-1) - 100)) : null;
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
-  const dots = MONDES.map((m,j)=>{ const got = !!(store.chests||{})[j];
-    return `<i class="mdot${j===k?' on':''}${j<here?' done':''}${got?' got':''}" style="${j===k||got?`background:${m.col};`:j<here?`background:${mix(m.col,'#000000',.4)};`:''}">${got?iconSvg('star','#1a1020',1):''}</i>`; }).join('');
-  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1360,150,200,200)}">${chestSvg(opened, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
+  const dots = MONDES.map((m,j)=>{ const fin = j < here, lk = j > here;
+    return `<i class="mdot${j===k?' on':''}${fin?' fin':''}${lk?' lk':''}" style="${lk?'':`background:${m.col};`}">${fin?iconSvg('check','#1a1020',1):lk?iconSvg('lock','#6f6878',1):''}</i>`; }).join('');
+  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1300,140,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
-  const locks = nr >= 0 ? `<div class="abs" style="${pos(1360,356,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
+  const locks = nr >= 0 ? `<div class="abs" style="${pos(1285,325,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
-  const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" style="${pos(1150,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
-    <div class="f round${k===4?' off':''}" data-act="mk" data-arg="${k+1}" style="${pos(1464,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
+  const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" data-dir="-1" style="${pos(1130,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
+    <div class="f round${k>=here?' off':''}" data-act="mk" data-arg="${k+1}" data-dir="1" style="${pos(1474,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
   show(`<div class="layer">${mondeSvg(k)}</div>${after?'':backBtn()}
     <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
     <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
-    ${after?'':`<div class="abs mdots" style="${pos(1262,72,190)}">${dots}</div>`}${nav}
+    ${after?'':`<div class="abs mdots" style="${pos(1240,72,224)}">${dots}</div>`}${nav}
     ${stones}${chest}${locks}${comp}
     ${cp&&after ? bubble('bub', Math.max(30,Math.min(1600-520,cp.x+60)), Math.max(150,cp.y-280), 460, bubTxt, A.mint) : ''}
     ${nextBtn}`,
-    {focus: after ? '.btn' : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
-      back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<5) { sfx.pop(); screenPath({k:j}); } },
-      stone:(a,el)=>{ say(el.getAttribute('data-say')); el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle'); },
+    {focus: after ? '.btn' : opt.dir ? ((opt.dir>0 ? k<here : k>0) ? '[data-dir="'+opt.dir+'"]' : (opt.dir>0 ? k>0 : k<here) ? '[data-dir="'+(-opt.dir)+'"]' : '[data-act=back]') : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
+      back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<=here) { sfx.pop(); screenPath({k:j, dir:j>k?1:-1}); } },
+      stone:(a,el)=>{ el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
+        if (el.getAttribute('data-on') !== '1' || after) return say(el.getAttribute('data-say'));
+        hush(); sfx.pop(); S.free = {t:el.getAttribute('data-t'), id:el.getAttribute('data-id')}; S.kind = S.free.t==='c' ? 'calc' : 'read'; startMission(); },
       chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
@@ -1488,10 +1555,10 @@ function screenPath(opt) {
 /* Fin de mission : une étoile sur la leçon travaillée, puis le compagnon avance si le niveau a monté */
 function missionPath(next) {
   const st = store.stars || (store.stars = {}), gained = [], f0 = far().l;
-  const ids = []; if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]);
+  const ids = []; if (S.free) ids.push(S.free.id); else { if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]); }
   ids.forEach(id=>{ if ((st[id]||0) < 3) { st[id] = (st[id]||0)+1; gained.push(id); } });
   if (nextSkipped() >= 0 && (store.rat||0) < RAT) store.rat = (store.rat||0) + 1;
-  adapt(); const f = far(); save();
+  if (!S.free) adapt(); const f = far(); save();
   const ready = [0,1,2,3,4].filter(chestReady);
   screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, moved: f.l > f0, next:next}});
 }
