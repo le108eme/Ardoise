@@ -124,10 +124,10 @@ const bodyOf = (cid,m,acc,pose) => {
       : `<path d="M70 120 Q104 128 108 100 Q96 110 72 108Z" fill="${F(c.tail)}"/>`) : '';
   const owlFeathers = cid==='chouette' ? `<path d="M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0" stroke="#c98a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : '';
   const scarf = has(acc,'echarpe') ? `<rect x="22" y="80" width="56" height="13" rx="6.5" fill="${F(A.mint)}"/><rect x="58" y="86" width="12" height="26" rx="5" fill="${F(A.mint)}"/>` : '';
-  return `<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>${has(acc,'cape')?`<g transform="translate(5 76) scale(.9 .6)">${CAPE()}</g>`:''}${tail}${fl}${flip(fl)}
+  return `<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>${has(acc,'cape')?CAPEB:''}${tail}${fl}${flip(fl)}
     <ellipse cx="50" cy="104" rx="32" ry="28" fill="${F(c.main)}"/><ellipse cx="50" cy="108" rx="21" ry="22" fill="${F(c.belly)}"/>${owlFeathers}
     <ellipse cx="38" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/><ellipse cx="62" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/>
-    ${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${headOf(cid,m,acc)}`;
+    ${has(acc,'cape')?CAPEF:''}${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${headOf(cid,m,acc)}`;
 };
 const PB = {x:-12,y:-16,w:124,h:154};
 const compSvg = (cid,m,pose,acc) => `<svg viewBox="${PB.x} ${PB.y} ${PB.w} ${PB.h}" xmlns="http://www.w3.org/2000/svg">${bodyOf(cid,m,acc,pose)}</svg>`;
@@ -147,6 +147,8 @@ const WEAR = {
 const BOW = () => `<path d="M50 40 L88 16 L88 64Z M50 40 L12 16 L12 64Z" fill="${F(A.pink)}"/><circle cx="50" cy="40" r="11" fill="${F('#e0457f')}"/>`;
 const FLOWER = () => `${range(6).map(i=>{const a=i*Math.PI/3;return `<circle cx="${(50+Math.cos(a)*24).toFixed(1)}" cy="${(50+Math.sin(a)*24).toFixed(1)}" r="18" fill="${F(A.pink)}"/>`}).join('')}<circle cx="50" cy="50" r="15" fill="${F(A.butter)}"/>`;
 const BOOTS = () => `<path d="M22 20 H44 V70 H56 Q62 70 62 78 V86 H22Z" fill="${F(A.butter)}"/><path d="M52 20 H74 V70 H86 Q92 70 92 78 V86 H52Z" fill="${F(A.butter)}" opacity=".9"/><path d="M22 30 H44 M52 30 H74" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`;
+const CAPEB = `<path d="M26 80 L-6 128 Q50 142 106 128 L74 80Z" fill="${F('#ff8a7a')}"/><path d="M26 80 L-6 128 Q8 132 22 134 L34 84Z" fill="#000" opacity=".12"/>`;
+const CAPEF = `<path d="M24 82 Q50 98 76 82 L74 92 Q50 108 26 92Z" fill="${F('#ff8a7a')}"/><circle cx="50" cy="98" r="5.5" fill="${F(A.gold)}"/>`;
 const CAPE = () => `<path d="M30 14 L8 92 Q50 100 92 92 L70 14Z" fill="${F('#ff8a7a')}"/><path d="M26 10 H74 Q74 24 50 24 Q26 24 26 10Z" fill="${F(A.gold)}"/>${g(38,40,.6,ICON.star(FI(A.butter)))}`;
 const RAR = {
   commune:{label:'Commune', n:1},
@@ -257,7 +259,8 @@ const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else 
 const jget = k => { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { return null; } };
 const famille = () => lsGet(KCODE);
 const sync = {busy:false, again:false, ok:0, err:'', t:null};
-const COUNTERS = {cards:1, stars:1};
+const COUNTERS = {cards:1};
+const MAXES = {stars:1};
 const UNIONS = {seen:1, chests:1};
 const PERKEY = {adapt:1, fragile:1};
 const canon = v => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v);
@@ -275,6 +278,7 @@ const mergeSave = (b, l, r) => {
   keysOf(b, l, r).forEach(k => {
     const B = b[k], L = l[k], R = r[k];
     if (COUNTERS[k]) { const o = {}; keysOf(B, L, R).forEach(i => { const v = add3((B||{})[i], (L||{})[i], (R||{})[i]); if (v || (L||{})[i] != null || (R||{})[i] != null) o[i] = v; }); out[k] = o; }
+    else if (MAXES[k]) { const o = {}; keysOf(B, L, R).forEach(i => { const v = Math.max(num((L||{})[i]), num((R||{})[i])); if (v) o[i] = v; }); out[k] = o; }
     else if (k === 'stats') { const o = {}; keysOf(B, L, R).forEach(i => { const bb = (B||{})[i]||{}, ll = (L||{})[i]||{}, rr = (R||{})[i]||{};
         o[i] = {n:add3(bb.n, ll.n, rr.n), ok:add3(bb.ok, ll.ok, rr.ok)}; }); out[k] = o; }
     else if (UNIONS[k]) { const o = {}; keysOf(L, R).forEach(i => { if ((L||{})[i] || (R||{})[i]) o[i] = (L||{})[i] || (R||{})[i]; }); out[k] = o; }
@@ -355,6 +359,12 @@ setInterval(() => { if (!document.hidden) syncSoon(0); }, 120000);
 const setLecon = () => { const m = /lecon=([^&?#]+)/.exec(location.hash + location.search); if (m) { store.lecon = decodeURIComponent(m[1]); save(); } };
 const SHOW_ALL = /[?&]toutes/.test(location.search) || location.hash==='#toutes';
 const owns = id => !!store.seen[id];
+/* Déco posée dans la chambre (store.deco) et cartes pas encore mises (store.fresh) : tenue = portée (store.worn). */
+const decoOn = () => { if (!store.deco) { store.deco = {}; GIFT_IDS.forEach(id=>{ if (GIFTS[id].type==='deco' && owns(id)) store.deco[id] = 1; }); } return store.deco; };
+const isOn = id => GIFTS[id].type==='tenue' ? has(store.worn, id) : GIFTS[id].type==='deco' ? !!decoOn()[id] : false;
+const freshOf = type => Object.keys(store.fresh||{}).filter(id=>GIFTS[id] && owns(id) && !isOn(id) && (!type || GIFTS[id].type===type));
+const markFresh = ids => { const f = store.fresh || (store.fresh = {}); ids.forEach(id=>{ if ((GIFTS[id].type==='tenue' || GIFTS[id].type==='deco') && !isOn(id)) f[id] = 1; }); };
+const dot = n => n ? `<i class="ndot">${iconSvg('sparkle','#1a1020',1)}</i>` : '';
 const inAlbum = id => SHOW_ALL || owns(id);
 const stock = id => store.cards[id]||0;
 const ownedCount = () => GIFT_IDS.filter(owns).length;
@@ -384,7 +394,7 @@ setInterval(()=>{ const a=clkAngles(), set=(cls,v)=>{ const l=document.querySele
   set('clk-h',a[0]); set('clk-m',a[1]); }, 10000);
 const roomSvg = (o) => {
   o=o||{}; const sleep=!!o.sleep, skip=o.skip||'';
-  const deco = id => owns(id) && id!==skip && GIFTS[id].slot;
+  const deco = id => owns(id) && id!==skip && GIFTS[id].slot && decoOn()[id];
   const lamp = deco('lampe');
   let back = `<rect width="1600" height="640" fill="url(#wall)"/>
     <path d="M150 390 L470 390 L690 640 L-10 640Z" fill="url(#beam)"/>
@@ -616,9 +626,9 @@ function screenWake() {
     ${bubble('bub',0,250,520,'',null,true)}
     ${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
     <div class="f round reg" data-act="reg" style="${pos(1440,60,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}</div>
-    <div class="f btn peach" data-act="wake" style="${pos(330,755,600)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
-    <div class="f round" data-act="path" style="${pos(1000,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
-    <div class="f round" data-act="album" style="${pos(1170,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>`,
+    <div class="f btn peach" data-act="wake" style="${pos(500,755,600)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
+    <div class="f round" data-act="path" style="${pos(1170,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
+    <div class="f round" data-act="album" style="${pos(1340,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}${dot(freshOf().length)}</div>`,
     {focus:'[data-act=wake]', actions:{wake:()=>{ hush(); sfx.gift(); afterWake(); }, album:()=>screenAlbum(), path:()=>screenPath(), reg:screenReglages, poke:petPoke}});
   later(()=>{ petSay(`Coucou${NOM()} !`); say(`Coucou${NOM()} ! Tu viens jouer avec moi ?`); }, 500);
   later(petIdle, 4200);
@@ -634,7 +644,7 @@ const petWalk = (x, cb) => { const w=$('walker'), f=$('flip'); if(!w) return;
   later(()=>{ if($('flip')) $('flip').className = 'flip' + (d<0?' left':''); if (cb) cb(); }, t*1000); };
 function petIdle() {
   if (!$('walker')) return;
-  const deco = GIFT_IDS.filter(id=>GIFTS[id].type==='deco' && owns(id) && GIFTS[id].slot && !GIFTS[id].special);
+  const deco = GIFT_IDS.filter(id=>GIFTS[id].type==='deco' && isOn(id) && GIFTS[id].slot && !GIFTS[id].special);
   const miam = GIFT_IDS.filter(id=>GIFTS[id].type==='miam' && stock(id)>0);
   const opts = ['walk','walk','dance','think','nap'];
   if (deco.length) opts.push('deco','deco');
@@ -1162,7 +1172,7 @@ function screenPacks() {
 function openPack(i) {
   busy = true; hush(); disarm();
   S.drawn = drawPack();
-  S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
+  S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); markFresh(S.drawn); save();
   PACKS.forEach((p,k)=>{ if(k!==i){ $('pk'+k).style.opacity=0; } });
   const pk = $('pk'+i); pk.classList.remove('focus'); pk.style.left='650px'; $('ptxt').innerHTML = 'On ouvre…';
   later(()=>pk.classList.add('shake'), 600);
@@ -1195,16 +1205,21 @@ function revealCards(onDone) {
 }
 
 /* --- 5. Albums : un par type de cadeau --- */
-function screenAlbum(type) {
+function screenAlbum(type, focusId, msg) {
   type = type || 'miam'; const T = TYPES[type];
   const ids = GIFT_IDS.filter(id=>GIFTS[id].type===type), n = ids.filter(owns).length;
-  const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}</div>`).join('');
+  const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}${k!=='miam'?dot(freshOf(k).length):''}</div>`).join('');
   const use = id => type==='miam' && owns(id) && stock(id)>0;
-  const cards = ids.map((id,k)=>`<div class="${use(id)?'f ':''}card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:''} style="${pos(135+(k%5)*275,178+Math.floor(k/5)*350,235,318)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`).join('');
+  const tog = id => type!=='miam' && owns(id);
+  const cards = ids.map((id,k)=>`<div class="${use(id)||tog(id)?'f ':''}card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:tog(id)?` data-act="toggle" data-arg="${id}" data-say="${GIFTS[id].art}${isOn(id)?(type==='tenue'?', portée':', posée'):''}"`:''} style="${pos(135+(k%5)*275,178+Math.floor(k/5)*350,235,318)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div>${tog(id)&&isOn(id)?`<i class="onb">${iconSvg('check','#1a1020',1)}</i>`:''}${tog(id)&&store.fresh&&store.fresh[id]&&!isOn(id)?dot(1):''}</div>`).join('');
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.peach}">Album</div>${tabs}
-    <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
-    {focus:`.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k), give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }}});
-  say(`${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.':''}`);
+    <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${type!=='miam'?' · OK pour '+(type==='tenue'?'mettre ou enlever':'poser ou enlever'):''}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
+    {focus:focusId ? `[data-arg="${focusId}"]` : `.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k),
+      toggle:id=>{ const G = GIFTS[id]; sfx.pop(); let m;
+        if (isOn(id)) { if (G.type==='tenue') store.worn = store.worn.filter(w=>w!==id); else delete decoOn()[id]; m = G.type==='tenue' ? `Tu as enlevé ${G.art}.` : `Tu as enlevé ${G.art} de la chambre.`; }
+        else { if (G.type==='tenue') store.worn = store.worn.filter(w=>SLOT[w]!==SLOT[id]).concat([id]); else decoOn()[id] = 1; m = G.type==='tenue' ? `Tu as mis ${G.art}.` : `Tu as posé ${G.art} dans la chambre.`; }
+        if (store.fresh) delete store.fresh[id]; save(); screenAlbum(type, id, m); }, give:id=>{ hush(); sfx.pop(); S.gift=id; S.snack=true; screenPlay(); }}});
+  say(msg || `${T.say} : tu en as ${n} sur ${ids.length}.${type==='miam'?' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.':' Choisis une carte pour '+(type==='tenue'?'la mettre ou l’enlever.':'la poser ou l’enlever.')}`);
 }
 
 /* --- 6. On joue avec le cadeau --- */
@@ -1228,6 +1243,9 @@ function screenPlay() {
 function playAction() {
   const id = S.gift, G = GIFTS[id], gi = $('gift'), inner = $('giftIn');
   S.plays++; busy = true; let wait = 1700;
+  if (G.type === 'deco') decoOn()[id] = 1;
+  if (store.fresh) delete store.fresh[id];
+  save();
   const home = () => { gi.style.left=GIFT_HOME[0]+'px'; gi.style.top=GIFT_HOME[1]+'px'; gi.style.width=gi.style.height=GIFT_HOME[2]+'px'; };
   const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   if (G.type === 'miam') { store.cards[id] = Math.max(0, stock(id)-1); save(); }
@@ -1304,7 +1322,7 @@ const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','stats'
 function doReset(what) {
   if (what === 'tout') { store = {comp:null, cards:{}, worn:[], seen:{}}; }
   else if (what === 'prog') PROG_KEYS.forEach(k=>{ delete store[k]; });
-  else { store.cards = {}; store.seen = {}; store.worn = []; }
+  else { store.cards = {}; store.seen = {}; store.worn = []; store.deco = {}; store.fresh = {}; }
   store.resetAt = Date.now(); save();
 }
 function screenReset(tab) {
@@ -1510,7 +1528,7 @@ const stoneHtml = (s, k, idx, cur, fresh) => { const p = ptAt(idx*PLEN/(STONES[k
   const L = isC ? null : LECONS[s.i], lab = isC ? MLAB[s.id] : (s.id==='ccv' ? 'fr' : L[1][0]);
   const col = isC ? A.peach : A.mint, sz = cur ? 120 : 100, n = nStars(s.id);
   const say = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]));
-  const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh&&j===n-1?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
+  const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh!=null&&fresh>=0&&j>=fresh&&j<n?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
   return `<div class="f${on?'':' nonav'} stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-t="${s.t}" data-i="${s.i}" data-id="${s.id}" data-on="${on?1:0}" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
     <span class="slab${lab.length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
 /* opt : {k: monde affiché, after: {gained:[ids], moved:bool, next:fn}} */
@@ -1520,7 +1538,7 @@ function screenPath(opt) {
   const after = opt.after, M = MONDES[k], list = STONES[k], c = CP();
   const curIdx = k === here ? list.map(s=>s.t==='l'&&s.i<=f.l).lastIndexOf(true) : -1;
   const done = k < here, ready = chestReady(k), opened = !!(store.chests||{})[k], cst = ready ? 1 : opened ? 2 : 0;
-  const stones = list.map((s,i)=>stoneHtml(s, k, i, i===curIdx, after && has(after.gained, s.id))).join('');
+  const stones = list.map((s,i)=>stoneHtml(s, k, i, i===curIdx, after && has(after.gained, s.id) ? (after.prev[s.id]||0) : -1)).join('');
   const cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx*PLEN/(list.length-1) - 100)) : null;
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>{ const fin = j < here, lk = j > here;
@@ -1528,7 +1546,8 @@ function screenPath(opt) {
   const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1300,140,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
   const locks = nr >= 0 ? `<div class="abs" style="${pos(1285,325,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
-  const bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
+  const gn = after ? after.gained.reduce((a,id)=>a+nStars(id)-(after.prev[id]||0),0) : 0;
+  const bubTxt = after ? (gn > 1 ? gn+' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
   const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" data-dir="-1" style="${pos(1130,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
     <div class="f round${k>=here?' off':''}" data-act="mk" data-arg="${k+1}" data-dir="1" style="${pos(1474,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
@@ -1547,20 +1566,23 @@ function screenPath(opt) {
       chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
-    const sp = (after.gained.length ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
+    const sp = (gn > 1 ? `Bravo${NOM()} ! ${gn} étoiles de plus sur le chemin.` : gn === 1 ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
     later(()=>say(sp), 600); }
   else { const s = curIdx>=0 ? list[curIdx] : null;
     later(()=>say(ready ? `Le coffre du ${M.nom.replace(/^Le |^La /,'')} t'attend ! Ouvre-le.` : s ? `${M.nom}. ${c.name} est ici : le son ${LECONS[s.i][1][0]}.` : done ? `${M.nom}. Tu as fini ce monde !` : `${M.nom}. On y arrivera bientôt !`), 400); }
 }
 /* Fin de mission : une étoile sur la leçon travaillée, puis le compagnon avance si le niveau a monté */
 function missionPath(next) {
-  const st = store.stars || (store.stars = {}), gained = [], f0 = far().l;
-  const ids = []; if (S.free) ids.push(S.free.id); else { if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]); if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]); }
-  ids.forEach(id=>{ if ((st[id]||0) < 3) { st[id] = (st[id]||0)+1; gained.push(id); } });
+  const st = store.stars || (store.stars = {}), gained = [], prev = {}, f0 = far().l;
+  /* étoiles selon le résultat : 3 = sans aucune erreur, 2 = au moins 3 exercices sur 5 du premier coup, 1 = mission finie. On garde la meilleure. */
+  const ids = []; if (S.free) ids.push([S.free.id, S.free.t==='c' ? 'calc' : 'lect']); else { if (S.kind !== 'calc') ids.push([LECONS[lecon()][0], 'lect']); if (S.kind !== 'read') ids.push([MATHS[leconMath()][0], 'calc']); }
+  ids.forEach(x=>{ const rs = (S.res||[]).filter(r=>r.a===x[1]); if (!rs.length) return;
+    const ok = rs.filter(r=>r.ok).length, n = ok === rs.length ? 3 : ok / rs.length >= .6 ? 2 : 1, old = st[x[0]]||0;
+    prev[x[0]] = old; if (n > old) { st[x[0]] = n; gained.push(x[0]); } });
   if (nextSkipped() >= 0 && (store.rat||0) < RAT) store.rat = (store.rat||0) + 1;
   if (!S.free) adapt(); const f = far(); save();
   const ready = [0,1,2,3,4].filter(chestReady);
-  screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, moved: f.l > f0, next:next}});
+  screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, prev:prev, moved: f.l > f0, next:next}});
 }
 /* Paquet étoile du coffre : 3 cartes, au moins rares, la dernière épique ou légendaire */
 const drawStar = () => { const out = [];
@@ -1571,7 +1593,7 @@ const drawStar = () => { const out = [];
 function openChest(k, next) {
   if (chestSkipped(k)) store.rat = 0;
   (store.chests || (store.chests = {}))[k] = 1;
-  S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); save();
+  S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); markFresh(S.drawn); save();
   show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.butter}">Le coffre ${MONDES[k].nom.replace(/^Le /,'du ').replace(/^La /,'de la ')}</div>
     <div class="f pack p-star" id="pk0" data-act="x" style="${pos(650,240,300,440)}"><div class="foil"></div><div class="pemb">${compSvg(cid(),'happy','up',[])}</div><div class="plab">Paquet étoile</div></div>
     <div class="abs small" id="ptxt" style="${pos(0,770,1600)}text-align:center;font-size:42px;color:${A.peach}">Un paquet étoile !</div>`, {actions:{}});

@@ -350,6 +350,12 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .mdot.on{width:34px;height:34px;border-radius:17px;margin:3px 8px;box-shadow:0 0 0 4px #fff}
 .mdot.on svg,.mdot.fin svg{padding:3px;box-sizing:border-box}
 .mdot.lk svg{padding:5px;box-sizing:border-box}
+.ndot{position:absolute;z-index:6;right:-8px;top:-8px;width:44px;height:44px;border-radius:22px;background:#ffe08a;border:4px solid #1a1020;box-sizing:border-box}
+.ndot svg{width:100%;height:100%;display:block;padding:3px;box-sizing:border-box}
+.card .ndot{left:-10px;right:auto;top:-10px;width:56px;height:56px;border-radius:28px}
+.onb{position:absolute;z-index:6;right:-12px;top:-12px;width:64px;height:64px;border-radius:32px;background:#8fe3cf;border:5px solid #1a1020;box-sizing:border-box}
+.onb svg{width:100%;height:100%;display:block}
+.ndot svg,.round .ndot svg{position:static!important;width:100%!important;height:100%!important;margin:0!important}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -652,7 +658,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var tail = c.tail ? cid === 'renard' ? "<path d=\"M72 118 Q112 112 104 74 Q96 92 74 100Z\" fill=\"".concat(F(c.tail), "\"/><path d=\"M104 74 Q108 86 100 92 Q98 82 104 74Z\" fill=\"#fff1e6\"/>") : "<path d=\"M70 120 Q104 128 108 100 Q96 110 72 108Z\" fill=\"".concat(F(c.tail), "\"/>") : '';
     var owlFeathers = cid === 'chouette' ? "<path d=\"M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0\" stroke=\"#c98a5e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" : '';
     var scarf = has(acc, 'echarpe') ? "<rect x=\"22\" y=\"80\" width=\"56\" height=\"13\" rx=\"6.5\" fill=\"".concat(F(A.mint), "\"/><rect x=\"58\" y=\"86\" width=\"12\" height=\"26\" rx=\"5\" fill=\"").concat(F(A.mint), "\"/>") : '';
-    return "<ellipse cx=\"50\" cy=\"134\" rx=\"40\" ry=\"7\" fill=\"url(#shadow)\"/>".concat(has(acc, 'cape') ? "<g transform=\"translate(5 76) scale(.9 .6)\">".concat(CAPE(), "</g>") : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(scarf).concat(headOf(cid, m, acc));
+    return "<ellipse cx=\"50\" cy=\"134\" rx=\"40\" ry=\"7\" fill=\"url(#shadow)\"/>".concat(has(acc, 'cape') ? CAPEB : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'cape') ? CAPEF : '').concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(scarf).concat(headOf(cid, m, acc));
   };
   var PB = {
     x: -12,
@@ -710,6 +716,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var BOOTS = function BOOTS() {
     return "<path d=\"M22 20 H44 V70 H56 Q62 70 62 78 V86 H22Z\" fill=\"".concat(F(A.butter), "\"/><path d=\"M52 20 H74 V70 H86 Q92 70 92 78 V86 H52Z\" fill=\"").concat(F(A.butter), "\" opacity=\".9\"/><path d=\"M22 30 H44 M52 30 H74\" stroke=\"#000\" stroke-opacity=\".2\" stroke-width=\"4\"/>");
   };
+  var CAPEB = "<path d=\"M26 80 L-6 128 Q50 142 106 128 L74 80Z\" fill=\"".concat(F('#ff8a7a'), "\"/><path d=\"M26 80 L-6 128 Q8 132 22 134 L34 84Z\" fill=\"#000\" opacity=\".12\"/>");
+  var CAPEF = "<path d=\"M24 82 Q50 98 76 82 L74 92 Q50 108 26 92Z\" fill=\"".concat(F('#ff8a7a'), "\"/><circle cx=\"50\" cy=\"98\" r=\"5.5\" fill=\"").concat(F(A.gold), "\"/>");
   var CAPE = function CAPE() {
     return "<path d=\"M30 14 L8 92 Q50 100 92 92 L70 14Z\" fill=\"".concat(F('#ff8a7a'), "\"/><path d=\"M26 10 H74 Q74 24 50 24 Q26 24 26 10Z\" fill=\"").concat(F(A.gold), "\"/>").concat(g(38, 40, .6, ICON.star(FI(A.butter))));
   };
@@ -1234,7 +1242,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     t: null
   };
   var COUNTERS = {
-    cards: 1,
+    cards: 1
+  };
+  var MAXES = {
     stars: 1
   };
   var UNIONS = {
@@ -1282,43 +1292,50 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           if (v || (L || {})[i] != null || (R || {})[i] != null) o[i] = v;
         });
         out[k] = o;
-      } else if (k === 'stats') {
+      } else if (MAXES[k]) {
         var _o = {};
+        keysOf(B, L, R).forEach(function (i) {
+          var v = Math.max(num((L || {})[i]), num((R || {})[i]));
+          if (v) _o[i] = v;
+        });
+        out[k] = _o;
+      } else if (k === 'stats') {
+        var _o2 = {};
         keysOf(B, L, R).forEach(function (i) {
           var bb = (B || {})[i] || {},
             ll = (L || {})[i] || {},
             rr = (R || {})[i] || {};
-          _o[i] = {
+          _o2[i] = {
             n: add3(bb.n, ll.n, rr.n),
             ok: add3(bb.ok, ll.ok, rr.ok)
           };
         });
-        out[k] = _o;
-      } else if (UNIONS[k]) {
-        var _o2 = {};
-        keysOf(L, R).forEach(function (i) {
-          if ((L || {})[i] || (R || {})[i]) _o2[i] = (L || {})[i] || (R || {})[i];
-        });
         out[k] = _o2;
-      } else if (k === 'far') {
+      } else if (UNIONS[k]) {
         var _o3 = {};
+        keysOf(L, R).forEach(function (i) {
+          if ((L || {})[i] || (R || {})[i]) _o3[i] = (L || {})[i] || (R || {})[i];
+        });
+        out[k] = _o3;
+      } else if (k === 'far') {
+        var _o4 = {};
         ['l', 'c'].forEach(function (i) {
           var bb = (B || {})[i],
             ll = (L || {})[i],
             rr = (R || {})[i];
-          _o3[i] = ll == null ? rr : rr == null ? ll : !first && ll < num(bb) && same(rr, bb) ? ll : !first && rr < num(bb) && same(ll, bb) ? rr : Math.max(ll, rr);
+          _o4[i] = ll == null ? rr : rr == null ? ll : !first && ll < num(bb) && same(rr, bb) ? ll : !first && rr < num(bb) && same(ll, bb) ? rr : Math.max(ll, rr);
         });
-        out[k] = _o3;
+        out[k] = _o4;
       } else if (k === 'placed') out[k] = Math.max(num(L), num(R)) || L || R;else if (PERKEY[k]) {
-        var _o4 = {};
+        var _o5 = {};
         keysOf(B, L, R).forEach(function (i) {
           var bb = (B || {})[i],
             ll = (L || {})[i],
             rr = (R || {})[i];
           var v = first ? rr != null ? rr : ll : !same(ll, bb) ? ll : rr;
-          if (v != null) _o4[i] = v;
+          if (v != null) _o5[i] = v;
         });
-        out[k] = _o4;
+        out[k] = _o5;
       } else if (first) out[k] = R != null && R !== '' ? R : L;else out[k] = !same(L, B) ? L : R;
       if (out[k] === undefined) delete out[k];
     });
@@ -1517,6 +1534,32 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var owns = function owns(id) {
     return !!store.seen[id];
   };
+  var decoOn = function decoOn() {
+    if (!store.deco) {
+      store.deco = {};
+      GIFT_IDS.forEach(function (id) {
+        if (GIFTS[id].type === 'deco' && owns(id)) store.deco[id] = 1;
+      });
+    }
+    return store.deco;
+  };
+  var isOn = function isOn(id) {
+    return GIFTS[id].type === 'tenue' ? has(store.worn, id) : GIFTS[id].type === 'deco' ? !!decoOn()[id] : false;
+  };
+  var freshOf = function freshOf(type) {
+    return Object.keys(store.fresh || {}).filter(function (id) {
+      return GIFTS[id] && owns(id) && !isOn(id) && (!type || GIFTS[id].type === type);
+    });
+  };
+  var markFresh = function markFresh(ids) {
+    var f = store.fresh || (store.fresh = {});
+    ids.forEach(function (id) {
+      if ((GIFTS[id].type === 'tenue' || GIFTS[id].type === 'deco') && !isOn(id)) f[id] = 1;
+    });
+  };
+  var dot = function dot(n) {
+    return n ? "<i class=\"ndot\">".concat(iconSvg('sparkle', '#1a1020', 1), "</i>") : '';
+  };
   var inAlbum = function inAlbum(id) {
     return SHOW_ALL || owns(id);
   };
@@ -1591,7 +1634,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var sleep = !!o.sleep,
       skip = o.skip || '';
     var deco = function deco(id) {
-      return owns(id) && id !== skip && GIFTS[id].slot;
+      return owns(id) && id !== skip && GIFTS[id].slot && decoOn()[id];
     };
     var lamp = deco('lampe');
     var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M150 390 L470 390 L690 640 L-10 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
@@ -2148,7 +2191,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     pet.x = rnd(400, 900);
     show("<div class=\"layer\">".concat(roomSvg({
       clockAt: '-135 -12'
-    }), "</div><div class=\"layer vignette\"></div>\n    <div id=\"walker\" class=\"f pet\" data-act=\"poke\" data-say=\"").concat(c.name, "\" style=\"").concat(pos(pet.x, PET_Y, PET_W, PET_W * PB.h / PB.w), "\">\n      <div id=\"flip\" class=\"flip").concat(pet.dir < 0 ? ' left' : '', "\"><div id=\"pompon\" class=\"breathe\" style=\"").concat(pos(0, 0, PET_W, PET_W * PB.h / PB.w), "\">").concat(compSvg(cid(), 'open', '', store.worn), "</div></div></div>\n    ").concat(bubble('bub', 0, 250, 520, '', null, true), "\n    ").concat(profil === 'admin' ? '<div class="abs testbadge" style="left:40px;top:36px">Admin</div>' : '', "\n    <div class=\"f round reg\" data-act=\"reg\" style=\"").concat(pos(1440, 60, 96, 96), "\" data-say=\"Réglages\">").concat(iconSvg('gear', '#8a8296', 1), "</div>\n    <div class=\"f btn peach\" data-act=\"wake\" style=\"").concat(pos(330, 755, 600), "font-size:48px\" data-say=\"Jouer avec ").concat(c.name, "\">Jouer avec ").concat(c.name, "</div>\n    <div class=\"f round\" data-act=\"path\" style=\"").concat(pos(1000, 760, 110, 110), "\" data-say=\"Le chemin\">").concat(iconSvg('flag', A.butter), "</div>\n    <div class=\"f round\" data-act=\"album\" style=\"").concat(pos(1170, 760, 110, 110), "\" data-say=\"Mon album\">").concat(iconSvg('album', A.peach), "</div>"), {
+    }), "</div><div class=\"layer vignette\"></div>\n    <div id=\"walker\" class=\"f pet\" data-act=\"poke\" data-say=\"").concat(c.name, "\" style=\"").concat(pos(pet.x, PET_Y, PET_W, PET_W * PB.h / PB.w), "\">\n      <div id=\"flip\" class=\"flip").concat(pet.dir < 0 ? ' left' : '', "\"><div id=\"pompon\" class=\"breathe\" style=\"").concat(pos(0, 0, PET_W, PET_W * PB.h / PB.w), "\">").concat(compSvg(cid(), 'open', '', store.worn), "</div></div></div>\n    ").concat(bubble('bub', 0, 250, 520, '', null, true), "\n    ").concat(profil === 'admin' ? '<div class="abs testbadge" style="left:40px;top:36px">Admin</div>' : '', "\n    <div class=\"f round reg\" data-act=\"reg\" style=\"").concat(pos(1440, 60, 96, 96), "\" data-say=\"Réglages\">").concat(iconSvg('gear', '#8a8296', 1), "</div>\n    <div class=\"f btn peach\" data-act=\"wake\" style=\"").concat(pos(500, 755, 600), "font-size:48px\" data-say=\"Jouer avec ").concat(c.name, "\">Jouer avec ").concat(c.name, "</div>\n    <div class=\"f round\" data-act=\"path\" style=\"").concat(pos(1170, 760, 110, 110), "\" data-say=\"Le chemin\">").concat(iconSvg('flag', A.butter), "</div>\n    <div class=\"f round\" data-act=\"album\" style=\"").concat(pos(1340, 760, 110, 110), "\" data-say=\"Mon album\">").concat(iconSvg('album', A.peach)).concat(dot(freshOf().length), "</div>"), {
       focus: '[data-act=wake]',
       actions: {
         wake: function wake() {
@@ -2204,7 +2247,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function petIdle() {
     if (!$('walker')) return;
     var deco = GIFT_IDS.filter(function (id) {
-      return GIFTS[id].type === 'deco' && owns(id) && GIFTS[id].slot && !GIFTS[id].special;
+      return GIFTS[id].type === 'deco' && isOn(id) && GIFTS[id].slot && !GIFTS[id].special;
     });
     var miam = GIFT_IDS.filter(function (id) {
       return GIFTS[id].type === 'miam' && stock(id) > 0;
@@ -3612,6 +3655,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       store.cards[id] = (store.cards[id] || 0) + 1;
       store.seen[id] = true;
     });
+    markFresh(S.drawn);
     save();
     PACKS.forEach(function (p, k) {
       if (k !== i) {
@@ -3697,7 +3741,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       screenPlay();
     };
   }
-  function screenAlbum(type) {
+  function screenAlbum(type, focusId, msg) {
     type = type || 'miam';
     var T = TYPES[type];
     var ids = GIFT_IDS.filter(function (id) {
@@ -3705,21 +3749,43 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       }),
       n = ids.filter(owns).length;
     var tabs = ['miam', 'tenue', 'deco'].map(function (k, i) {
-      return "<div class=\"f tab".concat(k === type ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(k, "\" data-say=\"").concat(TYPES[k].say, "\" style=\"").concat(pos(520 + i * 350, 40, 300, 100)).concat(k === type ? "background:".concat(TYPES[k].col, ";") : "color:".concat(TYPES[k].col, ";"), "\"><span class=\"tico\">").concat(k === type ? iconSvg(TYPES[k].ico, '#1a1020', 1) : iconSvg(TYPES[k].ico, TYPES[k].col), "</span>").concat(TYPES[k].label, "</div>");
+      return "<div class=\"f tab".concat(k === type ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(k, "\" data-say=\"").concat(TYPES[k].say, "\" style=\"").concat(pos(520 + i * 350, 40, 300, 100)).concat(k === type ? "background:".concat(TYPES[k].col, ";") : "color:".concat(TYPES[k].col, ";"), "\"><span class=\"tico\">").concat(k === type ? iconSvg(TYPES[k].ico, '#1a1020', 1) : iconSvg(TYPES[k].ico, TYPES[k].col), "</span>").concat(TYPES[k].label).concat(k !== 'miam' ? dot(freshOf(k).length) : '', "</div>");
     }).join('');
     var use = function use(id) {
       return type === 'miam' && owns(id) && stock(id) > 0;
     };
+    var tog = function tog(id) {
+      return type !== 'miam' && owns(id);
+    };
     var cards = ids.map(function (id, k) {
-      return "<div class=\"".concat(use(id) ? 'f ' : '', "card mini").concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', "\"").concat(use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : '', " style=\"").concat(pos(135 + k % 5 * 275, 178 + Math.floor(k / 5) * 350, 235, 318), "\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div></div>");
+      return "<div class=\"".concat(use(id) || tog(id) ? 'f ' : '', "card mini").concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', "\"").concat(use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : '', " style=\"").concat(pos(135 + k % 5 * 275, 178 + Math.floor(k / 5) * 350, 235, 318), "\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div>").concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(tog(id) && store.fresh && store.fresh[id] && !isOn(id) ? dot(1) : '', "</div>");
     }).join('');
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.peach, "\">Album</div>").concat(tabs, "\n    <div class=\"abs small\" style=\"").concat(pos(0, 862, 1600), "text-align:center;font-size:30px;color:").concat(T.col, "\">").concat(T.long, " · ").concat(n, " / ").concat(ids.length).concat(SHOW_ALL ? ' · aperçu de toutes les cartes' : '', "</div>").concat(cards), {
-      focus: ".tab.on",
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.peach, "\">Album</div>").concat(tabs, "\n    <div class=\"abs small\" style=\"").concat(pos(0, 862, 1600), "text-align:center;font-size:30px;color:").concat(T.col, "\">").concat(T.long, " · ").concat(n, " / ").concat(ids.length).concat(type !== 'miam' ? ' · OK pour ' + (type === 'tenue' ? 'mettre ou enlever' : 'poser ou enlever') : '').concat(SHOW_ALL ? ' · aperçu de toutes les cartes' : '', "</div>").concat(cards), {
+      focus: focusId ? "[data-arg=\"".concat(focusId, "\"]") : ".tab.on",
       back: screenWake,
       actions: {
         back: screenWake,
         tab: function tab(k) {
           return screenAlbum(k);
+        },
+        toggle: function toggle(id) {
+          var G = GIFTS[id];
+          sfx.pop();
+          var m;
+          if (isOn(id)) {
+            if (G.type === 'tenue') store.worn = store.worn.filter(function (w) {
+              return w !== id;
+            });else delete decoOn()[id];
+            m = G.type === 'tenue' ? "Tu as enlevé ".concat(G.art, ".") : "Tu as enlevé ".concat(G.art, " de la chambre.");
+          } else {
+            if (G.type === 'tenue') store.worn = store.worn.filter(function (w) {
+              return SLOT[w] !== SLOT[id];
+            }).concat([id]);else decoOn()[id] = 1;
+            m = G.type === 'tenue' ? "Tu as mis ".concat(G.art, ".") : "Tu as posé ".concat(G.art, " dans la chambre.");
+          }
+          if (store.fresh) delete store.fresh[id];
+          save();
+          screenAlbum(type, id, m);
         },
         give: function give(id) {
           hush();
@@ -3730,7 +3796,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         }
       }
     });
-    say("".concat(T.say, " : tu en as ").concat(n, " sur ").concat(ids.length, ".").concat(type === 'miam' ? ' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.' : ''));
+    say(msg || "".concat(T.say, " : tu en as ").concat(n, " sur ").concat(ids.length, ".").concat(type === 'miam' ? ' Une surprise disparaît quand on l’utilise. Choisis-en une pour la donner.' : ' Choisis une carte pour ' + (type === 'tenue' ? 'la mettre ou l’enlever.' : 'la poser ou l’enlever.')));
   }
   var GIFT_HOME = [950, 560, 180];
   function screenPlay() {
@@ -3771,6 +3837,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     S.plays++;
     busy = true;
     var wait = 1700;
+    if (G.type === 'deco') decoOn()[id] = 1;
+    if (store.fresh) delete store.fresh[id];
+    save();
     var home = function home() {
       gi.style.left = GIFT_HOME[0] + 'px';
       gi.style.top = GIFT_HOME[1] + 'px';
@@ -3972,6 +4041,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       store.cards = {};
       store.seen = {};
       store.worn = [];
+      store.deco = {};
+      store.fresh = {};
     }
     store.resetAt = Date.now();
     save();
@@ -4517,7 +4588,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       n = nStars(s.id);
     var say = isC ? MATHS[s.i][3] : s.id === 'ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]);
     var stars = range(3).map(function (j) {
-      return "<i class=\"pstar".concat(j < n ? ' on' : '').concat(fresh && j === n - 1 ? ' new' : '', "\">").concat(iconSvg('star', j < n ? A.butter : '#3a3444', 1), "</i>");
+      return "<i class=\"pstar".concat(j < n ? ' on' : '').concat(fresh != null && fresh >= 0 && j >= fresh && j < n ? ' new' : '', "\">").concat(iconSvg('star', j < n ? A.butter : '#3a3444', 1), "</i>");
     }).join('');
     return "<div class=\"f".concat(on ? '' : ' nonav', " stone").concat(isC ? ' sq' : '').concat(on ? ' on' : '').concat(cur ? ' cur' : '', "\" data-act=\"stone\" data-t=\"").concat(s.t, "\" data-i=\"").concat(s.i, "\" data-id=\"").concat(s.id, "\" data-on=\"").concat(on ? 1 : 0, "\" data-say=\"").concat(say, "\" style=\"").concat(pos(p.x - sz / 2, p.y - sz / 2, sz, sz)).concat(on ? "background:".concat(col, ";") : "border-color:".concat(mix(col, '#000000', .45), ";color:").concat(mix(col, '#000000', .25), ";"), "\">\n    <span class=\"slab").concat(lab.length > 2 ? ' sm' : '', "\">").concat(lab, "</span><div class=\"pstars\">").concat(stars, "</div></div>");
   };
@@ -4540,7 +4611,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       opened = !!(store.chests || {})[k],
       cst = ready ? 1 : opened ? 2 : 0;
     var stones = list.map(function (s, i) {
-      return stoneHtml(s, k, i, i === curIdx, after && has(after.gained, s.id));
+      return stoneHtml(s, k, i, i === curIdx, after && has(after.gained, s.id) ? after.prev[s.id] || 0 : -1);
     }).join('');
     var cp = curIdx >= 0 ? ptAt(Math.max(0, curIdx * PLEN / (list.length - 1) - 100)) : null;
     var comp = cp ? "<div id=\"pompon\" class=\"".concat(after && after.moved ? 'hop2' : 'breathe', "\" style=\"").concat(pos(cp.x - 60, cp.y - 112, 120, 120 * PB.h / PB.w), "z-index:3\">").concat(compSvg(cid(), after ? 'happy' : 'open', after ? 'up' : '', store.worn), "</div>") : '';
@@ -4554,7 +4625,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1285, 325, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
       return "<i class=\"rlock".concat(i < nr ? ' on' : '', "\" style=\"").concat(i < nr ? "background:".concat(M.col, ";") : '', "\"></i>");
     }).join(''), "</div>") : '';
-    var bubTxt = after ? (after.gained.length ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
+    var gn = after ? after.gained.reduce(function (a, id) {
+      return a + nStars(id) - (after.prev[id] || 0);
+    }, 0) : 0;
+    var bubTxt = after ? (gn > 1 ? gn + ' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
     var nextBtn = after ? "<div class=\"f btn peach\" data-act=\"cont\" style=\"".concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"Mes cartes\">Mes cartes !</div>") : '';
     var nav = after ? '' : "<div class=\"f round".concat(k === 0 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k - 1, "\" data-dir=\"-1\" style=\"").concat(pos(1130, 40, 96, 96), "\" data-say=\"Monde d'avant\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f round").concat(k >= here ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k + 1, "\" data-dir=\"1\" style=\"").concat(pos(1474, 40, 96, 96), "\" data-say=\"Monde suivant\">").concat(iconSvg('next', A.fg, 1), "</div>");
     show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp, "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
@@ -4607,7 +4681,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       later(function () {
         return sfx.good();
       }, 500);
-      var sp = (after.gained.length ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
+      var sp = (gn > 1 ? "Bravo".concat(NOM(), " ! ").concat(gn, " étoiles de plus sur le chemin.") : gn === 1 ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
       later(function () {
         return say(sp);
       }, 600);
@@ -4621,16 +4695,27 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function missionPath(next) {
     var st = store.stars || (store.stars = {}),
       gained = [],
+      prev = {},
       f0 = far().l;
     var ids = [];
-    if (S.free) ids.push(S.free.id);else {
-      if (S.kind !== 'calc') ids.push(LECONS[lecon()][0]);
-      if (S.kind !== 'read') ids.push(MATHS[leconMath()][0]);
+    if (S.free) ids.push([S.free.id, S.free.t === 'c' ? 'calc' : 'lect']);else {
+      if (S.kind !== 'calc') ids.push([LECONS[lecon()][0], 'lect']);
+      if (S.kind !== 'read') ids.push([MATHS[leconMath()][0], 'calc']);
     }
-    ids.forEach(function (id) {
-      if ((st[id] || 0) < 3) {
-        st[id] = (st[id] || 0) + 1;
-        gained.push(id);
+    ids.forEach(function (x) {
+      var rs = (S.res || []).filter(function (r) {
+        return r.a === x[1];
+      });
+      if (!rs.length) return;
+      var ok = rs.filter(function (r) {
+          return r.ok;
+        }).length,
+        n = ok === rs.length ? 3 : ok / rs.length >= .6 ? 2 : 1,
+        old = st[x[0]] || 0;
+      prev[x[0]] = old;
+      if (n > old) {
+        st[x[0]] = n;
+        gained.push(x[0]);
       }
     });
     if (nextSkipped() >= 0 && (store.rat || 0) < RAT) store.rat = (store.rat || 0) + 1;
@@ -4642,6 +4727,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       k: ready.length ? ready[0] : monde(f.l),
       after: {
         gained: gained,
+        prev: prev,
         moved: f.l > f0,
         next: next
       }
@@ -4676,6 +4762,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       store.cards[id] = (store.cards[id] || 0) + 1;
       store.seen[id] = true;
     });
+    markFresh(S.drawn);
     save();
     show("<div class=\"layer bgex\"></div><div class=\"abs title\" style=\"".concat(pos(0, 30, 1600), "text-align:center;color:").concat(A.butter, "\">Le coffre ").concat(MONDES[k].nom.replace(/^Le /, 'du ').replace(/^La /, 'de la '), "</div>\n    <div class=\"f pack p-star\" id=\"pk0\" data-act=\"x\" style=\"").concat(pos(650, 240, 300, 440), "\"><div class=\"foil\"></div><div class=\"pemb\">").concat(compSvg(cid(), 'happy', 'up', []), "</div><div class=\"plab\">Paquet étoile</div></div>\n    <div class=\"abs small\" id=\"ptxt\" style=\"").concat(pos(0, 770, 1600), "text-align:center;font-size:42px;color:").concat(A.peach, "\">Un paquet étoile !</div>"), {
       actions: {}
