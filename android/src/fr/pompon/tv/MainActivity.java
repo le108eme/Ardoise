@@ -1,6 +1,8 @@
 package fr.pompon.tv;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -12,6 +14,13 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
 import java.util.Locale;
 
 /* Enveloppe Android TV du jeu : le jeu lui-même est assets/index.html (le prototype web). */
@@ -33,6 +42,8 @@ public class MainActivity extends Activity {
     s.setAllowFileAccess(true);
     web.setWebViewClient(new WebViewClient());
     web.addJavascriptInterface(new Voix(), "PomponVoix");
+    web.addJavascriptInterface(new Maj(), "ArdoiseMaj");
+    new File(ApkProvider.dossier(this), ApkProvider.NOM).delete(); /* ménage d'une mise à jour précédente */
     web.setFocusable(true);
     web.setFocusableInTouchMode(true);
     setContentView(web);
@@ -90,6 +101,49 @@ public class MainActivity extends Activity {
   @Override protected void onResume() { super.onResume(); web.onResume(); hideBars();
     web.evaluateJavascript("window.__ardoiseReprise&&window.__ardoiseReprise()", null); }
   @Override protected void onDestroy() { if (tts != null) tts.shutdown(); web.destroy(); super.onDestroy(); }
+
+  /* Mise à jour : télécharge l'APK publié puis ouvre l'installeur d'Android (qui demande confirmation).
+     Le jeu suit l'avancement par window.__ardoiseMajEtat(etat, pourcent) : dl, ok, web, err. */
+  private volatile boolean majEnCours = false;
+  private void majEtat(final String e, final int p) {
+    web.post(new Runnable() { public void run() {
+      web.evaluateJavascript("window.__ardoiseMajEtat&&window.__ardoiseMajEtat('" + e + "'," + p + ")", null);
+    }});
+  }
+  private void telecharger(final String url) {
+    File dir = ApkProvider.dossier(this), part = new File(dir, "part"), apk = new File(dir, ApkProvider.NOM);
+    try {
+      HttpURLConnection c = (HttpURLConnection) new URL(url + "?t=" + System.currentTimeMillis()).openConnection();
+      c.setConnectTimeout(15000); c.setReadTimeout(30000); c.setInstanceFollowRedirects(true);
+      if (c.getResponseCode() != 200) throw new IOException("http " + c.getResponseCode());
+      int total = c.getContentLength(), lu = 0, n, dernier = -1;
+      InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(part);
+      byte[] b = new byte[65536];
+      try { while ((n = in.read(b)) > 0) { out.write(b, 0, n); lu += n;
+          if (total > 0) { int p = (int) (lu * 100L / total); if (p != dernier) { dernier = p; majEtat("dl", p); } } }
+      } finally { out.close(); in.close(); c.disconnect(); }
+      if ((total > 0 && lu != total) || lu < 10000) throw new IOException("incomplet");
+      apk.delete(); if (!part.renameTo(apk)) throw new IOException("rename");
+      runOnUiThread(new Runnable() { public void run() {
+        Intent i = new Intent(Intent.ACTION_VIEW);
+        i.setDataAndType(Uri.parse("content://" + ApkProvider.AUTH + "/" + ApkProvider.NOM), "application/vnd.android.package-archive");
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+        try { startActivity(i); majEtat("ok", 100); } catch (Exception e) { navigateur(url); }
+      }});
+    } catch (Exception e) { part.delete(); majEtat("err", 0); }
+    finally { majEnCours = false; }
+  }
+  private void navigateur(String url) {
+    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); majEtat("web", 0); }
+    catch (Exception e) { majEtat("err", 0); }
+  }
+  public class Maj {
+    @JavascriptInterface public void installer(final String url) {
+      if (majEnCours || url == null || !url.startsWith("https://le108eme.github.io/")) return;
+      majEnCours = true;
+      new Thread(new Runnable() { public void run() { telecharger(url); } }).start();
+    }
+  }
 
   public class Voix {
     @JavascriptInterface public boolean pret() { return ttsReady; }

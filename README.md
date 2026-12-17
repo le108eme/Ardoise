@@ -20,13 +20,13 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 4. Ouvrir Downloader et taper l'adresse : `le108eme.github.io/Ardoise/ardoise.apk`
 5. Installer. Ardoise apparaît dans « Vos applis » sur l'accueil.
 
-Pour une mise à jour : refaire l'étape 4, l'app se met à jour sans perdre la sauvegarde.
+Mises à jour : quand une version plus récente est publiée, une pastille lilas apparaît sur le bouton Réglages, et Réglages propose **Mettre à jour**. L'app télécharge la nouvelle version et Android demande de confirmer l'installation (la première fois, Android peut demander d'autoriser Ardoise comme source inconnue). La sauvegarde est gardée. Sinon, refaire l'étape 4.
 
 ## Installer sur iPad / iPhone
 
 Ouvrir https://le108eme.github.io/Ardoise/ dans Safari, bouton Partager > « Sur l'écran d'accueil ».
 
-Mises à jour : rouvrir l'app suffit. Ne jamais supprimer l'icône de l'écran d'accueil : elle a son propre stockage, et la progression serait effacée.
+Mises à jour : rouvrir l'app suffit en général. Si une version plus récente est publiée, Réglages propose **Mettre à jour**, qui recharge le jeu. Ne jamais supprimer l'icône de l'écran d'accueil : elle a son propre stockage, et la progression serait effacée.
 
 ## Profil Admin (pour les essais des parents)
 
@@ -39,4 +39,4 @@ Suivi (bouton graphique de l'accueil) > bouton **Admin** en bas à droite > rép
 - Page chargée dans la WebView : `file:///android_asset/index.html` (même origine, même stockage).
 - Clés de sauvegarde (`localStorage`) : `pomponV1b` = profil de l'enfant, `pomponV1b_admin` = profil Admin, `ardoiseProfil` = profil actif.
 - Nom du fichier APK : `ardoise.apk` (adresse Downloader).
-- À chaque nouvelle version : augmenter `versionCode` dans `android/AndroidManifest.xml`.
+- À chaque nouvelle version : augmenter `versionCode` (et `versionName`) dans `android/AndroidManifest.xml`, puis `bash publier.sh` (clé `pompon.keystore` copiée dans `android/signature/`). Le script refait `docs/index.html`, `docs/ardoise.apk` et `docs/version.json` : ce petit fichier dit aux jeux déjà installés qu'une version plus récente existe. Ne jamais publier `version.json` sans l'APK et la page web de la même version.

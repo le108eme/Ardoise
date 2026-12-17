@@ -410,9 +410,12 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 #board .stab .sg{font-size:34px;font-weight:600;color:#ffb38a;width:110px}
 #board .sbtn{font:inherit;font-size:18px;background:#2a2234;color:#ece8f2;border:0;border-radius:14px;padding:8px 14px;margin:3px;cursor:pointer}
 #board .sbtn:active{background:#8fe3cf;color:#1a1020}
+.majdot{position:absolute;z-index:6;right:-4px;top:-4px;width:34px;height:34px;border-radius:17px;background:#b9a6ff;border:4px solid #1a1020;box-sizing:border-box}
+.majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
+<script>window.ARDOISE_V={"code":21,"nom":"1.11"};
+function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
 function _arrayLikeToArray(r, a) { (null == a || a > r.length) && (a = r.length); for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e]; return n; }
@@ -2256,11 +2259,49 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var fmtCode = function fmtCode(c) {
     return c ? c.slice(0, 3) + ' ' + c.slice(3, 6) + ' ' + c.slice(6) : '';
   };
+  var APP_V = window.ARDOISE_V || {
+    code: 0,
+    nom: ''
+  };
+  var MAJ_URL = 'https://le108eme.github.io/Ardoise/';
+  var MAJ_DL = 'le108eme.github.io/Ardoise/ardoise.apk';
+  var ANDROID = !!window.ArdoiseMaj;
+  var maj = null,
+    majVu = 0;
+  var majDot = function majDot() {
+    return '<i class="majdot"></i>';
+  };
+  var checkMaj = function checkMaj() {
+    if (!APP_V.code || Date.now() - majVu < 3600000) return;
+    majVu = Date.now();
+    http('GET', MAJ_URL + 'version.json?t=' + Date.now(), null, function (s, t) {
+      if (s !== 200) {
+        majVu = 0;
+        return;
+      }
+      var v = null;
+      try {
+        v = JSON.parse(t);
+      } catch (e) {}
+      if (!v || !(+v.versionCode > APP_V.code)) return;
+      maj = {
+        code: +v.versionCode,
+        nom: String(v.version || '')
+      };
+      var g = scr.querySelector('[data-act=reg]');
+      if (g && !g.querySelector('.majdot')) g.insertAdjacentHTML('beforeend', majDot());
+    });
+  };
+  setTimeout(checkMaj, 4000);
   document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) syncSoon(300);
+    if (!document.hidden) {
+      syncSoon(300);
+      checkMaj();
+    }
   });
   window.__ardoiseReprise = function () {
-    return syncSoon(300);
+    syncSoon(300);
+    checkMaj();
   };
   setInterval(function () {
     if (!document.hidden) syncSoon(0);
@@ -2995,7 +3036,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     hush();
     var c = CP();
     pet.x = rnd(400, 900);
-    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div>\n    <div id=\"walker\" class=\"f pet\" data-act=\"poke\" data-say=\"").concat(c.name, "\" style=\"").concat(pos(pet.x, PET_Y, PET_W, PET_W * PB.h / PB.w), "\">\n      <div id=\"flip\" class=\"flip").concat(pet.dir < 0 ? ' left' : '', "\"><div id=\"pompon\" class=\"breathe\" style=\"").concat(pos(0, 0, PET_W, PET_W * PB.h / PB.w), "\">").concat(compSvg(cid(), 'open', '', store.worn), "</div></div></div>\n    ").concat(bubble('bub', 0, 250, 520, '', null, true), "\n    ").concat(profil === 'admin' ? '<div class="abs testbadge" style="left:40px;top:36px">Admin</div>' : '', "\n    <div class=\"f round reg\" data-act=\"reg\" style=\"").concat(pos(1440, 60, 96, 96), "\" data-say=\"Réglages\">").concat(iconSvg('gear', '#8a8296', 1), "</div>\n    <div class=\"f btn peach\" data-act=\"wake\" style=\"").concat(pos(500, 755, 600), "font-size:48px\" data-say=\"Jouer avec ").concat(c.name, "\">Jouer avec ").concat(c.name, "</div>\n    <div class=\"f round\" data-act=\"path\" style=\"").concat(pos(1170, 760, 110, 110), "\" data-say=\"Le chemin\">").concat(iconSvg('flag', A.butter), "</div>\n    <div class=\"f round\" data-act=\"album\" style=\"").concat(pos(1340, 760, 110, 110), "\" data-say=\"Mon album\">").concat(iconSvg('album', A.peach)).concat(dot(freshOf().length), "</div>"), {
+    show("<div class=\"layer\">".concat(roomSvg(), "</div><div class=\"layer vignette\"></div>\n    <div id=\"walker\" class=\"f pet\" data-act=\"poke\" data-say=\"").concat(c.name, "\" style=\"").concat(pos(pet.x, PET_Y, PET_W, PET_W * PB.h / PB.w), "\">\n      <div id=\"flip\" class=\"flip").concat(pet.dir < 0 ? ' left' : '', "\"><div id=\"pompon\" class=\"breathe\" style=\"").concat(pos(0, 0, PET_W, PET_W * PB.h / PB.w), "\">").concat(compSvg(cid(), 'open', '', store.worn), "</div></div></div>\n    ").concat(bubble('bub', 0, 250, 520, '', null, true), "\n    ").concat(profil === 'admin' ? '<div class="abs testbadge" style="left:40px;top:36px">Admin</div>' : '', "\n    <div class=\"f round reg\" data-act=\"reg\" style=\"").concat(pos(1440, 60, 96, 96), "\" data-say=\"Réglages\">").concat(iconSvg('gear', '#8a8296', 1)).concat(maj ? majDot() : '', "</div>\n    <div class=\"f btn peach\" data-act=\"wake\" style=\"").concat(pos(500, 755, 600), "font-size:48px\" data-say=\"Jouer avec ").concat(c.name, "\">Jouer avec ").concat(c.name, "</div>\n    <div class=\"f round\" data-act=\"path\" style=\"").concat(pos(1170, 760, 110, 110), "\" data-say=\"Le chemin\">").concat(iconSvg('flag', A.butter), "</div>\n    <div class=\"f round\" data-act=\"album\" style=\"").concat(pos(1340, 760, 110, 110), "\" data-say=\"Mon album\">").concat(iconSvg('album', A.peach)).concat(dot(freshOf().length), "</div>"), {
       focus: '[data-act=wake]',
       actions: {
         wake: function wake() {
@@ -5030,7 +5071,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var T = [['comp', 'Compagnon', "<div class=\"rgcomp\">".concat(compSvg(cid(), 'open', '', []), "</div>"), A.peach], ['kid', 'Prénom', "<div class=\"rgletter\" style=\"color:".concat(A.butter, "\">").concat((store.child || '?').replace(/</g, '').charAt(0).toUpperCase(), "</div>"), A.butter], ['dev', 'Appareils', "<div class=\"rgico\">".concat(iconSvg('tv', A.lilac), "</div>"), A.lilac], ['suivi', 'Suivi', "<div class=\"rgico\">".concat(iconSvg('chart', A.mint), "</div>"), A.mint]];
     show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Réglages</div>\n    ").concat(T.map(function (t, i) {
       return "<div class=\"f tile rgt\" data-act=\"".concat(t[0], "\" data-say=\"").concat(t[1], "\" style=\"").concat(pos(110 + i * 355, 250, 310, 420), "border-color:").concat(t[3], ";\">").concat(t[2], "<div class=\"rglab\" style=\"color:").concat(t[3], "\">").concat(t[1], "</div></div>");
-    }).join(''), "\n    <div class=\"abs small\" style=\"").concat(pos(0, 760, 1600), "text-align:center;font-size:32px;color:").concat(A.muted, "\">Pour les grands</div>"), {
+    }).join(''), "\n    ").concat(maj ? "<div class=\"abs majtxt\" style=\"".concat(pos(110, 745, 820), "\">Une nouvelle version d’Ardoise est prête").concat(maj.nom ? " (".concat(maj.nom, ")") : '', ".</div>\n      <div class=\"f btn lilac\" data-act=\"maj\" data-say=\"Mettre à jour\" style=\"").concat(pos(960, 720, 520), "\">Mettre à jour</div>") : "<div class=\"abs small\" style=\"".concat(pos(0, 760, 1600), "text-align:center;font-size:32px;color:").concat(A.muted, "\">Pour les grands</div>"), "\n    ").concat(APP_V.nom ? "<div class=\"abs small\" style=\"".concat(pos(1180, 860, 380), "text-align:right;font-size:24px;color:").concat(A.muted, "\">Version ").concat(APP_V.nom, "</div>") : ''), {
       horsJeu: 1,
       focus: '.rgt',
       back: screenWake,
@@ -5047,11 +5088,64 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         },
         suivi: function suivi() {
           return screenSuivi();
+        },
+        maj: function maj() {
+          return screenMaj();
         }
       }
     });
     later(function () {
-      return say('Réglages.');
+      return say(maj ? 'Réglages. Une nouvelle version est prête.' : 'Réglages.');
+    }, 300);
+  }
+  var MAJ_ETAT = {
+    dl: function dl(p) {
+      return "Téléchargement… ".concat(p, " %");
+    },
+    ok: function ok() {
+      return 'Confirme l’installation sur l’écran d’Android. La progression est gardée.';
+    },
+    web: function web() {
+      return 'Le navigateur s’est ouvert : installe ardoise.apk.';
+    },
+    err: function err() {
+      return "Ça n’a pas marché. Dans l’app Downloader, tape :<br><b>".concat(MAJ_DL, "</b>");
+    }
+  };
+  function screenMaj() {
+    hush();
+    if (!maj) return screenReglages();
+    var back = screenReglages;
+    var txt = "Version ".concat(maj.nom || maj.code, " disponible").concat(APP_V.nom ? " (ici : ".concat(APP_V.nom, ")") : '', ".<br>Rien n’est perdu : cartes, chemin et progression restent.");
+    var go = function go() {
+      if (ANDROID) {
+        var st = $('majst');
+        if (st) st.innerHTML = 'Téléchargement…';
+        window.__ardoiseMajEtat = function (e, p) {
+          var el = $('majst');
+          if (el && MAJ_ETAT[e]) el.innerHTML = MAJ_ETAT[e](p);
+          if (e === 'err') say('Le téléchargement n’a pas marché.');
+        };
+        try {
+          window.ArdoiseMaj.installer(MAJ_URL + 'ardoise.apk');
+        } catch (e) {
+          window.__ardoiseMajEtat('err');
+        }
+        return;
+      }
+      location.replace(location.protocol + '//' + location.host + location.pathname + '?maj=' + maj.code);
+    };
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Mise à jour</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 230, 1200), "\">").concat(txt, "</div>\n    <div id=\"majst\" class=\"abs devtxt small\" style=\"").concat(pos(200, 430, 1200), "\">").concat(ANDROID ? 'Android te demandera de confirmer l’installation.' : 'Le jeu va se recharger.', "</div>\n    <div class=\"f btn lilac\" data-act=\"go\" data-say=\"").concat(ANDROID ? 'Installer' : 'Mettre à jour', "\" style=\"").concat(pos(250, 600, 520), "\">").concat(ANDROID ? 'Installer' : 'Mettre à jour', "</div>\n    <div class=\"f btn ghost\" data-act=\"back\" data-say=\"Plus tard\" style=\"").concat(pos(830, 600, 520), "\">Plus tard</div>\n    ").concat(ANDROID ? "<div class=\"abs devtxt small\" style=\"".concat(pos(200, 790, 1200), "\">Sinon, dans l’app Downloader : ").concat(MAJ_DL, "</div>") : ''), {
+      horsJeu: 1,
+      focus: '[data-act=go]',
+      back,
+      actions: {
+        back,
+        go
+      }
+    });
+    later(function () {
+      return say("Une nouvelle version d’Ardoise est prête. ".concat(ANDROID ? 'Installer' : 'Mettre à jour', " ?"));
     }, 300);
   }
   var syncTxt = function syncTxt() {

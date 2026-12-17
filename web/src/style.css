@@ -399,3 +399,5 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 #board .stab .sg{font-size:34px;font-weight:600;color:#ffb38a;width:110px}
 #board .sbtn{font:inherit;font-size:18px;background:#2a2234;color:#ece8f2;border:0;border-radius:14px;padding:8px 14px;margin:3px;cursor:pointer}
 #board .sbtn:active{background:#8fe3cf;color:#1a1020}
+.majdot{position:absolute;z-index:6;right:-4px;top:-4px;width:34px;height:34px;border-radius:17px;background:#b9a6ff;border:4px solid #1a1020;box-sizing:border-box}
+.majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
