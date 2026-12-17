@@ -610,12 +610,12 @@ function screenWake() {
   if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(()=>screenChoose(true)));
   hush(); const c = CP();
   pet.x = rnd(400, 900);
-  show(`<div class="layer">${roomSvg({noClock:1})}</div><div class="layer vignette"></div>
+  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     <div id="walker" class="f pet" data-act="poke" data-say="${c.name}" style="${pos(pet.x,PET_Y,PET_W,PET_W*PB.h/PB.w)}">
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
     ${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
-    <div class="f round reg" data-act="reg" style="${pos(1440,60,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}</div>
+    <div class="f round reg" data-act="reg" style="${pos(1450,215,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}</div>
     <div class="f btn peach" data-act="wake" style="${pos(330,755,600)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
     <div class="f round" data-act="path" style="${pos(1000,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
     <div class="f round" data-act="album" style="${pos(1170,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}</div>`,
