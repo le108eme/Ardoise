@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 (cd web && node build.js)
 cp web/dist/index.html docs/index.html
 cp web/dist/version.json docs/version.json
+cp web/dist/favicon.ico docs/favicon.ico
 if [ -f android/signature/pompon.keystore ]; then
   bash android/build.sh docs/index.html docs
 else
