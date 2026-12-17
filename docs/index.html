@@ -959,6 +959,71 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return "<rect x=\"47\" y=\"56\" width=\"6\" height=\"42\" rx=\"3\" fill=\"".concat(F(A.fg), "\"/><circle cx=\"34\" cy=\"44\" r=\"20\" fill=\"").concat(F('#ffc4dd'), "\"/><circle cx=\"66\" cy=\"44\" r=\"20\" fill=\"").concat(F('#d9ccff'), "\"/><circle cx=\"50\" cy=\"30\" r=\"22\" fill=\"").concat(F('#ffc4dd'), "\"/><circle cx=\"50\" cy=\"52\" r=\"20\" fill=\"").concat(F('#d9ccff'), "\"/><path d=\"M34 40 Q44 34 54 42 M44 24 Q54 20 62 28\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>");
       }
     },
+    fraise: {
+      type: 'miam',
+      r: 'commune',
+      cat: 'manger',
+      art: 'la fraise',
+      name: 'Fraise',
+      verb: 'Donner',
+      line: 'Une fraise toute rouge ! Elle est sucrée !',
+      svg: function svg() {
+        return "<path d=\"M50 94 Q16 70 20 42 Q24 26 50 30 Q76 26 80 42 Q84 70 50 94Z\" fill=\"".concat(F('#ff8a7a'), "\"/>").concat([[38, 46], [56, 44], [46, 60], [64, 58], [34, 62], [54, 76], [44, 78]].map(function (p) {
+          return "<ellipse cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" rx=\"2\" ry=\"3\" fill=\"").concat(A.butter, "\"/>");
+        }).join(''), "<path d=\"M30 30 Q40 34 50 24 Q60 34 70 30 Q64 20 50 18 Q36 20 30 30Z\" fill=\"").concat(F(A.mint), "\"/><path d=\"M50 22 V8\" stroke=\"#5a8a4a\" stroke-width=\"4\" stroke-linecap=\"round\"/>");
+      }
+    },
+    croissant: {
+      type: 'miam',
+      r: 'commune',
+      cat: 'manger',
+      art: 'le croissant',
+      name: 'Croissant',
+      verb: 'Donner',
+      line: 'Un croissant tout chaud ! Il croustille !',
+      svg: function svg() {
+        return "<path d=\"M10 66 Q14 40 30 46 Q34 26 50 30 Q66 26 70 46 Q86 40 90 66 Q80 62 72 64 Q66 56 50 56 Q34 56 28 64 Q20 62 10 66Z\" fill=\"".concat(F('#e0b07a'), "\"/><path d=\"M30 46 Q36 54 34 62 M50 30 Q52 44 50 56 M70 46 Q64 54 66 62\" stroke=\"#a0703a\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\"/>");
+      }
+    },
+    gaufre: {
+      type: 'miam',
+      r: 'rare',
+      cat: 'manger',
+      art: 'la gaufre',
+      name: 'Gaufre',
+      verb: 'Donner',
+      line: 'Une gaufre avec de la crème ! Miam !',
+      svg: function svg() {
+        return "<rect x=\"16\" y=\"30\" width=\"68\" height=\"56\" rx=\"10\" fill=\"".concat(F('#ffd08a'), "\"/>").concat([30, 44, 58, 72].map(function (x) {
+          return "<path d=\"M".concat(x, " 32 V84\" stroke=\"#c98a5e\" stroke-width=\"3\" opacity=\".6\"/>");
+        }).join('')).concat([44, 58, 72].map(function (y) {
+          return "<path d=\"M18 ".concat(y, " H82\" stroke=\"#c98a5e\" stroke-width=\"3\" opacity=\".6\"/>");
+        }).join(''), "<path d=\"M30 34 Q30 18 44 22 Q50 12 58 22 Q72 18 70 34Z\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"50\" cy=\"16\" r=\"6\" fill=\"").concat(F('#ff6a7a'), "\"/>");
+      }
+    },
+    etoiles: {
+      type: 'miam',
+      r: 'legendaire',
+      cat: 'jouer',
+      art: "la pluie d'étoiles",
+      name: "Pluie d'étoiles",
+      verb: 'Lancer',
+      line: 'Des étoiles tombent du ciel ! C’est magique !',
+      svg: function svg() {
+        return "".concat([[50, 40, 22, A.gold], [22, 22, 11, A.butter], [80, 26, 12, A.pink], [24, 74, 10, A.mint], [78, 76, 13, A.lilac]].map(function (t) {
+          var _t = _slicedToArray(t, 4),
+            x = _t[0],
+            y = _t[1],
+            r = _t[2],
+            c = _t[3];
+          return "<path d=\"".concat(range(10).map(function (k) {
+            var a = -Math.PI / 2 + k * Math.PI / 5,
+              rr = k % 2 ? r * .45 : r;
+            return (k ? 'L' : 'M') + (x + Math.cos(a) * rr).toFixed(1) + ' ' + (y + Math.sin(a) * rr).toFixed(1);
+          }).join(' '), "Z\" fill=\"").concat(F(c), "\"/>");
+        }).join(''), "<path d=\"M44 66 Q50 80 46 94 M56 66 Q52 80 58 94\" stroke=\"").concat(A.gold, "\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>");
+      }
+    },
     echarpe: {
       type: 'tenue',
       r: 'commune',
@@ -4060,8 +4125,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
     var cards = ids.map(function (id, k) {
       var act = use(id) || tog(id),
-        x = 220 + k % 6 * 200,
-        y = 168 + Math.floor(k / 6) * 230;
+        x = 280 + k % 6 * 176,
+        y = 168 + Math.floor(k / 6) * 232;
       var inner = "<div class=\"card mini".concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', " sm\" style=\"left:0;top:0;width:235px;height:318px\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div></div>");
       var badges = "".concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(tog(id) && store.fresh && store.fresh[id] && !isOn(id) ? dot(1) : '');
       var data = use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : " data-act=\"info\" data-arg=\"".concat(id, "\" data-say=\"").concat(owns(id) ? GIFTS[id].art + ', plus en stock' : 'Carte à gagner', "\"");
@@ -4196,7 +4261,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       later(function () {
         return setMood('happy', 'up');
       }, 900);
-    } else if (id === 'feu') {
+    } else if (id === 'feu' || id === 'etoiles') {
       setMood('wow', 'up', 'hop');
       if (!stock(id)) gi.style.opacity = 0;
       var _loop3 = function _loop3(k) {
@@ -5165,7 +5230,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         return "<div class=\"bitem\"><div class=\"bcell\"><div class=\"card mini up r-".concat(G.r, "\" style=\"left:0;top:0;width:200px;height:280px\"><div class=\"inner\">").concat(cardFace(id, true).replace(/<div class="dup[^"]*">[^<]*<\/div>/, ''), "</div></div></div>\n          <p><b>").concat(G.name, "</b><br>").concat(RAR[G.r].label, " · ").concat(k === 'tenue' ? 'Se porte ' + SLOTNAME[SLOT[id]] : USE[k], "<br><i>« ").concat(G.line, " »</i></p></div>");
       }).join(''), "</div></section>");
     };
-    b.innerHTML = "<header><h1>Planche des cartes</h1><p>Les ".concat(GIFT_IDS.length, " cartes du jeu, rangées par album : 14 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.\n    Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#compagnons\">Planche des compagnons</a></header>").concat(['miam', 'tenue', 'deco'].map(sec).join(''));
+    b.innerHTML = "<header><h1>Planche des cartes</h1><p>Les ".concat(GIFT_IDS.length, " cartes du jeu, rangées par album : 18 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.\n    Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#compagnons\">Planche des compagnons</a></header>").concat(['miam', 'tenue', 'deco'].map(sec).join(''));
   }
   var POSES = [['open', '', 'Normal', []], ['happy', 'up', 'Content', []], ['wow', 'up', 'Surpris', []], ['sleep', '', 'Fatigué', []], ['happy', 'up', 'Habillé', ['bonnet', 'echarpe']], ['happy', 'up', 'Grande tenue', ['couronne', 'cape', 'lunettes', 'bottes']]];
   var COLOR_NAMES = {

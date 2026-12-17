@@ -198,6 +198,14 @@ const GIFTS = {
     svg:()=>`<path d="M22 54 H78 L70 92 Q68 96 62 96 H38 Q32 96 30 92Z" fill="${F(A.peach)}"/><path d="M34 56 L38 94 M50 56 V96 M66 56 L62 94" stroke="#000" stroke-opacity=".15" stroke-width="3"/><circle cx="34" cy="50" r="15" fill="${F(A.pink)}"/><circle cx="66" cy="50" r="15" fill="${F(A.pink)}"/><circle cx="50" cy="38" r="18" fill="${F('#ffc4dd')}"/><circle cx="50" cy="20" r="8" fill="${F('#ff6a7a')}"/><path d="M50 14 Q54 6 60 6" stroke="#5a8a4a" stroke-width="3" fill="none" stroke-linecap="round"/>`},
   barbe:{type:'miam',r:'epique',cat:'manger',art:'la barbe à papa',name:'Barbe à papa',verb:'Donner',line:'Une barbe à papa, c’est un nuage sucré !',
     svg:()=>`<rect x="47" y="56" width="6" height="42" rx="3" fill="${F(A.fg)}"/><circle cx="34" cy="44" r="20" fill="${F('#ffc4dd')}"/><circle cx="66" cy="44" r="20" fill="${F('#d9ccff')}"/><circle cx="50" cy="30" r="22" fill="${F('#ffc4dd')}"/><circle cx="50" cy="52" r="20" fill="${F('#d9ccff')}"/><path d="M34 40 Q44 34 54 42 M44 24 Q54 20 62 28" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
+  fraise:{type:'miam',r:'commune',cat:'manger',art:'la fraise',name:'Fraise',verb:'Donner',line:'Une fraise toute rouge ! Elle est sucrée !',
+    svg:()=>`<path d="M50 94 Q16 70 20 42 Q24 26 50 30 Q76 26 80 42 Q84 70 50 94Z" fill="${F('#ff8a7a')}"/>${[[38,46],[56,44],[46,60],[64,58],[34,62],[54,76],[44,78]].map(p=>`<ellipse cx="${p[0]}" cy="${p[1]}" rx="2" ry="3" fill="${A.butter}"/>`).join('')}<path d="M30 30 Q40 34 50 24 Q60 34 70 30 Q64 20 50 18 Q36 20 30 30Z" fill="${F(A.mint)}"/><path d="M50 22 V8" stroke="#5a8a4a" stroke-width="4" stroke-linecap="round"/>`},
+  croissant:{type:'miam',r:'commune',cat:'manger',art:'le croissant',name:'Croissant',verb:'Donner',line:'Un croissant tout chaud ! Il croustille !',
+    svg:()=>`<path d="M10 66 Q14 40 30 46 Q34 26 50 30 Q66 26 70 46 Q86 40 90 66 Q80 62 72 64 Q66 56 50 56 Q34 56 28 64 Q20 62 10 66Z" fill="${F('#e0b07a')}"/><path d="M30 46 Q36 54 34 62 M50 30 Q52 44 50 56 M70 46 Q64 54 66 62" stroke="#a0703a" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  gaufre:{type:'miam',r:'rare',cat:'manger',art:'la gaufre',name:'Gaufre',verb:'Donner',line:'Une gaufre avec de la crème ! Miam !',
+    svg:()=>`<rect x="16" y="30" width="68" height="56" rx="10" fill="${F('#ffd08a')}"/>${[30,44,58,72].map(x=>`<path d="M${x} 32 V84" stroke="#c98a5e" stroke-width="3" opacity=".6"/>`).join('')}${[44,58,72].map(y=>`<path d="M18 ${y} H82" stroke="#c98a5e" stroke-width="3" opacity=".6"/>`).join('')}<path d="M30 34 Q30 18 44 22 Q50 12 58 22 Q72 18 70 34Z" fill="${F('#fff1e6')}"/><circle cx="50" cy="16" r="6" fill="${F('#ff6a7a')}"/>`},
+  etoiles:{type:'miam',r:'legendaire',cat:'jouer',art:"la pluie d'étoiles",name:"Pluie d'étoiles",verb:'Lancer',line:'Des étoiles tombent du ciel ! C’est magique !',
+    svg:()=>`${[[50,40,22,A.gold],[22,22,11,A.butter],[80,26,12,A.pink],[24,74,10,A.mint],[78,76,13,A.lilac]].map(t=>{const [x,y,r,c]=t;return `<path d="${range(10).map(k=>{const a=-Math.PI/2+k*Math.PI/5, rr=k%2?r*.45:r;return (k?'L':'M')+(x+Math.cos(a)*rr).toFixed(1)+' '+(y+Math.sin(a)*rr).toFixed(1);}).join(' ')}Z" fill="${F(c)}"/>`}).join('')}<path d="M44 66 Q50 80 46 94 M56 66 Q52 80 58 94" stroke="${A.gold}" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
   /* ---- Tenues ---- */
   echarpe:{type:'tenue',r:'commune',cat:'habits',art:"l'écharpe",name:'Écharpe',verb:'Mettre',line:"Une écharpe toute douce, je n'ai plus froid !",
     svg:()=>`<rect x="8" y="28" width="84" height="22" rx="11" fill="${F(A.mint)}"/><rect x="56" y="38" width="20" height="54" rx="9" fill="${F(A.mint)}"/><path d="M60 92 V98 M66 92 V98 M72 92 V98" stroke="${A.mint}" stroke-width="3" stroke-linecap="round"/><path d="M20 30 V48 M34 30 V48" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`},
@@ -1279,7 +1287,7 @@ function screenAlbum(type, focusId, msg) {
   const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}${k!=='miam'?dot(freshOf(k).length):''}</div>`).join('');
   const use = id => type==='miam' && owns(id) && stock(id)>0;
   const tog = id => type!=='miam' && owns(id);
-  const cards = ids.map((id,k)=>{ const act = use(id) || tog(id), x = 220+(k%6)*200, y = 168+Math.floor(k/6)*230;
+  const cards = ids.map((id,k)=>{ const act = use(id) || tog(id), x = 280+(k%6)*176, y = 168+Math.floor(k/6)*232;
     const inner = `<div class="card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''} sm" style="left:0;top:0;width:235px;height:318px"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`;
     const badges = `${tog(id)&&isOn(id)?`<i class="onb">${iconSvg('check','#1a1020',1)}</i>`:''}${tog(id)&&store.fresh&&store.fresh[id]&&!isOn(id)?dot(1):''}`;
     const data = use(id) ? ` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`
@@ -1334,7 +1342,7 @@ function playAction() {
   } else if (id === 'cerfvolant') {
     const s=G.slot; gi.style.left=s[0]+'px'; gi.style.top=s[1]+'px'; gi.style.width=gi.style.height=s[2]+'px';
     inner.classList.add('sway'); setMood('wow','up','hop'); later(()=>setMood('happy','up'), 900);
-  } else if (id === 'feu') {
+  } else if (id === 'feu' || id === 'etoiles') {
     setMood('wow','up','hop'); if (!stock(id)) gi.style.opacity=0;
     for (let k=0;k<5;k++) later(()=>{ sparkle(400+Math.random()*900, 120+Math.random()*250, 10); if (k%2===0) confetti(25); }, k*450);
     later(()=>setMood('happy','up','hop'), 1600); wait = 2600;
@@ -1700,7 +1708,7 @@ function renderBoard() {
       <div class="bgrid">${ids.map(id=>{ const G=GIFTS[id];
         return `<div class="bitem"><div class="bcell"><div class="card mini up r-${G.r}" style="left:0;top:0;width:200px;height:280px"><div class="inner">${cardFace(id,true).replace(/<div class="dup[^"]*">[^<]*<\/div>/,'')}</div></div></div>
           <p><b>${G.name}</b><br>${RAR[G.r].label} · ${k==='tenue'?'Se porte '+SLOTNAME[SLOT[id]]:USE[k]}<br><i>« ${G.line} »</i></p></div>`; }).join('')}</div></section>`; };
-  b.innerHTML = `<header><h1>Planche des cartes</h1><p>Les ${GIFT_IDS.length} cartes du jeu, rangées par album : 14 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.
+  b.innerHTML = `<header><h1>Planche des cartes</h1><p>Les ${GIFT_IDS.length} cartes du jeu, rangées par album : 18 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.
     Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>
     <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#compagnons">Planche des compagnons</a></header>${['miam','tenue','deco'].map(sec).join('')}`;
 }
