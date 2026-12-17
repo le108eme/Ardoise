@@ -1588,7 +1588,7 @@ const ptAt = d => { for (let k=0;k<SEGS.length;k++) { const s = SEGS[k];
     if (d <= s.len || k===SEGS.length-1) { if (s.cx==null) return {x:s.x0+(s.x1-s.x0)*Math.min(1,d/s.len), y:s.y0};
       const a = Math.PI/2 - d/PR; return {x:s.cx + s.dir*Math.cos(a)*PR, y:s.cy + Math.sin(a)*PR}; }
     d -= s.len; } };
-const pathD = `M200 710 H1330 A${PR} ${PR} 0 0 0 1330 485 H270 A${PR} ${PR} 0 0 1 270 260 H1380`;
+const pathD = `M200 710 H1330 A${PR} ${PR} 0 0 0 1330 485 H270 A${PR} ${PR} 0 0 1 270 260 H1450`;
 const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 = mix(c,'#000000',.86); let o = '';
   let sd = 7+k; const r = ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
   if (k===0) { o += `<path d="M0 820 Q300 720 620 800 T1200 780 T1600 760 V900 H0Z" fill="${dk}"/><path d="M0 860 Q400 800 800 860 T1600 840 V900 H0Z" fill="${dk2}"/>`;
@@ -1633,9 +1633,9 @@ function screenPath(opt) {
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>{ const fin = j < here, lk = j > here;
     return `<i class="mdot${j===k?' on':''}${fin?' fin':''}${lk?' lk':''}" style="${lk?'':`background:${m.col};`}">${fin?iconSvg('check','#1a1020',1):lk?iconSvg('lock','#6f6878',1):''}</i>`; }).join('');
-  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1300,140,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
+  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1370,140,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
-  const locks = nr >= 0 ? `<div class="abs" style="${pos(1285,325,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
+  const locks = nr >= 0 ? `<div class="abs" style="${pos(1355,325,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const gn = after ? after.gained.reduce((a,id)=>a+nStars(id)-(after.prev[id]||0),0) : 0;
   const bubTxt = after ? (gn > 1 ? gn+' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
