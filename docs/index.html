@@ -423,7 +423,7 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>window.ARDOISE_V={"code":24,"nom":"1.13"};
+<script>window.ARDOISE_V={"code":26,"nom":"1.15"};
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
@@ -607,7 +607,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return "<circle cx=\"9\" cy=\"35\" r=\"3.2\" fill=\"".concat(c, "\"/><circle cx=\"18\" cy=\"31\" r=\"3.2\" fill=\"").concat(c, "\"/><rect x=\"25\" y=\"4\" width=\"5\" height=\"33\" rx=\"2.5\" fill=\"").concat(c, "\"/><path d=\"M30 5 L8 12 L30 20Z\" fill=\"").concat(c, "\"/>");
     },
     gear: function gear(c) {
-      return "<path fill-rule=\"evenodd\" fill=\"".concat(c, "\" d=\"M17 3 H23 L24 8 L28 10 L32 7 L36 11 L33 15 L35 19 L40 20 V26 L35 27 L33 31 L36 35 L32 39 L28 36 L24 38 L23 40 H17 L16 38 L12 36 L8 39 L4 35 L7 31 L5 27 L0 26 V20 L5 19 L7 15 L4 11 L8 7 L12 10 L16 8Z M20 15 A7 7 0 1 0 20.1 15Z\" transform=\"translate(2 0) scale(.9)\"/>");
+      return "<path fill-rule=\"evenodd\" fill=\"".concat(c, "\" d=\"M16.37 6.89 L17.00 2.05 L23.00 2.05 L23.63 6.89 L26.70 8.16 L30.57 5.18 L34.82 9.43 L31.84 13.30 L33.11 16.37 L37.95 17.00 L37.95 23.00 L33.11 23.63 L31.84 26.70 L34.82 30.57 L30.57 34.82 L26.70 31.84 L23.63 33.11 L23.00 37.95 L17.00 37.95 L16.37 33.11 L13.30 31.84 L9.43 34.82 L5.18 30.57 L8.16 26.70 L6.89 23.63 L2.05 23.00 L2.05 17.00 L6.89 16.37 L8.16 13.30 L5.18 9.43 L9.43 5.18 L13.30 8.16Z M20.00 13.80 A6.2 6.2 0 1 0 20.00 26.20 A6.2 6.2 0 1 0 20.00 13.80 Z\" transform=\"translate(2 2) scale(.9)\"/>");
     },
     tv: function tv(c) {
       return "<rect x=\"3\" y=\"6\" width=\"34\" height=\"22\" rx=\"4\" fill=\"".concat(c, "\"/><rect x=\"13\" y=\"31\" width=\"14\" height=\"4\" rx=\"2\" fill=\"").concat(c, "\"/>");
@@ -2474,7 +2474,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return owns(id) && id !== skip && GIFTS[id].slot && decoOn()[id];
     };
     var lamp = deco('lampe') || deco('champignon');
-    var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M150 390 L470 390 L690 640 L-10 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
+    var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M122 398 L458 398 L670 640 L-30 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
       return "<path d=\"M".concat(i * 260 - 40, " 640 L").concat(i * 310 - 230, " 900\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\"3\"/>");
     }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    ").concat(lamp ? "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>" : '', "\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    ").concat(BED_FRAME(), "\n    ").concat(o.noClock ? '' : clockSvg());
     if (deco('ciel')) back += starrySky();
@@ -5043,13 +5043,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     } catch (e) {}
     return 'l’enfant';
   };
-  function screenGate(onOk, onBack, title) {
+  function screenGate(onOk, onBack, title, retry) {
     hush();
     var a = rnd(6, 9),
       b = rnd(6, 9),
       ok = a * b;
     var opts = shuffle([ok, ok + a, ok - b, ok + 10]);
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">").concat(title || 'Pour les parents', "</div>\n    <div class=\"abs\" style=\"").concat(pos(200, 250, 1200), "text-align:center;font-size:90px;font-weight:600;color:").concat(A.butter, "\">").concat(a, " × ").concat(b, " = ?</div>\n    ").concat(opts.map(function (v, i) {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "\n    <div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">").concat(title || 'Pour les parents', "</div>\n    ").concat(retry ? "<div class=\"abs\" style=\"".concat(pos(200, 170, 1200), "text-align:center;font-size:40px;color:").concat(A.pink, "\">Ce n’est pas ça. Essaie encore !</div>") : '', "\n    <div class=\"abs\" style=\"").concat(pos(200, 250, 1200), "text-align:center;font-size:90px;font-weight:600;color:").concat(A.butter, "\">").concat(a, " × ").concat(b, " = ?</div>\n    ").concat(opts.map(function (v, i) {
       return "<div class=\"f btn lilac\" data-act=\"ans\" data-arg=\"".concat(v, "\" data-say=\"").concat(v, "\" style=\"").concat(pos(170 + i * 330, 560, 290), "text-align:center\">").concat(v, "</div>");
     }).join('')), {
       horsJeu: 1,
@@ -5060,7 +5060,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           if (+v === ok) {
             sfx.pop();
             onOk();
-          } else onBack();
+          } else {
+            sfx.oops();
+            screenGate(onOk, onBack, title, true);
+            say('Ce n’est pas ça. Essaie encore !');
+          }
         }
       }
     });
@@ -5130,9 +5134,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var back = function back() {
       return screenReset(tab);
     };
-    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Sûr ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">On efface : <b style=\"color:").concat(c[3], "\">").concat(c[1].toLowerCase(), "</b> (").concat(c[2].toLowerCase(), ").<br>").concat(profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.', "</div>\n    <div class=\"f btn ghost\" data-act=\"back\" data-say=\"Non\" style=\"").concat(pos(250, 620, 520), "\">Non</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Oui, effacer\" style=\"").concat(pos(830, 620, 520), "\">Oui, effacer</div>"), {
+    show("<div class=\"layer bgex\"></div>".concat(backBtn(), "<div class=\"abs title\" style=\"left:190px;top:52px;color:").concat(A.fg, "\">Sûr ?</div>\n    <div class=\"abs devtxt\" style=\"").concat(pos(200, 260, 1200), "\">On efface : <b style=\"color:").concat(c[3], "\">").concat(c[1].toLowerCase(), "</b> (").concat(c[2].toLowerCase(), ").<br>").concat(profil === 'main' && famille() ? 'Ce sera effacé aussi sur les autres appareils reliés.' : 'On ne pourra pas revenir en arrière.', "</div>\n    <div class=\"f btn ghost\" id=\"non\" data-act=\"back\" data-say=\"Non\" style=\"").concat(pos(250, 620, 520), "\">Non</div>\n    <div class=\"f btn peach\" data-act=\"ok\" data-say=\"Oui, effacer\" style=\"").concat(pos(830, 620, 520), "\">Oui, effacer</div>"), {
       horsJeu: 1,
-      focus: '[data-act=back]',
+      focus: '#non',
       back,
       actions: {
         back,
@@ -6051,6 +6055,8 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     }, 900);
   }
   if (/[?&]debug/.test(location.search)) window.__p = {
+    screenGate: screenGate,
+    screenConfirm: screenConfirm,
     doReset: doReset,
     screenAlbum: screenAlbum,
     screenWake: screenWake,
