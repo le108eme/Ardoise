@@ -339,3 +339,9 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .mdot.on{width:34px;height:34px;border-radius:17px;margin:3px 8px;box-shadow:0 0 0 4px #fff}
 .mdot.on svg,.mdot.fin svg{padding:3px;box-sizing:border-box}
 .mdot.lk svg{padding:5px;box-sizing:border-box}
+.ndot{position:absolute;z-index:6;right:-8px;top:-8px;width:44px;height:44px;border-radius:22px;background:#ffe08a;border:4px solid #1a1020;box-sizing:border-box}
+.ndot svg{width:100%;height:100%;display:block;padding:3px;box-sizing:border-box}
+.card .ndot{left:-10px;right:auto;top:-10px;width:56px;height:56px;border-radius:28px}
+.onb{position:absolute;z-index:6;right:-12px;top:-12px;width:64px;height:64px;border-radius:32px;background:#8fe3cf;border:5px solid #1a1020;box-sizing:border-box}
+.onb svg{width:100%;height:100%;display:block}
+.ndot svg,.round .ndot svg{position:static!important;width:100%!important;height:100%!important;margin:0!important}
