@@ -547,7 +547,9 @@ const all = sel => Array.prototype.slice.call(scr.querySelectorAll(sel));
 const focusables = () => all('.f').filter(el=>!el.classList.contains('off') && !el.classList.contains('nonav') && el.style.display!=='none');
 const isKbd = () => document.body.classList.contains('kbd');
 /* sélectionner = lire à voix haute ; valider = OK ou second appui */
-const arm = el => { if (armed && armed!==el) armed.classList.remove('armed'); armed = el; if (el) { el.classList.add('armed'); say(el.getAttribute('data-say')); } };
+/* légende sous le chemin : l'intitulé de la pierre choisie (data-cap) */
+const showCap = el => { const c = $('scap'), t = el && el.getAttribute('data-cap'); if (!c || t == null) return; c.innerHTML = t; c.className = 'abs scap on'; };
+const arm = el => { if (armed && armed!==el) armed.classList.remove('armed'); armed = el; if (el) { el.classList.add('armed'); showCap(el); say(el.getAttribute('data-say')); } };
 const disarm = () => { if (armed) armed.classList.remove('armed'); armed = null; };
 const setFocus = (el, quiet) => {
   if (cur) cur.classList.remove('focus'); cur = el || null; if (!cur) return; cur.classList.add('focus');
@@ -1615,8 +1617,9 @@ const stoneHtml = (s, k, idx, cur, fresh) => { const p = ptAt(idx*PLEN/(STONES[k
   const L = isC ? null : LECONS[s.i], lab = isC ? MLAB[s.id] : (s.id==='ccv' ? 'fr' : L[1][0]);
   const col = isC ? A.peach : A.mint, sz = cur ? 120 : 100, n = nStars(s.id);
   const say = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]));
+  const cap = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans « fr »' : 'Le son « ' + L[1][0] + ' »');
   const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh!=null&&fresh>=0&&j>=fresh&&j<n?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
-  return `<div class="f${on?'':' nonav'} stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-t="${s.t}" data-i="${s.i}" data-id="${s.id}" data-on="${on?1:0}" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
+  return `<div class="f${on?' sel2':' nonav'} stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-t="${s.t}" data-i="${s.i}" data-id="${s.id}" data-on="${on?1:0}" data-say="${say}" data-cap="${cap}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
     <span class="slab${/^<svg/.test(lab)?' pic':lab.replace(/&[a-z]+;/g,'x').length>4?' xs':lab.replace(/&[a-z]+;/g,'x').length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
 /* opt : {k: monde affiché, after: {gained:[ids], moved:bool, next:fn}} */
 function screenPath(opt) {
@@ -1642,13 +1645,13 @@ function screenPath(opt) {
     <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
     <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
     ${after?'':`<div class="abs mdots" style="${pos(1240,72,224)}">${dots}</div>`}${nav}
-    ${stones}${chest}${locks}${comp}
+    ${stones}${chest}${locks}${comp}${after?'':`<div id="scap" class="abs scap" style="${pos(300,812,1000)}color:${M.col}"></div>`}
     ${cp&&after ? bubble('bub', Math.max(30,Math.min(1600-520,cp.x+60)), Math.max(150,cp.y-280), 460, bubTxt, A.mint) : ''}
     ${nextBtn}`,
     {focus: after ? '.btn' : opt.dir ? ((opt.dir>0 ? k<here : k>0) ? '[data-dir="'+opt.dir+'"]' : (opt.dir>0 ? k>0 : k<here) ? '[data-dir="'+(-opt.dir)+'"]' : '[data-act=back]') : (ready ? '.chest' : '[data-act=back]'), back: after ? null : screenWake, actions:{
       back:screenWake, mk:j=>{ j=+j; if (j>=0 && j<=here) { sfx.pop(); screenPath({k:j, dir:j>k?1:-1}); } },
       stone:(a,el)=>{ el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
-        if (el.getAttribute('data-on') !== '1' || after) return say(el.getAttribute('data-say'));
+        if (el.getAttribute('data-on') !== '1' || after) { showCap(el); return say(el.getAttribute('data-say')); }
         hush(); sfx.pop(); S.free = {t:el.getAttribute('data-t'), id:el.getAttribute('data-id')}; S.kind = S.free.t==='c' ? 'calc' : 'read'; startMission(); },
       chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
       cont:()=>{ hush(); after.next(); }}});
