@@ -11,7 +11,8 @@ const A = {ink:'#ffe9d6', fg:'#ece8f2', peach:'#ffb38a', mint:'#8fe3cf', lilac:'
 const hex2 = h => [parseInt(h.substr(1,2),16),parseInt(h.substr(3,2),16),parseInt(h.substr(5,2),16)];
 const mix = (h,t,k) => { const a=hex2(h), b=hex2(t); return '#'+a.map((v,i)=>{ const x=Math.round(v+(b[i]-v)*k).toString(16); return x.length<2?'0'+x:x; }).join(''); };
 const PALETTE = [A.ink,A.fg,A.peach,A.mint,A.lilac,A.butter,A.pink,A.gold,A.blue,A.dim,'#5a6fa8','#46598c','#f6f1ea','#ffb347','#ff8a7a','#fff1e6',
-  '#ff8a4c','#e0733a','#b9825a','#8e5f3e','#d4a47c','#ff9cc8','#ffc4dd','#e0457f','#9c6b50','#f3e3cc','#f2b544','#7d5440','#e0b07a','#e89870','#2a1712','#c98a5e'];
+  '#ff8a4c','#e0733a','#b9825a','#8e5f3e','#d4a47c','#ff9cc8','#ffc4dd','#e0457f','#9c6b50','#f3e3cc','#f2b544','#7d5440','#e0b07a','#e89870','#2a1712','#c98a5e',
+  '#a9aec4','#868ba4','#ebe7f1','#3d3848','#5b5468'];
 const GR = {};
 let defs = '';
 PALETTE.forEach(c => { const k=c.substr(1);
@@ -108,8 +109,17 @@ const COMP = {
   chouette:{name:'Plume', art:'Plume la chouette', main:'#9c6b50', arm:'#7d5440', belly:'#f3e3cc', feet:'#f2b544', eyes:[33,67,51],
     head:m=>`<path d="M14 32 L18 4 L40 20Z" fill="${F('#9c6b50')}"/>${flip(`<path d="M14 32 L18 4 L40 20Z" fill="${F('#9c6b50')}"/>`)}<ellipse cx="50" cy="50" rx="42" ry="38" fill="${F('#9c6b50')}"/>
       <circle cx="33" cy="50" r="17" fill="${F('#f3e3cc')}"/><circle cx="67" cy="50" r="17" fill="${F('#f3e3cc')}"/>${E(33,67,51,m,7,'#1b1410')}<path d="M44 61 L56 61 L50 73Z" fill="${F('#f2b544')}"/>${m==='wow'?`<ellipse cx="50" cy="80" rx="4" ry="5" fill="#1b1410"/>`:''}${shine(30,22,11,5)}`},
+  koala:{name:'Câlin', art:'Câlin le koala', main:'#a9aec4', arm:'#868ba4', belly:'#ebe7f1', feet:'#868ba4', eyes:[34,66,50],
+    head:m=>{ const ear=`<circle cx="14" cy="32" r="21" fill="${F('#a9aec4')}"/><circle cx="15" cy="34" r="12" fill="${F('#ebe7f1')}"/><path d="M5 26 q4 -3 7 1 M6 36 q4 -3 7 1" stroke="#fff" stroke-opacity=".6" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+      return `${ear}${flip(ear)}<ellipse cx="50" cy="56" rx="38" ry="35" fill="${F('#a9aec4')}"/><ellipse cx="50" cy="80" rx="20" ry="11" fill="${F('#ebe7f1')}"/>
+      ${E(34,66,50,m,5,'#1d1730')}${cheeks(66,28)}<ellipse cx="50" cy="64" rx="9.5" ry="12" fill="${F('#3d3848')}"/>${shine(47,58,3,5,-15,.45)}${m==='wow'?`<ellipse cx="50" cy="84" rx="4" ry="5" fill="#2a2433"/>`:`<path d="M44 80 Q50 85 56 80" stroke="#2a2433" stroke-width="2.6" fill="none" stroke-linecap="round"/>`}${shine(32,36,11,5)}`; }},
+  panda:{name:'Bambou', art:'Bambou le panda', main:'#f6f1ea', arm:'#5b5468', belly:'#ffffff', feet:'#5b5468', eyes:[35,65,52],
+    head:m=>{ const lid = (m==='happy'||m==='sleep') ? '#fff1e6' : '#15111d';
+      return `<circle cx="18" cy="20" r="14" fill="${F('#5b5468')}"/><circle cx="82" cy="20" r="14" fill="${F('#5b5468')}"/><ellipse cx="50" cy="53" rx="42" ry="37" fill="${F('#f6f1ea')}"/>
+      <ellipse cx="34" cy="53" rx="11" ry="15" transform="rotate(28 34 53)" fill="${F('#5b5468')}"/><ellipse cx="66" cy="53" rx="11" ry="15" transform="rotate(-28 66 53)" fill="${F('#5b5468')}"/>
+      ${E(35,65,52,m,4.6,lid)}${cheeks(70,30)}<path d="M44 66 Q50 63 56 66 Q55 71 50 72 Q45 71 44 66Z" fill="${F('#3d3848')}"/>${m==='wow'?`<ellipse cx="50" cy="81" rx="4" ry="5" fill="#2a2433"/>`:`<path d="M44 76 Q47 79 50 76 Q53 79 56 76" stroke="#2a2433" stroke-width="2.4" fill="none" stroke-linecap="round"/>`}${shine(30,30,11,5)}`; }},
 };
-const COMP_IDS = ['pingouin','renard','capybara','axolotl','chouette'];
+const COMP_IDS = ['pingouin','renard','capybara','axolotl','chouette','koala','panda'];
 
 const accHead = (cid, acc, m) => { const e=COMP[cid].eyes; let o='';
   if (has(acc,'lunettes') && m!=='sleep') o += `<g stroke="${A.butter}" stroke-width="3.5" fill="none"><circle cx="${e[0]}" cy="${e[2]}" r="11"/><circle cx="${e[1]}" cy="${e[2]}" r="11"/><path d="M${e[0]+11} ${e[2]-1} H${e[1]-11}"/></g>`;
@@ -722,8 +732,8 @@ function screenChoose(firstTime, backTo) {
     $('cc').innerHTML = `<div class="abs cbody" style="${pos(90,40,340,340*PB.h/PB.w)}">${compSvg(id,'happy','up',[])}</div><div class="abs cname2">${c.name}</div>`;
     $('cc').setAttribute('data-say', c.art);
     all('.pdot').forEach((d,i)=>{ d.className='pdot'+(i===compIdx?' on':''); });
-    ['l','r'].forEach((s,k)=>{ const j=(compIdx+(k?1:-1)+5)%5; $('peek'+s).innerHTML=compSvg(COMP_IDS[j],'open','',[]); }); };
-  const side = d => { compIdx=(compIdx+d+5)%5; draw(); sfx.tick(); const c=$('cc'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); say(COMP[COMP_IDS[compIdx]].art); };
+    ['l','r'].forEach((s,k)=>{ const n=COMP_IDS.length, j=(compIdx+(k?1:-1)+n)%n; $('peek'+s).innerHTML=compSvg(COMP_IDS[j],'open','',[]); }); };
+  const side = d => { compIdx=(compIdx+d+COMP_IDS.length)%COMP_IDS.length; draw(); sfx.tick(); const c=$('cc'); c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); say(COMP[COMP_IDS[compIdx]].art); };
   show(`<div class="layer bgex"></div>
     <div class="abs title" style="${pos(0,40,1600)}text-align:center;color:${A.peach}">Choisis ton compagnon</div>
     <div class="abs peek" id="peekl" style="${pos(150,330,220,220*PB.h/PB.w)}"></div>
@@ -731,7 +741,7 @@ function screenChoose(firstTime, backTo) {
     <div class="f round big" data-act="prev" style="${pos(330,400,130,130)}" data-say="Précédent">${iconSvg('back',A.fg,1)}</div>
     <div class="f ccard" id="cc" data-act="pick" data-side="1" style="${pos(540,150,520,620)}"></div>
     <div class="f round big" data-act="next" style="${pos(1140,400,130,130)}" data-say="Suivant">${iconSvg('next',A.fg,1)}</div>
-    <div class="abs" style="${pos(700,822,220,30)}">${range(5).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
+    <div class="abs" style="${pos(800-COMP_IDS.length*22,822,COMP_IDS.length*44,30)}">${range(COMP_IDS.length).map(i=>`<i class="pdot" style="left:${i*44}px"></i>`).join('')}</div>
     ${firstTime?'':backBtn()}`,
     {focus:'#cc', side:side, back:firstTime?null:goBack, actions:{
       prev:()=>side(-1), next:()=>side(1), back:goBack,
@@ -1794,10 +1804,10 @@ function renderBoard() {
     <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#compagnons">Planche des compagnons</a></header>${['miam','tenue','deco'].map(sec).join('')}`;
 }
 const POSES = [['open','','Normal',[]],['happy','up','Content',[]],['wow','up','Surpris',[]],['sleep','','Fatigué',[]],['happy','up','Habillé',['bonnet','echarpe']],['happy','up','Grande tenue',['couronne','cape','lunettes','bottes']],['happy','up','Aventure',['pirate','masque','bandana','baskets','jetpack']],['open','','Coquet',['barrette','collier','pantoufles']]];
-const COLOR_NAMES = {pingouin:'Bleu nuit et crème, bec orange', renard:'Orange et crème, oreilles et pattes sombres, grande queue', capybara:'Caramel et beige, petites oreilles rondes', axolotl:'Rose bonbon, branchies framboise, queue', chouette:'Brun et crème, plumes sur le ventre, bec doré'};
+const COLOR_NAMES = {pingouin:'Bleu nuit et crème, bec orange', renard:'Orange et crème, oreilles et pattes sombres, grande queue', capybara:'Caramel et beige, petites oreilles rondes', axolotl:'Rose bonbon, branchies framboise, queue', chouette:'Brun et crème, plumes sur le ventre, bec doré', koala:'Gris doux, grandes oreilles duveteuses, gros nez', panda:'Blanc et ardoise, taches autour des yeux, pattes sombres'};
 function renderComps() {
   let b = $('board'); if (!b) { b = document.createElement('div'); b.id = 'board'; document.body.appendChild(b); }
-  b.innerHTML = `<header><h1>Planche des compagnons</h1><p>Les 5 compagnons que l’enfant peut choisir au premier lancement, puis changer depuis l'accueil. Ils ont les mêmes expressions et portent tous les mêmes tenues. Les noms sont provisoires.</p>
+  b.innerHTML = `<header><h1>Planche des compagnons</h1><p>Les ${COMP_IDS.length} compagnons que l’enfant peut choisir au premier lancement, puis changer depuis l'accueil. Ils ont les mêmes expressions et portent tous les mêmes tenues. Les noms sont provisoires.</p>
     <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#planche">Planche des cartes</a></header>
     ${COMP_IDS.map(id=>{ const c=COMP[id]; return `<section class="crow"><h2 style="color:${A.peach}">${c.name} <small>${c.art.replace(c.name+' ','')} · ${COLOR_NAMES[id]}</small></h2>
       <div class="bgrid">${POSES.map(p=>`<div class="pitem"><div class="pfig">${compSvg(id,p[0],p[1],p[3])}</div><p>${p[2]}</p></div>`).join('')}
