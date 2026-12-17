@@ -400,7 +400,7 @@ const roomSvg = (o) => {
     <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
     <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
     <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>
-    ${o.noClock?'':o.clockDy?`<g transform="translate(0 ${o.clockDy})">${clockSvg()}</g>`:clockSvg()}`;
+    ${o.noClock?'':o.clockAt?`<g transform="translate(${o.clockAt})">${clockSvg()}</g>`:clockSvg()}`;
   if (deco('ciel')) back += starrySky();
   GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
   if (deco('guirlande')) back += guirlandeRoom();
@@ -610,7 +610,7 @@ function screenWake() {
   if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(()=>screenChoose(true)));
   hush(); const c = CP();
   pet.x = rnd(400, 900);
-  show(`<div class="layer">${roomSvg({clockDy:165})}</div><div class="layer vignette"></div>
+  show(`<div class="layer">${roomSvg({clockAt:'-135 -12'})}</div><div class="layer vignette"></div>
     <div id="walker" class="f pet" data-act="poke" data-say="${c.name}" style="${pos(pet.x,PET_Y,PET_W,PET_W*PB.h/PB.w)}">
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
