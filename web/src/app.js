@@ -287,7 +287,7 @@ const GIFTS = {
   jetpack:{type:'tenue',r:'legendaire',cat:'habits',art:'le sac fusée',name:'Sac fusée',verb:'Mettre',line:'Trois, deux, un… je décolle avec mon sac fusée !',
     svg:()=>`<g transform="translate(50 50) scale(1.1) translate(-50 -100)">${JET}</g>`},
   /* ---- Déco : reste dans la chambre ---- */
-  balle:{type:'deco',r:'commune',cat:'jouer',art:'la balle',name:'Balle',verb:'Lancer',line:'Hop ! Hop ! Je rattrape la balle !',slot:[1010,730,80],
+  balle:{type:'deco',r:'commune',cat:'jouer',art:'la balle',name:'Balle',verb:'Lancer',line:'Hop ! Hop ! Je rattrape la balle !',slot:[220,720,80],
     svg:()=>g(8,8,2.1,ICON.ball(FI(A.mint)))},
   plante:{type:'deco',r:'commune',cat:'chambre',art:'la plante',name:'Plante',verb:'Poser',line:"Une plante ! Je vais bien m'en occuper.",slot:[40,560,170],
     svg:()=>`<path d="M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z" fill="${F(A.mint)}"/><path d="M28 60 H72 L66 98 H34Z" fill="${F(A.peach)}"/><rect x="24" y="56" width="52" height="10" rx="5" fill="${F('#e89870')}"/>`},
@@ -295,7 +295,7 @@ const GIFTS = {
     svg:()=>`<path d="M14 30 Q14 14 30 14 H70 Q86 14 86 30 V70 Q86 86 70 86 H30 Q14 86 14 70Z" fill="${F(A.pink)}"/><circle cx="50" cy="50" r="5" fill="#e0457f"/><path d="M14 30 L6 22 M86 30 L94 22 M14 70 L6 78 M86 70 L94 78" stroke="${A.pink}" stroke-width="5" stroke-linecap="round"/>`},
   doudou:{type:'deco',r:'commune',cat:'chambre',art:'le doudou',name:'Doudou ours',verb:'Poser',line:'Un doudou pour faire des câlins la nuit !',slot:[1170,410,120],
     svg:()=>`<circle cx="28" cy="22" r="12" fill="${F('#c98a5e')}"/><circle cx="72" cy="22" r="12" fill="${F('#c98a5e')}"/><ellipse cx="50" cy="76" rx="28" ry="22" fill="${F('#c98a5e')}"/><circle cx="50" cy="40" r="28" fill="${F('#c98a5e')}"/><ellipse cx="50" cy="50" rx="12" ry="9" fill="#f3e3cc"/><circle cx="40" cy="36" r="4" fill="#2a1712"/><circle cx="60" cy="36" r="4" fill="#2a1712"/><ellipse cx="50" cy="47" rx="4" ry="3" fill="#2a1712"/><ellipse cx="50" cy="78" rx="14" ry="12" fill="#f3e3cc"/>`},
-  cadre:{type:'deco',r:'commune',cat:'chambre',art:'le tableau',name:'Tableau',verb:'Accrocher',line:'Un beau tableau avec des montagnes !',slot:[560,90,140],
+  cadre:{type:'deco',r:'commune',cat:'chambre',art:'le tableau',name:'Tableau',verb:'Accrocher',line:'Un beau tableau avec des montagnes !',slot:[545,60,135],
     svg:()=>`<rect x="8" y="16" width="84" height="68" rx="10" fill="${F('#9c6b50')}"/><rect x="16" y="24" width="68" height="52" rx="6" fill="#2a2150"/><path d="M16 76 L38 44 L52 62 L64 50 L84 76Z" fill="${F(A.mint)}"/><circle cx="68" cy="36" r="7" fill="${F(A.butter)}"/>`},
   lampe:{type:'deco',r:'rare',cat:'chambre',art:'la lampe étoile',name:'Lampe étoile',verb:'Poser',line:'Une étoile qui brille pour la nuit !',slot:[760,190,110],
     svg:()=>`<circle cx="50" cy="40" r="40" fill="url(#warm)"/>${g(18,8,1.6,ICON.star(FI(A.butter)))}<rect x="46" y="72" width="8" height="18" rx="3" fill="${A.dim}"/><rect x="30" y="88" width="40" height="10" rx="5" fill="${F(A.dim)}"/>`},
@@ -309,17 +309,17 @@ const GIFTS = {
     svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
 
   /* ---- Déco (suite) ---- */
-  livre:{type:'deco',r:'commune',cat:'chambre',art:'la pile de livres',name:'Livres',verb:'Poser',line:'Des livres, on lit une histoire ?',slot:[470,690,100],
+  livre:{type:'deco',r:'commune',cat:'chambre',art:'la pile de livres',name:'Livres',verb:'Poser',line:'Des livres, on lit une histoire ?',slot:[470,640,100],
     svg:()=>`<rect x="10" y="62" width="80" height="22" rx="5" fill="${F(A.lilac)}"/><rect x="16" y="40" width="68" height="22" rx="5" fill="${F(A.peach)}"/><rect x="22" y="18" width="56" height="22" rx="5" fill="${F(A.mint)}"/><path d="M20 73 H80 M26 51 H74 M32 29 H68" stroke="#000" stroke-opacity=".18" stroke-width="3"/>`},
   lapin:{type:'deco',r:'rare',cat:'chambre',art:'le lapin en peluche',name:'Lapin en peluche',verb:'Poser',line:'Un lapin tout doux, bonjour !',slot:[350,625,100],
     svg:()=>`<ellipse cx="36" cy="20" rx="8" ry="20" fill="${F('#f3e3cc')}"/><ellipse cx="64" cy="20" rx="8" ry="20" fill="${F('#f3e3cc')}"/><ellipse cx="36" cy="22" rx="3.5" ry="13" fill="${F(A.pink)}"/><ellipse cx="64" cy="22" rx="3.5" ry="13" fill="${F(A.pink)}"/><ellipse cx="50" cy="78" rx="26" ry="20" fill="${F('#f3e3cc')}"/><circle cx="50" cy="50" r="24" fill="${F('#f3e3cc')}"/><circle cx="41" cy="48" r="3.5" fill="#2a1712"/><circle cx="59" cy="48" r="3.5" fill="#2a1712"/><ellipse cx="50" cy="56" rx="4" ry="3" fill="${F(A.pink)}"/>`},
-  cubes:{type:'deco',r:'rare',cat:'jouer',art:'les cubes',name:'Cubes',verb:'Poser',line:'Je construis une tour avec les cubes !',slot:[900,690,110],
+  cubes:{type:'deco',r:'rare',cat:'jouer',art:'les cubes',name:'Cubes',verb:'Poser',line:'Je construis une tour avec les cubes !',slot:[870,635,105],
     svg:()=>`<rect x="8" y="58" width="40" height="36" rx="5" fill="${F(A.peach)}"/><rect x="52" y="58" width="40" height="36" rx="5" fill="${F(A.mint)}"/><rect x="30" y="20" width="40" height="36" rx="5" fill="${F(A.lilac)}"/><text x="28" y="86" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">A</text><text x="64" y="86" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">B</text><text x="44" y="48" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">C</text>`},
-  tambour:{type:'deco',r:'rare',cat:'jouer',art:'le tambour',name:'Tambour',verb:'Jouer',line:'Boum boum boum ! Je joue du tambour !',slot:[970,610,100],
+  tambour:{type:'deco',r:'rare',cat:'jouer',art:'le tambour',name:'Tambour',verb:'Jouer',line:'Boum boum boum ! Je joue du tambour !',slot:[990,610,100],
     svg:()=>`<ellipse cx="50" cy="32" rx="38" ry="12" fill="${F('#fff1e6')}"/><path d="M12 32 V76 Q12 90 50 90 Q88 90 88 76 V32 Q88 44 50 44 Q12 44 12 32Z" fill="${F(A.pink)}"/><path d="M20 46 L36 86 M40 48 L52 90 M62 48 L50 90 M80 46 L66 86" stroke="${A.butter}" stroke-width="3" opacity=".8"/><path d="M62 6 L44 30 M82 12 L58 30" stroke="${A.fg}" stroke-width="4" stroke-linecap="round"/>`},
   fusee:{type:'deco',r:'rare',cat:'chambre',art:'le poster de fusée',name:'Poster de fusée',verb:'Accrocher',line:'Une fusée ! Trois, deux, un, décollage !',slot:[1110,200,150],
     svg:()=>`<rect x="14" y="8" width="72" height="86" rx="8" fill="#2a2150" stroke="${F('#9c6b50')}" stroke-width="5"/><path d="M50 22 Q64 40 60 64 H40 Q36 40 50 22Z" fill="${F('#fff1e6')}"/><circle cx="50" cy="44" r="6" fill="${F(A.blue)}"/><path d="M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z" fill="${F(A.pink)}"/><path d="M44 66 Q50 82 56 66Z" fill="${F(A.butter)}"/>${[[24,20],[76,28],[28,80],[74,74]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${A.butter}"/>`).join('')}`},
-  telescope:{type:'deco',r:'epique',cat:'chambre',art:'le télescope',name:'Télescope',verb:'Poser',line:'Je regarde les étoiles avec mon télescope !',slot:[205,535,135],
+  telescope:{type:'deco',r:'epique',cat:'chambre',art:'le télescope',name:'Télescope',verb:'Poser',line:'Je regarde les étoiles avec mon télescope !',slot:[215,520,125],
     svg:()=>`<path d="M50 60 L26 96 M50 60 L74 96 M50 60 V96" stroke="${F('#9c6b50')}" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="rotate(-28 50 50)"><rect x="16" y="38" width="52" height="20" rx="7" fill="${F(A.lilac)}"/><rect x="62" y="34" width="22" height="28" rx="6" fill="${F(A.gold)}"/><rect x="8" y="42" width="14" height="12" rx="4" fill="${F('#46598c')}"/></g>`},
   lune:{type:'deco',r:'epique',cat:'chambre',art:'la lune lumineuse',name:'Lune lumineuse',verb:'Accrocher',line:'Ma lune me tient compagnie la nuit !',slot:[1290,210,130],
     svg:()=>`<circle cx="50" cy="50" r="46" fill="url(#warm)"/>${icon('moon',14,14,72,A.butter)}${g(66,22,.3,ICON.star(FI(A.butter)))}`},
@@ -329,7 +329,7 @@ const GIFTS = {
     svg:()=>`<path d="M30 70 H70 L64 96 H36Z" fill="${F(A.peach)}"/><rect x="40" y="18" width="20" height="56" rx="10" fill="${F('#5fbf8f')}"/><path d="M42 50 H30 Q24 50 24 42 V34" stroke="${F('#5fbf8f')}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M58 42 H70 Q76 42 76 34 V28" stroke="${F('#5fbf8f')}" stroke-width="10" fill="none" stroke-linecap="round"/><circle cx="50" cy="16" r="6" fill="${F(A.pink)}"/>`},
   dino:{type:'deco',r:'rare',cat:'chambre',art:'le dinosaure en peluche',name:'Dino en peluche',verb:'Poser',line:'Un petit dinosaure tout gentil ! Roar !',slot:[1170,410,120],
     svg:()=>`<path d="M14 80 Q10 50 40 46 Q46 20 66 22 Q84 24 82 42 Q80 54 66 54 Q72 80 60 92 H26 Q14 92 14 80Z" fill="${F(A.mint)}"/><path d="M14 80 Q2 76 4 64" stroke="${F(A.mint)}" stroke-width="10" fill="none" stroke-linecap="round"/>${[[34,46],[46,40],[56,22]].map(p=>`<path d="M${p[0]} ${p[1]} l5 -9 l5 9Z" fill="${F(A.peach)}"/>`).join('')}<circle cx="70" cy="36" r="3.5" fill="#1a1020"/><path d="M28 92 V98 M52 92 V98" stroke="${F(A.mint)}" stroke-width="9" stroke-linecap="round"/>`},
-  dessin:{type:'deco',r:'commune',cat:'chambre',art:'le dessin',name:'Dessin',verb:'Accrocher',line:'Mon dessin est accroché au mur !',slot:[560,90,140],
+  dessin:{type:'deco',r:'commune',cat:'chambre',art:'le dessin',name:'Dessin',verb:'Accrocher',line:'Mon dessin est accroché au mur !',slot:[545,60,135],
     svg:()=>`<rect x="12" y="16" width="76" height="66" rx="4" fill="#fff1e6" transform="rotate(-4 50 49)"/><circle cx="70" cy="34" r="8" fill="${A.butter}"/><path d="M26 70 V50 L38 40 L50 50 V70Z" fill="${A.peach}"/><path d="M14 72 H86" stroke="${A.mint}" stroke-width="5"/><circle cx="50" cy="12" r="4" fill="${A.pink}"/>`},
   champignon:{type:'deco',r:'epique',cat:'chambre',art:'la lampe champignon',name:'Lampe champignon',verb:'Poser',line:'Une lampe champignon, comme dans la forêt !',slot:[760,190,110],
     svg:()=>`<rect x="40" y="50" width="20" height="40" rx="8" fill="${F('#fff1e6')}"/><path d="M10 54 Q10 12 50 12 Q90 12 90 54Z" fill="${F('#ff8a7a')}"/>${[[30,32,7],[58,24,6],[72,42,5],[44,44,4]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#fff1e6"/>`).join('')}<ellipse cx="50" cy="92" rx="24" ry="5" fill="${F('#7d5440')}"/>`},
@@ -377,7 +377,7 @@ const jget = k => { try { return JSON.parse(lsGet(k) || 'null'); } catch (e) { r
 const famille = () => lsGet(KCODE);
 const sync = {busy:false, again:false, ok:0, err:'', t:null};
 const COUNTERS = {cards:1, temps:1};  /* temps : secondes de jeu par jour, additionnées entre appareils */
-const MAXES = {stars:1};
+const MAXES = {stars:1, wm:1};
 const UNIONS = {seen:1, chests:1};
 const PERKEY = {adapt:1, fragile:1};
 const canon = v => v && typeof v === 'object' ? (Array.isArray(v) ? '[' + v.map(canon).join(',') + ']' : '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}') : JSON.stringify(v);
@@ -719,8 +719,9 @@ const speakBtn = (x,y) => `<div class="f round fill" data-act="repeat" style="${
 const compDiv = (x,y,w,m,pose,cls) => `<div id="pompon" class="${cls||''}" style="${pos(x,y,w,w*PB.h/PB.w)}">${compSvg(cid(),m,pose,store.worn)}</div>`;
 const setMood = (m,pose,anim) => { const p=$('pompon'); if(!p) return; p.innerHTML=compSvg(cid(),m,pose,store.worn);
   if (anim) { p.classList.remove('hop','hop2','wiggle','breathe'); void p.offsetWidth; p.classList.add(anim); } };
-const bubble = (id,x,y,w,txt,col,hide) => `<div id="${id}" class="bubble${hide?' hide':''}" style="${pos(x,y,w)}${col?`border-color:${col};`:''}">${txt}</div>`;
-const setBubble = (txt,col) => { const b=$('bub'); if(!b) return; b.innerHTML=txt; if(col) b.style.borderColor=col; b.classList.remove('hide'); };
+const BCLS = {}; BCLS[A.mint] = ' bc-mint'; BCLS[A.lilac] = ' bc-lilac'; BCLS[A.peach] = ' bc-peach';
+const bubble = (id,x,y,w,txt,col,hide) => `<div id="${id}" class="bubble${hide?' hide':''}${BCLS[col]||''}" style="${pos(x,y,w)}${col?`border-color:${col};`:''}">${txt}</div>`;
+const setBubble = (txt,col) => { const b=$('bub'); if(!b) return; b.innerHTML=txt; if(col) { b.style.borderColor=col; b.classList.remove('bc-mint','bc-lilac','bc-peach'); if (BCLS[col]) b.classList.add(BCLS[col].substr(1)); } b.classList.remove('hide'); };
 const sparkle = (x,y,n) => { n=n||6; for(let i=0;i<n;i++){ const d=document.createElement('div'); const a=i/n*Math.PI*2, r=90+Math.random()*60, s=40+Math.random()*30;
   d.className='obj spark'; d.style.cssText=pos(x+Math.cos(a)*r-s/2, y+Math.sin(a)*r-s/2, s, s)+`-webkit-animation-delay:${i*.06}s;animation-delay:${i*.06}s`;
   d.innerHTML=iconSvg('star',[A.butter,A.peach,A.mint,A.lilac][i%4]); scr.appendChild(d); setTimeout(()=>{ if(d.parentNode) d.parentNode.removeChild(d); }, 1600); } };
@@ -739,7 +740,7 @@ const gems = r => range(4).map(i=>`<i class="gem${i<RAR[r].n?' on':''}"></i>`).j
 const cardFace = (id,small) => { const G=GIFTS[id], r=G.r;
   return `<div class="face"><div class="art"><div class="glowbg"></div>${r==='legendaire'?RAYS:''}${giftSvg(id)}</div>${cardFx(r)}<div class="cname" style="font-size:${G.name.length>14?(small?19:26):G.name.length>10?(small?22:30):(small?30:40)}px">${G.name}</div>
     ${small?'':`<div class="rar">${RAR[r].label}</div>`}<div class="gems">${gems(r)}</div>${GIFTS[id].type==='miam'?`<div class="dup${stock(id)?'':' empty'}">${stock(id)}</div>`:(stock(id)>1&&!small?`<div class="dup">×${stock(id)}</div>`:'')}</div>`; };
-const cardBack = () => `<div class="back"><div class="emb">${compSvg(cid(),'happy','up',[])}</div></div>`;
+const cardBack = col => `<div class="back${col?' bk-'+col:''}"><div class="emb">${compSvg(cid(),'happy','up',[])}</div></div>`;
 
 /* ================= utilitaires ================= */
 const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; };
@@ -939,11 +940,16 @@ function adapt() {
 function nextExercise0() {
   if (S.i >= 5) return missionPath(screenPacks);
   let id = S.mission[S.i];
+  /* Jamais deux fois la même question d'affilée, et on évite les 3 dernières (surtout quand peu de sons sont connus) */
+  const gen = fn => { const H = S.hist || (S.hist = []); let ex, k;
+    for (let t=0; t<14; t++) { ex = fn(); const g = ex.opts.filter(o=>o.good)[0]; k = ex.prompt + '|' + (g ? g.html : '');
+      if (H.indexOf(k) < 0 || (t >= 9 && H[H.length-1] !== k)) break; }
+    H.push(k); if (H.length > 3) H.shift(); return ex; };
   if (id === 'P' && S.place && !S.place.done) { const st = S.place.steps[S.place.k], P = PALIERS[st];
-    S.ex = GEN[P.t](P); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
-  else if (/^S:/.test(id)) { const lid = id.substr(2), gs = LV[lid]!=null ? LECONS[LV[lid]][1].filter(g=>['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) : []; S.ex = gs.length ? GEN.son({tg:gs, pool:gs.concat(shuffle(known()).slice(0,3)), lid:lid}) : GEN.son(); }
-  else if (/^F:/.test(id)) { const lid = id.substr(2), gs = fragSons(lid); S.ex = gs.length ? GEN.son({tg:gs, pool:known()}) : GEN[pick(READ)](); }
-  else { if (id === 'P') id = pick(READ); S.ex = GEN[id](); }
+    S.ex = gen(()=>GEN[P.t](P)); S.ex.palier = st; if (!S.place.k) S.ex.speech = `Tu peux m'aider${NOM()} ? Je ne me souviens plus. ` + S.ex.speech; }
+  else if (/^S:/.test(id)) { const lid = id.substr(2), gs = LV[lid]!=null ? LECONS[LV[lid]][1].filter(g=>['es','et','ë','eau','om','ê','yn','ym','sc','œu'].indexOf(g)<0) : []; S.ex = gs.length ? gen(()=>GEN.son({tg:gs, pool:gs.concat(shuffle(known()).slice(0,3)), lid:lid})) : gen(()=>GEN.son()); }
+  else if (/^F:/.test(id)) { const lid = id.substr(2), gs = fragSons(lid); S.ex = gs.length ? gen(()=>GEN.son({tg:gs, pool:known()})) : gen(()=>GEN[pick(READ)]()); }
+  else { if (id === 'P') id = pick(READ); const id0 = id; S.ex = gen(()=>GEN[id0]()); }
   S.err = 0; renderExercise(S.ex);
 }
 /* Un exercice qui ne peut pas se construire ne doit jamais bloquer la séance : on en prend un autre. */
@@ -1147,7 +1153,7 @@ const GEN = {
         <div id="le" class="big" style="${pos(1060,230,100)}font-size:130px;color:${A.dim}">=</div>
         <div class="abs qbox" style="${pos(1180,210,180,190)}"><div class="big" style="${pos(0,10,168)}font-size:130px">?</div></div>`,
       opts: opts.map(s=>({html:`<div class="t" style="font-size:${s.length>3?84:fs}px">${s}</div>`, say:sylSay(s), good:s===good})),
-      hint1:()=>{ $('lp').style.opacity=0; $('l1').style.left='650px'; $('l2').style.left='770px';
+      hint1:()=>{ $('lp').style.opacity=0; $('l1').style.left='650px'; $('l2').style.left='880px';
         return `Colle les lettres et lis-les ensemble, sans t'arrêter. Essaie encore !`; },
       hint2:()=>`Ça fait ${sylSay(good)}. Trouve ${sylSay(good)}.` };
   },
@@ -1396,7 +1402,7 @@ function screenPacks() {
 }
 function openPack(i) {
   busy = true; hush(); disarm();
-  S.drawn = drawPack();
+  S.drawn = drawPack(); S.packCol = PACKS[i][0];
   S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); markFresh(S.drawn); save();
   PACKS.forEach((p,k)=>{ if(k!==i){ $('pk'+k).style.opacity=0; } });
   const pk = $('pk'+i); pk.classList.remove('focus'); pk.style.left='650px'; $('ptxt').innerHTML = 'On ouvre…';
@@ -1407,25 +1413,25 @@ function openPack(i) {
 function revealCards(onDone) {
   const ids = S.drawn;
   scr.insertAdjacentHTML('beforeend', ids.map((id,k)=>`<div class="f card" id="cd${k}" data-act="play" data-arg="${id}" data-say="${GIFTS[id].art}" style="${pos(650,280,300,420)}opacity:0">
-      <div class="inner">${cardBack()}</div></div>`).join(''));
+      <div class="inner">${cardBack(S.packCol)}</div></div>`).join(''));
   later(()=>{ ids.forEach((id,k)=>{ const c=$('cd'+k); c.style.opacity=1; c.style.left=(250+k*400)+'px'; c.style.top='250px'; }); }, 60);
   let t = 1000;
   ids.forEach((id,k)=>{
-    const r = GIFTS[id].r;
+    const r = GIFTS[id].r, msg = `${GIFTS[id].art}${store.cards[id]>1?', encore une':''} !`;   /* la voix ne dit pas la rareté */
     later(()=>{ const c=$('cd'+k), inn=c.querySelector('.inner'); inn.classList.add('flipping');
       later(()=>{ inn.innerHTML = cardFace(id); c.classList.add('up','r-'+r); inn.classList.remove('flipping');
         sfx.card(r); if (RAR[r].n>=3) sparkle(400+k*400, 460, 10); if (r==='legendaire') confetti(70);
-        say(`${RAR[r].label} ! ${GIFTS[id].art}${store.cards[id]>1?', encore une':''} !`); }, 260);
+        say(msg); }, 260);
     }, t);
-    t += r==='commune' ? 1600 : 2400;
+    t += Math.max(r==='commune' ? 1600 : 2400, 1000 + msg.length*100);
   });
-  if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+200);
+  if (onDone) return later(()=>{ busy=false; $('ptxt').innerHTML = 'Dans ton album !'; onDone(); }, t+600);
   const rd = S.i >= 5 ? [0,1,2,3,4].filter(chestReady) : [];
   if (rd.length) return later(()=>{ busy=false; $('ptxt').innerHTML = '';
     scr.insertAdjacentHTML('beforeend', `<div class="f btn butter" id="okc" data-act="chest" style="${pos(520,760,560)}height:100px;line-height:100px;font-size:46px" data-say="Ouvrir le coffre">Et le coffre !</div>`);
-    actions.chest = ()=>{ hush(); openChest(rd[0], null); }; setFocus($('okc'), true); say('Et maintenant, le coffre du bout du chemin !'); }, t+200);
+    actions.chest = ()=>{ hush(); openChest(rd[0], null); }; setFocus($('okc'), true); say('Et maintenant, le coffre du bout du chemin !'); }, t+600);
   later(()=>{ busy=false; $('ptxt').innerHTML = 'Avec quelle carte on joue ?';
-    setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+200);
+    setFocus($('cd0'), true); say('Avec quelle carte on joue ?'); }, t+600);
   actions.play = id => { hush(); sfx.pop(); S.gift = id; S.snack = false; screenPlay(); };
 }
 
@@ -1464,11 +1470,12 @@ function screenPlay() {
     ${compDiv(600,370,310,'wow','up','hop')}
     <div id="gift" class="obj" style="${pos(GIFT_HOME[0],GIFT_HOME[1],GIFT_HOME[2],GIFT_HOME[2])}${worn?'opacity:0;':''}"><div id="giftIn" style="width:100%;height:100%">${giftSvg(id)}</div></div>
     ${bubble('bub',900,190,600,`Merci pour ${G.art} !`)}
-    ${G.type==='miam'?`<div class="abs pill" id="stk" style="${pos(960,40,400,84)}text-align:center;line-height:84px;font-size:34px;color:${A.peach}">Il y en a ${stock(id)}</div>`:''}
+    ${G.type==='miam'?`<div class="abs pill" id="stk" style="${pos(930,40,330,84)}text-align:center;line-height:84px;font-size:34px;color:${A.peach}">Il y en a ${stock(id)}</div>`:''}
     ${S.snack?backBtn():''}
     <div class="f btn peach" id="act" data-act="act" style="${pos(1080,760,460)}" data-say="${G.verb}">${G.verb}</div>
     ${S.snack?`<div class="f btn mint" id="sleep" data-act="next" style="${pos(40,760,460)}display:none" data-say="On fait une mission">Une mission !</div>`
-      :`<div class="f btn lilac" id="sleep" data-act="sleep" style="${pos(40,760,420)}display:none" data-say="Au dodo">Au dodo</div>`}`,
+      :`<div class="f btn lilac" id="sleep" data-act="sleep" style="${pos(40,760,420)}display:none" data-say="Au dodo">Au dodo</div>
+        <div class="f btn mint" id="mis" data-act="next" style="${pos(1080,760,460)}display:none" data-say="Une mission">Une mission !</div>`}`,
     {focus:'#act', back:S.snack?()=>{ hush(); screenWake(); }:null, actions:{act:playAction, sleep:screenSleep, next:()=>{ hush(); screenRoom(); }, back:()=>{ hush(); screenWake(); }}});
   later(()=>say(`Merci pour ${G.art} ! On joue ?`), 300);
 }
@@ -1517,26 +1524,28 @@ function playAction() {
       later(()=>{ $('room').innerHTML = roomSvg(); gi.style.opacity=0; sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }, 800);
     } else { sparkle(s[0]+s[2]/2, s[1]+s[2]/2, 7); setMood('happy','up','hop'); }
   }
-  let parts = 2; const both = f => () => { if (--parts === 0) f(); };
+  /* La voix peut être coupée (une flèche appuyée la remplace) : un minuteur de secours débloque toujours l'écran. */
+  let parts = 2, fired = false; const both = f => () => { if (--parts <= 0) run(f); }; const run = f => { if (fired) return; fired = true; f(); };
   sfx.gift(); setBubble(G.line, A.peach);
   if ($('stk')) $('stk').innerHTML = stock(id) ? `Il en reste ${stock(id)}` : 'Il n’y en a plus';
-  const step = both(()=>{
+  const stepFn = ()=>{
     busy = false;
-    const act = $('act'), sl = $('sleep');
-    act.innerHTML = 'Encore !'; act.setAttribute('data-say','Encore');
-    if (sl.style.display === 'none') sl.style.display = '';
-    if (G.type === 'miam') {
-      if (stock(id) > 0) { act.innerHTML = 'Encore !'; }
-      else { act.style.display = 'none'; setMood('happy','',''); setBubble(G.cat==='manger' ? 'Il n’y en a plus… C’était trop bon !' : 'Il n’y en a plus… C’était trop bien !', A.peach);
-        say(S.snack ? `Il n'y en a plus ! Merci${NOM()}. On fait une mission ?` : `Il n'y en a plus ! Merci${NOM()}. Je commence à avoir sommeil…`); setFocus(sl, true); return; }
-    }
+    const act = $('act'), sl = $('sleep'), mi = $('mis');
+    /* plus de bouton « Encore » : après le jeu, on choisit la suite (dodo ou une autre mission) */
+    act.style.display = 'none'; act.classList.add('off');
+    sl.style.display = ''; if (mi) mi.style.display = '';
+    if (G.type === 'miam' && !stock(id)) { const stk = $('stk'); if (stk) stk.style.display = 'none';
+      setMood('happy','',''); setBubble(G.cat==='manger' ? 'Il n’y en a plus… C’était trop bon !' : 'Il n’y en a plus… C’était trop bien !', A.peach);
+      say(S.snack ? `Il n'y en a plus ! Merci${NOM()}. On fait une mission ?` : `Il n'y en a plus ! Merci${NOM()}. On fait une autre mission, ou au dodo ?`); setFocus(sl, true); return; }
     if (S.snack) { setBubble('Merci ! On fait une mission ?', A.mint); if (S.plays===1) later(()=>say(`Merci${NOM()} ! On fait une mission ?`), 1800); }
     else if (S.plays >= 3) {
       setMood('sleep','', ''); setBubble('Aaah… j’ai sommeil…', A.lilac); say('Aaah… je commence à avoir sommeil…');
       setFocus(sl, true);
     }
-  });
-  say(G.line, step); later(step, wait);
+    if (cur === act || !cur) setFocus(sl, true);
+  };
+  const step = both(stepFn);
+  say(G.line, step); later(step, wait); later(()=>run(stepFn), wait+4500);
 }
 
 
@@ -1553,11 +1562,13 @@ function screenGate(onOk, onBack, title) {
     {horsJeu:1, back:onBack, actions:{back:onBack, ans:v=>{ if (+v === ok) { sfx.pop(); onOk(); } else onBack(); }}});
 }
 /* --- Remettre à zéro (Suivi) : tout, la progression ou l'album. Profil de l'enfant : multiplication puis confirmation. --- */
-const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','stats','fragile','placed','snackDay'];
+const PROG_KEYS = ['lecon','leconMath','far','m0','stars','chests','rat','wm','stats','fragile','placed','snackDay'];
 function doReset(what) {
   if (what === 'tout') { store = {comp:null, cards:{}, worn:[], seen:{}}; }
   else if (what === 'prog') PROG_KEYS.forEach(k=>{ delete store[k]; });
   else { store.cards = {}; store.seen = {}; store.worn = []; store.deco = {}; store.fresh = {}; }
+  /* Remise à zéro : on repart du tout début (et non du niveau du mois), le test de placement replacera l'enfant */
+  if (what !== 'album') { store.lecon = LECONS[0][0]; store.leconMath = MATHS[0][0]; store.far = {l:0, c:0}; store.m0 = 0; }
   store.resetAt = Date.now(); save();
 }
 function screenReset(tab) {
@@ -1763,21 +1774,8 @@ document.addEventListener('keyup', ()=>{ const c = $('sinfo') && scr.querySelect
 const MONDES = [
   {nom:'Le jardin', col:A.mint}, {nom:'La rivière', col:A.blue}, {nom:'La forêt', col:A.lilac},
   {nom:'La montagne', col:A.peach}, {nom:'Le ciel', col:A.butter}];
-/* Pastilles du calcul : un petit exemple de ce que montre vraiment l'exercice (calcul écrit ou dessin des barres/cases) */
-const pdot = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r||5.5}" fill="currentColor"/>`;
-const prod = (x,y,h) => `<rect x="${x}" y="${y}" width="9" height="${h}" rx="3" fill="currentColor"/>`;
-const pic = (vb, body) => `<svg class="spic" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
-const MLAB = {
-  n10: pic('0 0 60 60', [[14,12],[46,12],[14,30],[46,30],[14,48],[46,48],[30,21]].map(p=>pdot(p[0],p[1],7.5)).join('')),
-  cmp:'3&lt;8', add10:'2+3',
-  n20: pic('0 0 60 60', `<rect x="6" y="2" width="16" height="56" rx="5" fill="currentColor"/>` + range(4).map(i=>`<rect x="8" y="${7+i*12.5}" width="12" height="1.6" fill="#ffb38f" opacity=".7"/>`).join('') + [[38,18],[52,18],[38,42],[52,42]].map(p=>pdot(p[0],p[1],6.5)).join('')),
-  add20:'8+5',
-  dix: pic('0 0 80 36', range(10).map(i=>{ const x = 8+(i%5)*16, y = 9+Math.floor(i/5)*18;
-    return i<6 ? pdot(x,y,6.5) : `<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/>`; }).join('')),
-  du59:'42',
-  dbl:'3+3', du99:'87', plus10:'23+10', add100:'34+25', moins:'9−3', moins100:'42−7',
-  moitie: pic('0 0 70 60', [[11,14],[24,30],[11,46],[59,14],[46,30],[59,46]].map(p=>pdot(p[0],p[1],7)).join('') + `<path d="M35 4 V56" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>`),
-  pb: pic('0 0 64 60', `<path d="M10 6 H54 Q60 6 60 12 V38 Q60 44 54 44 H30 L18 56 V44 H10 Q4 44 4 38 V12 Q4 6 10 6Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="32" y="36" text-anchor="middle" font-size="32" font-weight="600" fill="currentColor">?</text>`)};
+const MLAB = {n10:'5', cmp:'&gt;', add10:'+', n20:'15', add20:'8+5', dix:'10', du59:'42', dbl:'3+3', du99:'99', plus10:'+20',
+  add100:'+100', moins:'−', moins100:'−50', moitie:'½', pb:'?'};
 const STONES = MONDES.map((m,k)=>{ const out = [], P = PERIODES[k], ls = [], ms = [];
   for (let i=P[0]; i<=P[1]; i++) ls.push({t:'l', i:i, id:LECONS[i][0]});
   MATHS.forEach((x,i)=>{ if (x[1]===k+1) ms.push({t:'c', i:i, id:x[0]}); });
@@ -1801,7 +1799,9 @@ const nStars = id => Math.min(3, (store.stars||{})[id]||0);
 const RAT = 3;
 const chestSkipped = k => k < (store.m0||0) && !(store.chests||{})[k];
 const nextSkipped = () => { for (let k=0; k<5; k++) if (chestSkipped(k)) return k; return -1; };
-const chestReady = k => !(store.chests||{})[k] && (k >= (store.m0||0) ? far().l > PERIODES[k][1] : k === nextSkipped() && (store.rat||0) >= RAT);
+/* Monde pas encore fini : son coffre s'ouvre aussi après RAT missions finies dans ce monde (store.wm), pour qu'un coffre vienne toujours. */
+const wmCount = k => Math.min(RAT, (store.wm||{})[k]||0);
+const chestReady = k => !(store.chests||{})[k] && (k >= (store.m0||0) ? (far().l > PERIODES[k][1] || (store.wm||{})[k] >= RAT) : k === nextSkipped() && (store.rat||0) >= RAT);
 /* tracé : 3 rangées en S, de bas en haut */
 const PR = 112.5;
 const pathPts = () => { const segs = [];
@@ -1860,7 +1860,8 @@ function screenPath(opt) {
   const dots = MONDES.map((m,j)=>{ const fin = j < here, lk = j > here;
     return `<i class="mdot${j===k?' on':''}${fin?' fin':''}${lk?' lk':''}" style="${lk?'':`background:${m.col};`}">${fin?iconSvg('check','#1a1020',1):lk?iconSvg('lock','#6f6878',1):''}</i>`; }).join('');
   const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1370,160,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
-  const nr = chestSkipped(k) && !ready && k === nextSkipped() ? (store.rat||0) : -1;
+  /* 3 ronds sous le coffre pas encore prêt : missions comptées vers lui */
+  const nr = ready || opened || k > here ? -1 : chestSkipped(k) ? (k === nextSkipped() ? (store.rat||0) : 0) : wmCount(k);
   const locks = nr >= 0 ? `<div class="abs" style="${pos(1355,345,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const gn = after ? after.gained.reduce((a,id)=>a+nStars(id)-(after.prev[id]||0),0) : 0;
   const bubTxt = after ? (gn > 1 ? gn+' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
@@ -1879,7 +1880,7 @@ function screenPath(opt) {
       stone:(a,el)=>{ el.classList.remove('wiggle'); void el.offsetWidth; el.classList.add('wiggle');
         if (el.getAttribute('data-on') !== '1' || after) { showCap(el); return say(el.getAttribute('data-say')); }
         hush(); sfx.pop(); S.free = {t:el.getAttribute('data-t'), id:el.getAttribute('data-id')}; S.kind = S.free.t==='c' ? 'calc' : 'read'; startMission(); },
-      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : `Le coffre t'attend au bout du chemin. Continue les missions avec ${c.name} !`); },
+      chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : k > here ? 'Ce coffre est plus loin. Continue les missions !' : `Encore ${RAT-wmCount(k)} mission${RAT-wmCount(k)>1?'s':''} et ce coffre est à toi !`); },
       cont:()=>{ hush(); after.next(); }}});
   if (after) { later(()=>sfx.good(), 500);
     const sp = (gn > 1 ? `Bravo${NOM()} ! ${gn} étoiles de plus sur le chemin.` : gn === 1 ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
@@ -1896,6 +1897,7 @@ function missionPath(next) {
     const ok = rs.filter(r=>r.ok).length, n = ok === rs.length ? 3 : ok / rs.length >= .6 ? 2 : 1, old = st[x[0]]||0;
     prev[x[0]] = old; if (n > old) { st[x[0]] = n; gained.push(x[0]); } });
   if (nextSkipped() >= 0 && (store.rat||0) < RAT) store.rat = (store.rat||0) + 1;
+  { const w = monde(f0), wm = store.wm || (store.wm = {}); if (w >= (store.m0||0) && (wm[w]||0) < RAT) wm[w] = (wm[w]||0) + 1; }
   if (!S.free) adapt(); const f = far(); save();
   const ready = [0,1,2,3,4].filter(chestReady);
   screenPath({k: ready.length ? ready[0] : monde(f.l), after:{gained:gained, prev:prev, moved: f.l > f0, next:next}});
@@ -1907,7 +1909,7 @@ const drawStar = () => { const out = [];
 function openChest(k, next) {
   if (chestSkipped(k)) store.rat = 0;
   (store.chests || (store.chests = {}))[k] = 1;
-  S.drawn = drawStar(); S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); markFresh(S.drawn); save();
+  S.drawn = drawStar(); S.packCol = 'star'; S.drawn.forEach(id=>{ store.cards[id]=(store.cards[id]||0)+1; store.seen[id]=true; }); markFresh(S.drawn); save();
   show(`<div class="layer bgex"></div><div class="abs title" style="${pos(0,30,1600)}text-align:center;color:${A.butter}">Le coffre ${MONDES[k].nom.replace(/^Le /,'du ').replace(/^La /,'de la ')}</div>
     <div class="f pack p-star" id="pk0" data-act="x" style="${pos(650,240,300,440)}"><div class="foil"></div><div class="pemb">${compSvg(cid(),'happy','up',[])}</div><div class="plab">Paquet étoile</div></div>
     <div class="abs small" id="ptxt" style="${pos(0,770,1600)}text-align:center;font-size:42px;color:${A.peach}">Un paquet étoile !</div>`, {actions:{}});
@@ -1930,7 +1932,7 @@ function screenSleep() {
   later(()=>say(`${c.name} s'endort. Merci${NOM()}, à demain !`), 900);
 }
 
-if (/[?&]debug/.test(location.search)) window.__p = {screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
+if (/[?&]debug/.test(location.search)) window.__p = {doReset:doReset, screenAlbum:screenAlbum, screenWake:screenWake, GEN:GEN, renderExercise:renderExercise, chestReady:chestReady, nextSkipped:nextSkipped, far:far, screenPath:()=>screenPath(), missionPath:missionPath, screenPacks:screenPacks, openChest:openChest, S:S, store:store, screenPlay:screenPlay, save:save, compSvg:compSvg, giftSvg:giftSvg, cardFace:cardFace, defs:defs, GIFTS:GIFTS, COMP:COMP, COMP_IDS:COMP_IDS, RAR:RAR, TYPES:TYPES, SLOT:SLOT, headOf:headOf, F:F, g:g, iconSvg:iconSvg};
 /* --- Planche de toutes les cartes (lien #planche) --- */
 const USE = {miam:'Se mange ou s’utilise, puis disparaît', tenue:'Se porte', deco:'Reste dans la chambre'};
 const SLOTNAME = {tete:'sur la tête',oreille:'sur l’oreille',cou:'autour du cou',yeux:'sur les yeux',dos:'dans le dos',pieds:'aux pieds'};
