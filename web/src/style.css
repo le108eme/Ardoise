@@ -391,3 +391,11 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .twk .twb{position:absolute;left:20px;bottom:10px;height:10px;border-radius:5px;background:#b9a6ff;opacity:.55;min-width:0}
 .twk.on{background:#2a2440;border-color:#b9a6ff}
 .tnote{font-size:22px;color:#9a94a6}
+
+/* planche des sons (#sons) */
+#board .stab{border-collapse:collapse;width:100%;font-size:20px;color:#ece8f2}
+#board .stab th{text-align:left;color:#9a94a6;font-weight:500;font-size:16px;padding:6px 10px}
+#board .stab td{padding:8px 10px;border-top:1px solid #2a2234;vertical-align:middle}
+#board .stab .sg{font-size:34px;font-weight:600;color:#ffb38a;width:110px}
+#board .sbtn{font:inherit;font-size:18px;background:#2a2234;color:#ece8f2;border:0;border-radius:14px;padding:8px 14px;margin:3px;cursor:pointer}
+#board .sbtn:active{background:#8fe3cf;color:#1a1020}
