@@ -651,14 +651,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var headOf = function headOf(cid, m, acc) {
     return COMP[cid].head(m || 'open') + accHead(cid, acc || [], m);
   };
-  var bodyOf = function bodyOf(cid, m, acc, pose) {
+  var bodyOf = function bodyOf(cid, m, acc, pose, noHead) {
     var c = COMP[cid];
     acc = acc || [];
     var fl = pose === 'up' ? "<path d=\"M24 92 Q2 74 8 58 Q20 74 30 88Z\" fill=\"".concat(F(c.arm), "\"/>") : "<path d=\"M22 90 Q4 106 12 122 Q22 110 28 98Z\" fill=\"".concat(F(c.arm), "\"/>");
     var tail = c.tail ? cid === 'renard' ? "<path d=\"M72 118 Q112 112 104 74 Q96 92 74 100Z\" fill=\"".concat(F(c.tail), "\"/><path d=\"M104 74 Q108 86 100 92 Q98 82 104 74Z\" fill=\"#fff1e6\"/>") : "<path d=\"M70 120 Q104 128 108 100 Q96 110 72 108Z\" fill=\"".concat(F(c.tail), "\"/>") : '';
     var owlFeathers = cid === 'chouette' ? "<path d=\"M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0\" stroke=\"#c98a5e\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>" : '';
     var scarf = has(acc, 'echarpe') ? "<rect x=\"22\" y=\"80\" width=\"56\" height=\"13\" rx=\"6.5\" fill=\"".concat(F(A.mint), "\"/><rect x=\"58\" y=\"86\" width=\"12\" height=\"26\" rx=\"5\" fill=\"").concat(F(A.mint), "\"/>") : '';
-    return "<ellipse cx=\"50\" cy=\"134\" rx=\"40\" ry=\"7\" fill=\"url(#shadow)\"/>".concat(has(acc, 'cape') ? CAPEB : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'cape') ? CAPEF : '').concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(scarf).concat(headOf(cid, m, acc));
+    return "".concat(noHead ? '' : '<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>').concat(has(acc, 'cape') ? CAPEB : '').concat(tail).concat(fl).concat(flip(fl), "\n    <ellipse cx=\"50\" cy=\"104\" rx=\"32\" ry=\"28\" fill=\"").concat(F(c.main), "\"/><ellipse cx=\"50\" cy=\"108\" rx=\"21\" ry=\"22\" fill=\"").concat(F(c.belly), "\"/>").concat(owlFeathers, "\n    <ellipse cx=\"38\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/><ellipse cx=\"62\" cy=\"130\" rx=\"10\" ry=\"5\" fill=\"").concat(F(c.feet), "\"/>\n    ").concat(has(acc, 'cape') ? CAPEF : '').concat(has(acc, 'bottes') ? "<g transform=\"translate(17 104) scale(.66 .36)\">".concat(BOOTS(), "</g>") : '').concat(scarf).concat(noHead ? '' : headOf(cid, m, acc));
   };
   var PB = {
     x: -12,
@@ -1649,16 +1649,20 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     });
     if (deco('guirlande')) back += guirlandeRoom();
     var bed = '';
-    if (sleep) bed += g(1366, 362, 1.42, headOf(cid(), 'sleep', store.worn.filter(function (a) {
-      return SLOT[a] === 'tete' || SLOT[a] === 'oreille';
-    })));
+    if (sleep) bed += "<g transform=\"translate(1450 505) scale(1.5) rotate(90) translate(-50 -50)\">".concat(bodyOf(cid(), 'sleep', store.worn.filter(function (a) {
+      return a === 'echarpe';
+    }), '', true), "</g>");
     var r = sleep ? 1428 : 1468,
       r2 = sleep ? 1400 : 1440;
-    bed += "<path d=\"M1110 548 H".concat(r2, " Q").concat(r, " 548 ").concat(r, " 578 V660 Q").concat(r, " 690 ").concat(r2, " 690 H1140 Q1110 690 1110 660Z\" fill=\"").concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
+    var bt = sleep ? 522 : 548;
+    bed += "<path d=\"M1110 ".concat(bt, " H").concat(r2, " Q").concat(r, " ").concat(bt, " ").concat(r, " ").concat(bt + 30, " V660 Q").concat(r, " 690 ").concat(r2, " 690 H1140 Q1110 690 1110 660Z\" fill=\"").concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
       return "<circle cx=\"".concat(1160 + i * 55, "\" cy=\"").concat(600 + i % 2 * 40, "\" r=\"7\" fill=\"#fff\" opacity=\".35\"/>");
     }).join(''));
+    if (sleep) bed += "<g transform=\"translate(1452 492) scale(1.4) rotate(-10) translate(-50 -50)\">".concat(headOf(cid(), 'sleep', store.worn.filter(function (a) {
+      return SLOT[a] === 'tete' || SLOT[a] === 'oreille';
+    })), "</g>");
     var win = "<circle cx=\"290\" cy=\"250\" r=\"300\" fill=\"url(#moonglow)\"/>\n    <rect x=\"122\" y=\"102\" width=\"336\" height=\"296\" rx=\"50\" fill=\"".concat(F('#7d5440'), "\"/>\n    <rect x=\"134\" y=\"114\" width=\"312\" height=\"272\" rx=\"40\" fill=\"url(#sky)\"/>\n    ").concat(icon('moon', 300, 140, 100, A.butter), "<circle cx=\"190\" cy=\"180\" r=\"5\" fill=\"").concat(A.butter, "\"/><circle cx=\"230\" cy=\"300\" r=\"4\" fill=\"").concat(A.butter, "\"/><circle cx=\"390\" cy=\"330\" r=\"6\" fill=\"").concat(A.butter, "\"/><circle cx=\"170\" cy=\"350\" r=\"3\" fill=\"").concat(A.butter, "\"/>\n    <path d=\"M290 114 V386 M134 250 H446\" stroke=\"#7d5440\" stroke-width=\"9\"/>");
-    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1600\" height=\"900\" fill=\"#000\"/>\n    <g opacity=\"".concat(sleep ? .45 : 1, "\">").concat(back, "</g>").concat(win, "<g opacity=\"").concat(sleep ? .6 : 1, "\">").concat(bed, "</g>").concat(sleep ? "<g class=\"zz\">".concat(zz(1330, 350, A.lilac, 1), "</g>") : '', "</svg>");
+    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1600\" height=\"900\" fill=\"#000\"/>\n    <g opacity=\"".concat(sleep ? .45 : 1, "\">").concat(back, "</g>").concat(win, "<g opacity=\"").concat(sleep ? .92 : 1, "\">").concat(bed, "</g>").concat(sleep ? "<g class=\"zz\">".concat(zz(1330, 350, A.lilac, 1), "</g>") : '', "</svg>");
   };
   var ac = null;
   var audio = function audio() {

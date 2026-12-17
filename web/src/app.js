@@ -116,7 +116,7 @@ const accHead = (cid, acc, m) => { const e=COMP[cid].eyes; let o='';
   acc.forEach(a=>{ if (WEAR[a]) o += WEAR[a](); });
   return o; };
 const headOf = (cid,m,acc) => COMP[cid].head(m||'open') + accHead(cid, acc||[], m);
-const bodyOf = (cid,m,acc,pose) => {
+const bodyOf = (cid,m,acc,pose,noHead) => {
   const c = COMP[cid]; acc = acc||[];
   const fl = pose==='up' ? `<path d="M24 92 Q2 74 8 58 Q20 74 30 88Z" fill="${F(c.arm)}"/>` : `<path d="M22 90 Q4 106 12 122 Q22 110 28 98Z" fill="${F(c.arm)}"/>`;
   const tail = c.tail ? (cid==='renard'
@@ -124,10 +124,10 @@ const bodyOf = (cid,m,acc,pose) => {
       : `<path d="M70 120 Q104 128 108 100 Q96 110 72 108Z" fill="${F(c.tail)}"/>`) : '';
   const owlFeathers = cid==='chouette' ? `<path d="M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0" stroke="#c98a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : '';
   const scarf = has(acc,'echarpe') ? `<rect x="22" y="80" width="56" height="13" rx="6.5" fill="${F(A.mint)}"/><rect x="58" y="86" width="12" height="26" rx="5" fill="${F(A.mint)}"/>` : '';
-  return `<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>${has(acc,'cape')?CAPEB:''}${tail}${fl}${flip(fl)}
+  return `${noHead?'':'<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>'}${has(acc,'cape')?CAPEB:''}${tail}${fl}${flip(fl)}
     <ellipse cx="50" cy="104" rx="32" ry="28" fill="${F(c.main)}"/><ellipse cx="50" cy="108" rx="21" ry="22" fill="${F(c.belly)}"/>${owlFeathers}
     <ellipse cx="38" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/><ellipse cx="62" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/>
-    ${has(acc,'cape')?CAPEF:''}${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${headOf(cid,m,acc)}`;
+    ${has(acc,'cape')?CAPEF:''}${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${noHead?'':headOf(cid,m,acc)}`;
 };
 const PB = {x:-12,y:-16,w:124,h:154};
 const compSvg = (cid,m,pose,acc) => `<svg viewBox="${PB.x} ${PB.y} ${PB.w} ${PB.h}" xmlns="http://www.w3.org/2000/svg">${bodyOf(cid,m,acc,pose)}</svg>`;
@@ -415,17 +415,19 @@ const roomSvg = (o) => {
   GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
   if (deco('guirlande')) back += guirlandeRoom();
   let bed = '';
-  if (sleep) bed += g(1366,362,1.42,headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille')));
+  /* endormi : le corps est couché sur le côté sous la couverture, la tête repose sur l'oreiller */
+  if (sleep) bed += `<g transform="translate(1450 505) scale(1.5) rotate(90) translate(-50 -50)">${bodyOf(cid(),'sleep',store.worn.filter(a=>a==='echarpe'),'',true)}</g>`;
   const r = sleep?1428:1468, r2 = sleep?1400:1440;
-  bed += `<path d="M1110 548 H${r2} Q${r} 548 ${r} 578 V660 Q${r} 690 ${r2} 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
+  const bt = sleep?522:548; bed += `<path d="M1110 ${bt} H${r2} Q${r} ${bt} ${r} ${bt+30} V660 Q${r} 690 ${r2} 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
     ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${600+(i%2)*40}" r="7" fill="#fff" opacity=".35"/>`).join('')}`;
+  if (sleep) bed += `<g transform="translate(1452 492) scale(1.4) rotate(-10) translate(-50 -50)">${headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille'))}</g>`;
   const win = `<circle cx="290" cy="250" r="300" fill="url(#moonglow)"/>
     <rect x="122" y="102" width="336" height="296" rx="50" fill="${F('#7d5440')}"/>
     <rect x="134" y="114" width="312" height="272" rx="40" fill="url(#sky)"/>
     ${icon('moon',300,140,100,A.butter)}<circle cx="190" cy="180" r="5" fill="${A.butter}"/><circle cx="230" cy="300" r="4" fill="${A.butter}"/><circle cx="390" cy="330" r="6" fill="${A.butter}"/><circle cx="170" cy="350" r="3" fill="${A.butter}"/>
     <path d="M290 114 V386 M134 250 H446" stroke="#7d5440" stroke-width="9"/>`;
   return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#000"/>
-    <g opacity="${sleep?.45:1}">${back}</g>${win}<g opacity="${sleep?.6:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>`;
+    <g opacity="${sleep?.45:1}">${back}</g>${win}<g opacity="${sleep?.92:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>`;
 };
 
 /* ================= son et voix ================= */
