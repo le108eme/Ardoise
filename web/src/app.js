@@ -1535,12 +1535,28 @@ document.addEventListener('keyup', ()=>{ const c = $('sinfo') && scr.querySelect
 const MONDES = [
   {nom:'Le jardin', col:A.mint}, {nom:'La rivière', col:A.blue}, {nom:'La forêt', col:A.lilac},
   {nom:'La montagne', col:A.peach}, {nom:'Le ciel', col:A.butter}];
-const MLAB = {n10:'5', cmp:'&gt;', add10:'+', n20:'15', add20:'8+5', dix:'10', du59:'42', dbl:'3+3', du99:'99', plus10:'+20',
-  add100:'+100', moins:'−', moins100:'−50', moitie:'½', pb:'?'};
+/* Pastilles du calcul : un petit exemple de ce que montre vraiment l'exercice (calcul écrit ou dessin des barres/cases) */
+const pdot = (x,y,r) => `<circle cx="${x}" cy="${y}" r="${r||5.5}" fill="currentColor"/>`;
+const prod = (x,y,h) => `<rect x="${x}" y="${y}" width="9" height="${h}" rx="3" fill="currentColor"/>`;
+const pic = (vb, body) => `<svg class="spic" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+const MLAB = {
+  n10: pic('0 0 60 60', [[14,12],[46,12],[14,30],[46,30],[14,48],[46,48],[30,21]].map(p=>pdot(p[0],p[1],7.5)).join('')),
+  cmp:'3&lt;8', add10:'2+3',
+  n20: pic('0 0 60 60', `<rect x="6" y="2" width="16" height="56" rx="5" fill="currentColor"/>` + range(4).map(i=>`<rect x="8" y="${7+i*12.5}" width="12" height="1.6" fill="#ffb38f" opacity=".7"/>`).join('') + [[38,18],[52,18],[38,42],[52,42]].map(p=>pdot(p[0],p[1],6.5)).join('')),
+  add20:'8+5',
+  dix: pic('0 0 80 36', range(10).map(i=>{ const x = 8+(i%5)*16, y = 9+Math.floor(i/5)*18;
+    return i<6 ? pdot(x,y,6.5) : `<circle cx="${x}" cy="${y}" r="5.5" fill="none" stroke="currentColor" stroke-width="2.5"/>`; }).join('')),
+  du59:'42',
+  dbl:'3+3', du99:'87', plus10:'23+10', add100:'34+25', moins:'9−3', moins100:'42−7',
+  moitie: pic('0 0 70 60', [[11,14],[24,30],[11,46],[59,14],[46,30],[59,46]].map(p=>pdot(p[0],p[1],7)).join('') + `<path d="M35 4 V56" stroke="currentColor" stroke-width="3" stroke-dasharray="5 5" stroke-linecap="round"/>`),
+  pb: pic('0 0 64 60', `<path d="M10 6 H54 Q60 6 60 12 V38 Q60 44 54 44 H30 L18 56 V44 H10 Q4 44 4 38 V12 Q4 6 10 6Z" fill="none" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><text x="32" y="36" text-anchor="middle" font-size="32" font-weight="600" fill="currentColor">?</text>`)};
 const STONES = MONDES.map((m,k)=>{ const out = [], P = PERIODES[k], ls = [], ms = [];
   for (let i=P[0]; i<=P[1]; i++) ls.push({t:'l', i:i, id:LECONS[i][0]});
   MATHS.forEach((x,i)=>{ if (x[1]===k+1) ms.push({t:'c', i:i, id:x[0]}); });
   ls.forEach((s,j)=>{ out.push(s); ms.forEach((c,q)=>{ if (Math.round((q+1)*ls.length/(ms.length+1)) === j+1) out.push(c); }); });
+
+  /* une pierre de calcul s'ouvre dès que le compagnon l'a dépassée sur le chemin (nl = leçon de lecture qui la suit) */
+  out.forEach((s,j)=>{ if (s.t==='c') { const nx = out.slice(j+1).filter(x=>x.t==='l')[0]; s.nl = nx ? nx.i : P[1]+1; } });
   return out; });
 const monde = i => { for (let k=0;k<5;k++) if (i<=PERIODES[k][1]) return k; return 4; };
 /* Les coffres ne récompensent que les mondes finis en jouant : ceux déjà derrière l'enfant au départ
@@ -1550,7 +1566,7 @@ const skipTo = i => { const m = monde(i); if (!(store.m0 >= m)) store.m0 = m; };
 const startAt = i => { store.m0 = monde(i); if (store.far) store.far.l = i; };
 const far = () => { const f = store.far || (store.far = {l:lecon(), c:leconMath()}); if (store.m0 == null) { skipTo(f.l); save(); }
   if (f.l < lecon()) f.l = lecon(); if (f.c < leconMath()) f.c = leconMath(); return f; };
-const reached = s => s.i <= far()[s.t];
+const reached = s => s.i <= far()[s.t] || (s.t==='c' && s.nl <= far().l);
 const nStars = id => Math.min(3, (store.stars||{})[id]||0);
 /* Coffres des mondes déjà passés au départ : on les rattrape un par un, dans l'ordre, toutes les RAT missions finies
    (store.rat = missions comptées pour le prochain). */
@@ -1601,7 +1617,7 @@ const stoneHtml = (s, k, idx, cur, fresh) => { const p = ptAt(idx*PLEN/(STONES[k
   const say = isC ? MATHS[s.i][3] : (s.id==='ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]));
   const stars = range(3).map(j=>`<i class="pstar${j<n?' on':''}${fresh!=null&&fresh>=0&&j>=fresh&&j<n?' new':''}">${iconSvg('star', j<n?A.butter:'#3a3444', 1)}</i>`).join('');
   return `<div class="f${on?'':' nonav'} stone${isC?' sq':''}${on?' on':''}${cur?' cur':''}" data-act="stone" data-t="${s.t}" data-i="${s.i}" data-id="${s.id}" data-on="${on?1:0}" data-say="${say}" style="${pos(p.x-sz/2,p.y-sz/2,sz,sz)}${on?`background:${col};`:`border-color:${mix(col,'#000000',.45)};color:${mix(col,'#000000',.25)};`}">
-    <span class="slab${lab.length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
+    <span class="slab${/^<svg/.test(lab)?' pic':lab.replace(/&[a-z]+;/g,'x').length>4?' xs':lab.replace(/&[a-z]+;/g,'x').length>2?' sm':''}">${lab}</span><div class="pstars">${stars}</div></div>`; };
 /* opt : {k: monde affiché, after: {gained:[ids], moved:bool, next:fn}} */
 function screenPath(opt) {
   opt = opt || {}; hush(); const f = far(), here = monde(f.l);

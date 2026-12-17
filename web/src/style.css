@@ -284,6 +284,10 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .stone .slab.sm{font-size:32px}
 .stone.cur .slab{font-size:54px;margin-top:-32px;line-height:58px}
 .stone.cur .slab.sm{font-size:38px}
+.stone .slab.xs{font-size:28px;letter-spacing:-1px}
+.stone.cur .slab.xs{font-size:30px}
+.stone .slab.pic{margin-top:-30px;height:60px;line-height:0}
+.stone .slab .spic{height:60px;width:78px}
 .pstars{position:absolute;left:50%;bottom:-34px;width:96px;margin-left:-48px;height:30px;text-align:center;font-size:0}
 .pstar{display:inline-block;width:28px;height:28px;margin:0 2px}
 .pstar svg{width:28px;height:28px}
