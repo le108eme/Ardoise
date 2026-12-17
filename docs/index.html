@@ -423,7 +423,7 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>window.ARDOISE_V={"code":22,"nom":"1.12"};
+<script>window.ARDOISE_V={"code":23,"nom":"1.12.1"};
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
@@ -5077,6 +5077,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         c: 0
       };
       store.m0 = 0;
+      store.placed = 1;
     }
     store.resetAt = Date.now();
     save();

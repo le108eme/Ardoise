@@ -1568,7 +1568,7 @@ function doReset(what) {
   else if (what === 'prog') PROG_KEYS.forEach(k=>{ delete store[k]; });
   else { store.cards = {}; store.seen = {}; store.worn = []; store.deco = {}; store.fresh = {}; }
   /* Remise à zéro : on repart du tout début (et non du niveau du mois), le test de placement replacera l'enfant */
-  if (what !== 'album') { store.lecon = LECONS[0][0]; store.leconMath = MATHS[0][0]; store.far = {l:0, c:0}; store.m0 = 0; }
+  if (what !== 'album') { store.lecon = LECONS[0][0]; store.leconMath = MATHS[0][0]; store.far = {l:0, c:0}; store.m0 = 0; store.placed = 1; }   /* placed = 1 : pas de test de placement, on repart vraiment de zéro */
   store.resetAt = Date.now(); save();
 }
 function screenReset(tab) {
