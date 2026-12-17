@@ -316,6 +316,10 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .stone .slab.sm{font-size:32px}
 .stone.cur .slab{font-size:54px;margin-top:-32px;line-height:58px}
 .stone.cur .slab.sm{font-size:38px}
+.stone .slab.xs{font-size:28px;letter-spacing:-1px}
+.stone.cur .slab.xs{font-size:30px}
+.stone .slab.pic{margin-top:-30px;height:60px;line-height:0}
+.stone .slab .spic{height:60px;width:78px}
 .pstars{position:absolute;left:50%;bottom:-34px;width:96px;margin-left:-48px;height:30px;text-align:center;font-size:0}
 .pstar{display:inline-block;width:28px;height:28px;margin:0 2px}
 .pstar svg{width:28px;height:28px}
@@ -381,6 +385,11 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .cw .card.sm{-webkit-transform:scale(.68);transform:scale(.68);-webkit-transform-origin:0 0;transform-origin:0 0}
 .cw .onb{right:-14px;top:-14px;width:54px;height:54px}
 .cw .ndot{left:-12px;right:auto;top:-12px;width:50px;height:50px}
+
+.scap{text-align:center;font-size:38px;font-weight:600;line-height:64px;height:64px;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;pointer-events:none}
+.scap.on{opacity:1}
+.stone.armed{-webkit-transform:scale(1.06);transform:scale(1.06);box-shadow:0 0 0 5px #000,0 0 0 11px #fff,0 0 40px 14px rgba(255,255,255,.3)!important}
+.stone.armed .pstars,.kbd .stone.focus .pstars{bottom:-50px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
 <script>function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
@@ -417,7 +426,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       return x.length < 2 ? '0' + x : x;
     }).join('');
   };
-  var PALETTE = [A.ink, A.fg, A.peach, A.mint, A.lilac, A.butter, A.pink, A.gold, A.blue, A.dim, '#5a6fa8', '#46598c', '#f6f1ea', '#ffb347', '#ff8a7a', '#fff1e6', '#ff8a4c', '#e0733a', '#b9825a', '#8e5f3e', '#d4a47c', '#ff9cc8', '#ffc4dd', '#e0457f', '#9c6b50', '#f3e3cc', '#f2b544', '#7d5440', '#e0b07a', '#e89870', '#2a1712', '#c98a5e'];
+  var PALETTE = [A.ink, A.fg, A.peach, A.mint, A.lilac, A.butter, A.pink, A.gold, A.blue, A.dim, '#5a6fa8', '#46598c', '#f6f1ea', '#ffb347', '#ff8a7a', '#fff1e6', '#ff8a4c', '#e0733a', '#b9825a', '#8e5f3e', '#d4a47c', '#ff9cc8', '#ffc4dd', '#e0457f', '#9c6b50', '#f3e3cc', '#f2b544', '#7d5440', '#e0b07a', '#e89870', '#2a1712', '#c98a5e', '#a9aec4', '#868ba4', '#ebe7f1', '#3d3848', '#5b5468'];
   var GR = {};
   var defs = '';
   PALETTE.forEach(function (c) {
@@ -661,9 +670,35 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       head: function head(m) {
         return "<path d=\"M14 32 L18 4 L40 20Z\" fill=\"".concat(F('#9c6b50'), "\"/>").concat(flip("<path d=\"M14 32 L18 4 L40 20Z\" fill=\"".concat(F('#9c6b50'), "\"/>")), "<ellipse cx=\"50\" cy=\"50\" rx=\"42\" ry=\"38\" fill=\"").concat(F('#9c6b50'), "\"/>\n      <circle cx=\"33\" cy=\"50\" r=\"17\" fill=\"").concat(F('#f3e3cc'), "\"/><circle cx=\"67\" cy=\"50\" r=\"17\" fill=\"").concat(F('#f3e3cc'), "\"/>").concat(E(33, 67, 51, m, 7, '#1b1410'), "<path d=\"M44 61 L56 61 L50 73Z\" fill=\"").concat(F('#f2b544'), "\"/>").concat(m === 'wow' ? "<ellipse cx=\"50\" cy=\"80\" rx=\"4\" ry=\"5\" fill=\"#1b1410\"/>" : '').concat(shine(30, 22, 11, 5));
       }
+    },
+    koala: {
+      name: 'Câlin',
+      art: 'Câlin le koala',
+      main: '#a9aec4',
+      arm: '#868ba4',
+      belly: '#ebe7f1',
+      feet: '#868ba4',
+      eyes: [34, 66, 50],
+      head: function head(m) {
+        var ear = "<circle cx=\"14\" cy=\"32\" r=\"21\" fill=\"".concat(F('#a9aec4'), "\"/><circle cx=\"15\" cy=\"34\" r=\"12\" fill=\"").concat(F('#ebe7f1'), "\"/><path d=\"M5 26 q4 -3 7 1 M6 36 q4 -3 7 1\" stroke=\"#fff\" stroke-opacity=\".6\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/>");
+        return "".concat(ear).concat(flip(ear), "<ellipse cx=\"50\" cy=\"56\" rx=\"38\" ry=\"35\" fill=\"").concat(F('#a9aec4'), "\"/><ellipse cx=\"50\" cy=\"80\" rx=\"20\" ry=\"11\" fill=\"").concat(F('#ebe7f1'), "\"/>\n      ").concat(E(34, 66, 50, m, 5, '#1d1730')).concat(cheeks(66, 28), "<ellipse cx=\"50\" cy=\"64\" rx=\"9.5\" ry=\"12\" fill=\"").concat(F('#3d3848'), "\"/>").concat(shine(47, 58, 3, 5, -15, .45)).concat(m === 'wow' ? "<ellipse cx=\"50\" cy=\"84\" rx=\"4\" ry=\"5\" fill=\"#2a2433\"/>" : "<path d=\"M44 80 Q50 85 56 80\" stroke=\"#2a2433\" stroke-width=\"2.6\" fill=\"none\" stroke-linecap=\"round\"/>").concat(shine(32, 36, 11, 5));
+      }
+    },
+    panda: {
+      name: 'Bambou',
+      art: 'Bambou le panda',
+      main: '#f6f1ea',
+      arm: '#5b5468',
+      belly: '#ffffff',
+      feet: '#5b5468',
+      eyes: [35, 65, 52],
+      head: function head(m) {
+        var lid = m === 'happy' || m === 'sleep' ? '#fff1e6' : '#15111d';
+        return "<circle cx=\"18\" cy=\"20\" r=\"14\" fill=\"".concat(F('#5b5468'), "\"/><circle cx=\"82\" cy=\"20\" r=\"14\" fill=\"").concat(F('#5b5468'), "\"/><ellipse cx=\"50\" cy=\"53\" rx=\"42\" ry=\"37\" fill=\"").concat(F('#f6f1ea'), "\"/>\n      <ellipse cx=\"34\" cy=\"53\" rx=\"11\" ry=\"15\" transform=\"rotate(28 34 53)\" fill=\"").concat(F('#5b5468'), "\"/><ellipse cx=\"66\" cy=\"53\" rx=\"11\" ry=\"15\" transform=\"rotate(-28 66 53)\" fill=\"").concat(F('#5b5468'), "\"/>\n      ").concat(E(35, 65, 52, m, 4.6, lid)).concat(cheeks(70, 30), "<path d=\"M44 66 Q50 63 56 66 Q55 71 50 72 Q45 71 44 66Z\" fill=\"").concat(F('#3d3848'), "\"/>").concat(m === 'wow' ? "<ellipse cx=\"50\" cy=\"81\" rx=\"4\" ry=\"5\" fill=\"#2a2433\"/>" : "<path d=\"M44 76 Q47 79 50 76 Q53 79 56 76\" stroke=\"#2a2433\" stroke-width=\"2.4\" fill=\"none\" stroke-linecap=\"round\"/>").concat(shine(30, 30, 11, 5));
+      }
     }
   };
-  var COMP_IDS = ['pingouin', 'renard', 'capybara', 'axolotl', 'chouette'];
+  var COMP_IDS = ['pingouin', 'renard', 'capybara', 'axolotl', 'chouette', 'koala', 'panda'];
   var accHead = function accHead(cid, acc, m) {
     var e = COMP[cid].eyes;
     var o = '';
@@ -2511,11 +2546,19 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var isKbd = function isKbd() {
     return document.body.classList.contains('kbd');
   };
+  var showCap = function showCap(el) {
+    var c = $('scap'),
+      t = el && el.getAttribute('data-cap');
+    if (!c || t == null) return;
+    c.innerHTML = t;
+    c.className = 'abs scap on';
+  };
   var arm = function arm(el) {
     if (armed && armed !== el) armed.classList.remove('armed');
     armed = el;
     if (el) {
       el.classList.add('armed');
+      showCap(el);
       say(el.getAttribute('data-say'));
     }
   };
@@ -2814,12 +2857,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         d.className = 'pdot' + (i === compIdx ? ' on' : '');
       });
       ['l', 'r'].forEach(function (s, k) {
-        var j = (compIdx + (k ? 1 : -1) + 5) % 5;
+        var n = COMP_IDS.length,
+          j = (compIdx + (k ? 1 : -1) + n) % n;
         $('peek' + s).innerHTML = compSvg(COMP_IDS[j], 'open', '', []);
       });
     };
     var side = function side(d) {
-      compIdx = (compIdx + d + 5) % 5;
+      compIdx = (compIdx + d + COMP_IDS.length) % COMP_IDS.length;
       draw();
       sfx.tick();
       var c = $('cc');
@@ -2828,7 +2872,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       c.classList.add('pop');
       say(COMP[COMP_IDS[compIdx]].art);
     };
-    show("<div class=\"layer bgex\"></div>\n    <div class=\"abs title\" style=\"".concat(pos(0, 40, 1600), "text-align:center;color:").concat(A.peach, "\">Choisis ton compagnon</div>\n    <div class=\"abs peek\" id=\"peekl\" style=\"").concat(pos(150, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"abs peek\" id=\"peekr\" style=\"").concat(pos(1230, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"f round big\" data-act=\"prev\" style=\"").concat(pos(330, 400, 130, 130), "\" data-say=\"Précédent\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f ccard\" id=\"cc\" data-act=\"pick\" data-side=\"1\" style=\"").concat(pos(540, 150, 520, 620), "\"></div>\n    <div class=\"f round big\" data-act=\"next\" style=\"").concat(pos(1140, 400, 130, 130), "\" data-say=\"Suivant\">").concat(iconSvg('next', A.fg, 1), "</div>\n    <div class=\"abs\" style=\"").concat(pos(700, 822, 220, 30), "\">").concat(range(5).map(function (i) {
+    show("<div class=\"layer bgex\"></div>\n    <div class=\"abs title\" style=\"".concat(pos(0, 40, 1600), "text-align:center;color:").concat(A.peach, "\">Choisis ton compagnon</div>\n    <div class=\"abs peek\" id=\"peekl\" style=\"").concat(pos(150, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"abs peek\" id=\"peekr\" style=\"").concat(pos(1230, 330, 220, 220 * PB.h / PB.w), "\"></div>\n    <div class=\"f round big\" data-act=\"prev\" style=\"").concat(pos(330, 400, 130, 130), "\" data-say=\"Précédent\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f ccard\" id=\"cc\" data-act=\"pick\" data-side=\"1\" style=\"").concat(pos(540, 150, 520, 620), "\"></div>\n    <div class=\"f round big\" data-act=\"next\" style=\"").concat(pos(1140, 400, 130, 130), "\" data-say=\"Suivant\">").concat(iconSvg('next', A.fg, 1), "</div>\n    <div class=\"abs\" style=\"").concat(pos(800 - COMP_IDS.length * 22, 822, COMP_IDS.length * 44, 30), "\">").concat(range(COMP_IDS.length).map(function (i) {
       return "<i class=\"pdot\" style=\"left:".concat(i * 44, "px\"></i>");
     }).join(''), "</div>\n    ").concat(firstTime ? '' : backBtn()), {
       focus: '#cc',
@@ -5113,22 +5157,43 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     nom: 'Le ciel',
     col: A.butter
   }];
+  var pdot = function pdot(x, y, r) {
+    return "<circle cx=\"".concat(x, "\" cy=\"").concat(y, "\" r=\"").concat(r || 5.5, "\" fill=\"currentColor\"/>");
+  };
+  var prod = function prod(x, y, h) {
+    return "<rect x=\"".concat(x, "\" y=\"").concat(y, "\" width=\"9\" height=\"").concat(h, "\" rx=\"3\" fill=\"currentColor\"/>");
+  };
+  var pic = function pic(vb, body) {
+    return "<svg class=\"spic\" viewBox=\"".concat(vb, "\" xmlns=\"http://www.w3.org/2000/svg\">").concat(body, "</svg>");
+  };
   var MLAB = {
-    n10: '5',
-    cmp: '&gt;',
-    add10: '+',
-    n20: '15',
+    n10: pic('0 0 60 60', [[14, 12], [46, 12], [14, 30], [46, 30], [14, 48], [46, 48], [30, 21]].map(function (p) {
+      return pdot(p[0], p[1], 7.5);
+    }).join('')),
+    cmp: '3&lt;8',
+    add10: '2+3',
+    n20: pic('0 0 60 60', "<rect x=\"6\" y=\"2\" width=\"16\" height=\"56\" rx=\"5\" fill=\"currentColor\"/>" + range(4).map(function (i) {
+      return "<rect x=\"8\" y=\"".concat(7 + i * 12.5, "\" width=\"12\" height=\"1.6\" fill=\"#ffb38f\" opacity=\".7\"/>");
+    }).join('') + [[38, 18], [52, 18], [38, 42], [52, 42]].map(function (p) {
+      return pdot(p[0], p[1], 6.5);
+    }).join('')),
     add20: '8+5',
-    dix: '10',
+    dix: pic('0 0 80 36', range(10).map(function (i) {
+      var x = 8 + i % 5 * 16,
+        y = 9 + Math.floor(i / 5) * 18;
+      return i < 6 ? pdot(x, y, 6.5) : "<circle cx=\"".concat(x, "\" cy=\"").concat(y, "\" r=\"5.5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"/>");
+    }).join('')),
     du59: '42',
     dbl: '3+3',
-    du99: '99',
-    plus10: '+20',
-    add100: '+100',
-    moins: '−',
-    moins100: '−50',
-    moitie: '½',
-    pb: '?'
+    du99: '87',
+    plus10: '23+10',
+    add100: '34+25',
+    moins: '9−3',
+    moins100: '42−7',
+    moitie: pic('0 0 70 60', [[11, 14], [24, 30], [11, 46], [59, 14], [46, 30], [59, 46]].map(function (p) {
+      return pdot(p[0], p[1], 7);
+    }).join('') + "<path d=\"M35 4 V56\" stroke=\"currentColor\" stroke-width=\"3\" stroke-dasharray=\"5 5\" stroke-linecap=\"round\"/>"),
+    pb: pic('0 0 64 60', "<path d=\"M10 6 H54 Q60 6 60 12 V38 Q60 44 54 44 H30 L18 56 V44 H10 Q4 44 4 38 V12 Q4 6 10 6Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"4\" stroke-linejoin=\"round\"/><text x=\"32\" y=\"36\" text-anchor=\"middle\" font-size=\"32\" font-weight=\"600\" fill=\"currentColor\">?</text>")
   };
   var STONES = MONDES.map(function (m, k) {
     var out = [],
@@ -5152,6 +5217,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       ms.forEach(function (c, q) {
         if (Math.round((q + 1) * ls.length / (ms.length + 1)) === j + 1) out.push(c);
       });
+    });
+    out.forEach(function (s, j) {
+      if (s.t === 'c') {
+        var nx = out.slice(j + 1).filter(function (x) {
+          return x.t === 'l';
+        })[0];
+        s.nl = nx ? nx.i : P[1] + 1;
+      }
     });
     return out;
   });
@@ -5181,7 +5254,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return f;
   };
   var reached = function reached(s) {
-    return s.i <= far()[s.t];
+    return s.i <= far()[s.t] || s.t === 'c' && s.nl <= far().l;
   };
   var nStars = function nStars(id) {
     return Math.min(3, (store.stars || {})[id] || 0);
@@ -5254,7 +5327,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       d -= s.len;
     }
   };
-  var pathD = "M200 710 H1330 A".concat(PR, " ").concat(PR, " 0 0 0 1330 485 H270 A").concat(PR, " ").concat(PR, " 0 0 1 270 260 H1380");
+  var pathD = "M200 710 H1330 A".concat(PR, " ").concat(PR, " 0 0 0 1330 485 H270 A").concat(PR, " ").concat(PR, " 0 0 1 270 260 H1450");
   var mondeSvg = function mondeSvg(k) {
     var c = MONDES[k].col,
       dk = mix(c, '#000000', .78),
@@ -5303,10 +5376,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       sz = cur ? 120 : 100,
       n = nStars(s.id);
     var say = isC ? MATHS[s.i][3] : s.id === 'ccv' ? 'Deux consonnes, comme dans frites' : gSay(L[1][0]);
+    var cap = isC ? MATHS[s.i][3] : s.id === 'ccv' ? 'Deux consonnes, comme dans « fr »' : 'Le son « ' + L[1][0] + ' »';
     var stars = range(3).map(function (j) {
       return "<i class=\"pstar".concat(j < n ? ' on' : '').concat(fresh != null && fresh >= 0 && j >= fresh && j < n ? ' new' : '', "\">").concat(iconSvg('star', j < n ? A.butter : '#3a3444', 1), "</i>");
     }).join('');
-    return "<div class=\"f".concat(on ? '' : ' nonav', " stone").concat(isC ? ' sq' : '').concat(on ? ' on' : '').concat(cur ? ' cur' : '', "\" data-act=\"stone\" data-t=\"").concat(s.t, "\" data-i=\"").concat(s.i, "\" data-id=\"").concat(s.id, "\" data-on=\"").concat(on ? 1 : 0, "\" data-say=\"").concat(say, "\" style=\"").concat(pos(p.x - sz / 2, p.y - sz / 2, sz, sz)).concat(on ? "background:".concat(col, ";") : "border-color:".concat(mix(col, '#000000', .45), ";color:").concat(mix(col, '#000000', .25), ";"), "\">\n    <span class=\"slab").concat(lab.length > 2 ? ' sm' : '', "\">").concat(lab, "</span><div class=\"pstars\">").concat(stars, "</div></div>");
+    return "<div class=\"f".concat(on ? ' sel2' : ' nonav', " stone").concat(isC ? ' sq' : '').concat(on ? ' on' : '').concat(cur ? ' cur' : '', "\" data-act=\"stone\" data-t=\"").concat(s.t, "\" data-i=\"").concat(s.i, "\" data-id=\"").concat(s.id, "\" data-on=\"").concat(on ? 1 : 0, "\" data-say=\"").concat(say, "\" data-cap=\"").concat(cap, "\" style=\"").concat(pos(p.x - sz / 2, p.y - sz / 2, sz, sz)).concat(on ? "background:".concat(col, ";") : "border-color:".concat(mix(col, '#000000', .45), ";color:").concat(mix(col, '#000000', .25), ";"), "\">\n    <span class=\"slab").concat(/^<svg/.test(lab) ? ' pic' : lab.replace(/&[a-z]+;/g, 'x').length > 4 ? ' xs' : lab.replace(/&[a-z]+;/g, 'x').length > 2 ? ' sm' : '', "\">").concat(lab, "</span><div class=\"pstars\">").concat(stars, "</div></div>");
   };
   function _screenPath(opt) {
     opt = opt || {};
@@ -5336,9 +5410,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         lk = j > here;
       return "<i class=\"mdot".concat(j === k ? ' on' : '').concat(fin ? ' fin' : '').concat(lk ? ' lk' : '', "\" style=\"").concat(lk ? '' : "background:".concat(m.col, ";"), "\">").concat(fin ? iconSvg('check', '#1a1020', 1) : lk ? iconSvg('lock', '#6f6878', 1) : '', "</i>");
     }).join('');
-    var chest = "<div class=\"f chest".concat(ready ? ' ready' : '').concat(opened ? ' open' : '', "\" data-act=\"chest\" data-say=\"").concat(ready ? 'Le coffre ! Ouvre-le' : opened ? 'Coffre ouvert' : 'Le coffre du bout du chemin', "\" style=\"").concat(pos(1300, 140, 170, 170), "\">").concat(chestSvg(cst, M.col)).concat(opened ? "<i class=\"cchk\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '', "</div>");
-    var nr = chestSkipped(k) && !ready ? k === nextSkipped() ? store.rat || 0 : 0 : -1;
-    var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1285, 325, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
+    var chest = "<div class=\"f chest".concat(ready ? ' ready' : '').concat(opened ? ' open' : '', "\" data-act=\"chest\" data-say=\"").concat(ready ? 'Le coffre ! Ouvre-le' : opened ? 'Coffre ouvert' : 'Le coffre du bout du chemin', "\" style=\"").concat(pos(1370, 160, 170, 170), "\">").concat(chestSvg(cst, M.col)).concat(opened ? "<i class=\"cchk\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '', "</div>");
+    var nr = chestSkipped(k) && !ready && k === nextSkipped() ? store.rat || 0 : -1;
+    var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1355, 345, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
       return "<i class=\"rlock".concat(i < nr ? ' on' : '', "\" style=\"").concat(i < nr ? "background:".concat(M.col, ";") : '', "\"></i>");
     }).join(''), "</div>") : '';
     var gn = after ? after.gained.reduce(function (a, id) {
@@ -5347,7 +5421,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var bubTxt = after ? (gn > 1 ? gn + ' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
     var nextBtn = after ? "<div class=\"f btn peach\" data-act=\"cont\" style=\"".concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"Mes cartes\">Mes cartes !</div>") : '';
     var nav = after ? '' : "<div class=\"f round".concat(k === 0 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k - 1, "\" data-dir=\"-1\" style=\"").concat(pos(1130, 40, 96, 96), "\" data-say=\"Monde d'avant\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f round").concat(k >= here ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k + 1, "\" data-dir=\"1\" style=\"").concat(pos(1474, 40, 96, 96), "\" data-say=\"Monde suivant\">").concat(iconSvg('next', A.fg, 1), "</div>");
-    show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp, "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
+    show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp).concat(after ? '' : "<div id=\"scap\" class=\"abs scap\" style=\"".concat(pos(300, 812, 1000), "color:").concat(M.col, "\"></div>"), "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
       focus: after ? '.btn' : opt.dir ? (opt.dir > 0 ? k < here : k > 0) ? '[data-dir="' + opt.dir + '"]' : (opt.dir > 0 ? k > 0 : k < here) ? '[data-dir="' + -opt.dir + '"]' : '[data-act=back]' : ready ? '.chest' : '[data-act=back]',
       back: after ? null : screenWake,
       actions: {
@@ -5366,7 +5440,10 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
           el.classList.remove('wiggle');
           void el.offsetWidth;
           el.classList.add('wiggle');
-          if (el.getAttribute('data-on') !== '1' || after) return say(el.getAttribute('data-say'));
+          if (el.getAttribute('data-on') !== '1' || after) {
+            showCap(el);
+            return say(el.getAttribute('data-say'));
+          }
           hush();
           sfx.pop();
           S.free = {
@@ -5587,7 +5664,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     renard: 'Orange et crème, oreilles et pattes sombres, grande queue',
     capybara: 'Caramel et beige, petites oreilles rondes',
     axolotl: 'Rose bonbon, branchies framboise, queue',
-    chouette: 'Brun et crème, plumes sur le ventre, bec doré'
+    chouette: 'Brun et crème, plumes sur le ventre, bec doré',
+    koala: 'Gris doux, grandes oreilles duveteuses, gros nez',
+    panda: 'Blanc et ardoise, taches autour des yeux, pattes sombres'
   };
   function renderComps() {
     var b = $('board');
@@ -5596,7 +5675,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       b.id = 'board';
       document.body.appendChild(b);
     }
-    b.innerHTML = "<header><h1>Planche des compagnons</h1><p>Les 5 compagnons que l’enfant peut choisir au premier lancement, puis changer depuis l'accueil. Ils ont les mêmes expressions et portent tous les mêmes tenues. Les noms sont provisoires.</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#planche\">Planche des cartes</a></header>\n    ".concat(COMP_IDS.map(function (id) {
+    b.innerHTML = "<header><h1>Planche des compagnons</h1><p>Les ".concat(COMP_IDS.length, " compagnons que l’enfant peut choisir au premier lancement, puis changer depuis l'accueil. Ils ont les mêmes expressions et portent tous les mêmes tenues. Les noms sont provisoires.</p>\n    <a class=\"blink2\" href=\"#\">Retour au jeu</a> <a class=\"blink2 alt\" href=\"#planche\">Planche des cartes</a></header>\n    ").concat(COMP_IDS.map(function (id) {
       var c = COMP[id];
       return "<section class=\"crow\"><h2 style=\"color:".concat(A.peach, "\">").concat(c.name, " <small>").concat(c.art.replace(c.name + ' ', ''), " · ").concat(COLOR_NAMES[id], "</small></h2>\n      <div class=\"bgrid\">").concat(POSES.map(function (p) {
         return "<div class=\"pitem\"><div class=\"pfig\">".concat(compSvg(id, p[0], p[1], p[3]), "</div><p>").concat(p[2], "</p></div>");
