@@ -214,7 +214,7 @@ const GIFTS = {
     svg:()=>`<path d="M4 30 Q27 62 50 30 Q73 62 96 30" stroke="${A.dim}" stroke-width="3" fill="none"/>${[[14,40,A.peach],[30,50,A.butter],[50,32,A.mint],[70,50,A.lilac],[86,40,A.pink]].map(p=>`<circle cx="${p[0]}" cy="${p[1]+8}" r="8" fill="${F(p[2])}"/>`).join('')}`},
   bocal:{type:'deco',r:'rare',cat:'chambre',art:'le poisson rouge',name:'Poisson rouge',verb:'Poser',line:'Bonjour petit poisson ! Tu t’appelles Bulle ?',slot:[655,205,98],
     svg:()=>`<path d="M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z" fill="${A.blue}" fill-opacity=".25" stroke="${A.blue}" stroke-width="4"/><path d="M14 46 H86" stroke="${A.blue}" stroke-width="3" opacity=".6"/>${g(28,50,1.1,ICON.fish(FI('#ff8a7a')))}${shine(28,36,8,4)}`},
-  cerfvolant:{type:'deco',r:'epique',cat:'jouer',art:'le cerf-volant',name:'Cerf-volant',verb:'Faire voler',line:'Regarde, il vole tout en haut !',slot:[1190,110,170],
+  cerfvolant:{type:'deco',r:'epique',cat:'jouer',art:'le cerf-volant',name:'Cerf-volant',verb:'Faire voler',line:'Regarde, il vole tout en haut !',slot:[1440,172,100],
     svg:()=>`<path d="M50 4 L80 40 L50 76 L20 40Z" fill="${F(A.lilac)}"/><path d="M50 4 V76 M20 40 H80" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M50 76 Q38 84 50 90 Q62 96 46 102" stroke="${A.fg}" stroke-width="3" fill="none"/><path d="M44 84 l-8 -5 v10z M54 94 l8 -5 v10z" fill="${A.pink}"/>`},
   ciel:{type:'deco',r:'legendaire',cat:'chambre',art:'le ciel étoilé',name:'Ciel étoilé',verb:'Allumer',line:'Waouh, il y a des étoiles partout dans ma chambre !',slot:[740,40,140],special:true,
     svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
@@ -362,9 +362,9 @@ const cid = () => store.comp || 'pingouin';
 const CP = () => COMP[cid()];
 
 /* ================= chambre ================= */
-const guirlandeRoom = () => { let o=`<path d="M500 30 Q630 110 760 30 Q890 110 1020 30 Q1150 110 1280 30 Q1410 110 1540 30" stroke="#3a3444" stroke-width="5" fill="none"/>`;
+const guirlandeRoom = () => { let o=`<path d="M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30" stroke="#3a3444" stroke-width="5" fill="none"/>`;
   const cols=[A.peach,A.butter,A.mint,A.lilac,A.pink];
-  for(let i=0;i<16;i++){ const x=500+i*1040/15, fr=((x-500)%260)/260, y=30+160*fr*(1-fr); o+=`<circle class="blink" style="-webkit-animation-delay:${(i%4)*.25}s;animation-delay:${(i%4)*.25}s" cx="${x.toFixed(0)}" cy="${(y+14).toFixed(0)}" r="13" fill="${F(cols[i%5])}"/>`; }
+  for(let i=0;i<13;i++){ const x=500+i*690/12, fr=((x-500)%230)/230, y=30+160*fr*(1-fr); o+=`<circle class="blink" style="-webkit-animation-delay:${(i%4)*.25}s;animation-delay:${(i%4)*.25}s" cx="${x.toFixed(0)}" cy="${(y+14).toFixed(0)}" r="13" fill="${F(cols[i%5])}"/>`; }
   return o; };
 const starrySky = () => { let o=''; let sd=3; const r=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
   for(let i=0;i<34;i++){ const x=480+r()*1100, y=20+r()*240, s=10+r()*22; o+=`<g class="blink" style="-webkit-animation-delay:${(i%6)*.3}s;animation-delay:${(i%6)*.3}s">${g(x,y,s/40,ICON.star(FI(A.butter)))}</g>`; }

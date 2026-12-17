@@ -1096,7 +1096,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       name: 'Cerf-volant',
       verb: 'Faire voler',
       line: 'Regarde, il vole tout en haut !',
-      slot: [1190, 110, 170],
+      slot: [1440, 172, 100],
       svg: function svg() {
         return "<path d=\"M50 4 L80 40 L50 76 L20 40Z\" fill=\"".concat(F(A.lilac), "\"/><path d=\"M50 4 V76 M20 40 H80\" stroke=\"#000\" stroke-opacity=\".3\" stroke-width=\"3\"/><path d=\"M50 76 Q38 84 50 90 Q62 96 46 102\" stroke=\"").concat(A.fg, "\" stroke-width=\"3\" fill=\"none\"/><path d=\"M44 84 l-8 -5 v10z M54 94 l8 -5 v10z\" fill=\"").concat(A.pink, "\"/>");
       }
@@ -1533,11 +1533,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     return COMP[cid()];
   };
   var guirlandeRoom = function guirlandeRoom() {
-    var o = "<path d=\"M500 30 Q630 110 760 30 Q890 110 1020 30 Q1150 110 1280 30 Q1410 110 1540 30\" stroke=\"#3a3444\" stroke-width=\"5\" fill=\"none\"/>";
+    var o = "<path d=\"M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30\" stroke=\"#3a3444\" stroke-width=\"5\" fill=\"none\"/>";
     var cols = [A.peach, A.butter, A.mint, A.lilac, A.pink];
-    for (var i = 0; i < 16; i++) {
-      var x = 500 + i * 1040 / 15,
-        fr = (x - 500) % 260 / 260,
+    for (var i = 0; i < 13; i++) {
+      var x = 500 + i * 690 / 12,
+        fr = (x - 500) % 230 / 230,
         y = 30 + 160 * fr * (1 - fr);
       o += "<circle class=\"blink\" style=\"-webkit-animation-delay:".concat(i % 4 * .25, "s;animation-delay:").concat(i % 4 * .25, "s\" cx=\"").concat(x.toFixed(0), "\" cy=\"").concat((y + 14).toFixed(0), "\" r=\"13\" fill=\"").concat(F(cols[i % 5]), "\"/>");
     }
