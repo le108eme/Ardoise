@@ -423,7 +423,7 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>window.ARDOISE_V={"code":23,"nom":"1.12.1"};
+<script>window.ARDOISE_V={"code":24,"nom":"1.13"};
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
@@ -2363,8 +2363,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var markFresh = function markFresh(ids) {
     var f = store.fresh || (store.fresh = {});
     ids.forEach(function (id) {
-      if ((GIFTS[id].type === 'tenue' || GIFTS[id].type === 'deco') && !isOn(id)) f[id] = 1;
+      if (!isOn(id)) f[id] = 1;
     });
+    S.nn = null;
   };
   var dot = function dot(n) {
     return n ? "<i class=\"ndot\">".concat(iconSvg('sparkle', '#1a1020', 1), "</i>") : '';
@@ -3048,6 +3049,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     last: ''
   };
   function screenWake() {
+    S.nn = null;
     if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(function () {
       return screenChoose(true);
     }));
@@ -4656,6 +4658,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       if (k !== i) {
         $('pk' + k).style.opacity = 0;
       }
+      $('pk' + k).classList.add('nonav');
     });
     var pk = $('pk' + i);
     pk.classList.remove('focus');
@@ -4740,10 +4743,20 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   function screenAlbum(type, focusId, msg) {
     type = type || 'miam';
     var T = TYPES[type];
+    var nn = S.nn || (S.nn = {});
+    if (!nn[type]) {
+      nn[type] = {};
+      var nw = freshOf(type);
+      nw.forEach(function (id) {
+        nn[type][id] = 1;
+        delete store.fresh[id];
+      });
+      if (nw.length) save();
+    }
     var ids = byRarity(type),
       n = ids.filter(owns).length;
     var tabs = ['miam', 'tenue', 'deco'].map(function (k, i) {
-      return "<div class=\"f tab".concat(k === type ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(k, "\" data-say=\"").concat(TYPES[k].say, "\" style=\"").concat(pos(520 + i * 350, 40, 300, 100)).concat(k === type ? "background:".concat(TYPES[k].col, ";") : "color:".concat(TYPES[k].col, ";"), "\"><span class=\"tico\">").concat(k === type ? iconSvg(TYPES[k].ico, '#1a1020', 1) : iconSvg(TYPES[k].ico, TYPES[k].col), "</span>").concat(TYPES[k].label).concat(k !== 'miam' ? dot(freshOf(k).length) : '', "</div>");
+      return "<div class=\"f tab".concat(k === type ? ' on' : '', "\" data-act=\"tab\" data-arg=\"").concat(k, "\" data-say=\"").concat(TYPES[k].say, "\" style=\"").concat(pos(520 + i * 350, 40, 300, 100)).concat(k === type ? "background:".concat(TYPES[k].col, ";") : "color:".concat(TYPES[k].col, ";"), "\"><span class=\"tico\">").concat(k === type ? iconSvg(TYPES[k].ico, '#1a1020', 1) : iconSvg(TYPES[k].ico, TYPES[k].col), "</span>").concat(TYPES[k].label).concat(dot(freshOf(k).length), "</div>");
     }).join('');
     var use = function use(id) {
       return type === 'miam' && owns(id) && stock(id) > 0;
@@ -4756,7 +4769,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         x = 104 + k % 8 * 176,
         y = 168 + Math.floor(k / 8) * 232;
       var inner = "<div class=\"card mini".concat(inAlbum(id) ? ' up r-' + GIFTS[id].r : '', " sm\" style=\"left:0;top:0;width:235px;height:318px\"><div class=\"inner\">").concat(inAlbum(id) ? cardFace(id, true) : "<div class=\"back locked\"><div class=\"q\">?</div></div>", "</div></div>");
-      var badges = "".concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(tog(id) && store.fresh && store.fresh[id] && !isOn(id) ? dot(1) : '');
+      var badges = "".concat(tog(id) && isOn(id) ? "<i class=\"onb\">".concat(iconSvg('check', '#1a1020', 1), "</i>") : '').concat(nn[type][id] && !isOn(id) ? dot(1) : '');
       var data = use(id) ? " data-act=\"give\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art, "\"") : tog(id) ? " data-act=\"toggle\" data-arg=\"".concat(id, "\" data-say=\"").concat(GIFTS[id].art).concat(isOn(id) ? type === 'tenue' ? ', portée' : ', posée' : '', "\"") : " data-act=\"info\" data-arg=\"".concat(id, "\" data-say=\"").concat(owns(id) ? GIFTS[id].art + ', plus en stock' : 'Carte à gagner', "\"");
       return "<div class=\"f cw".concat(act ? '' : ' off', "\"").concat(data, " style=\"").concat(pos(x, y, 160, 216), "\">").concat(inner).concat(badges, "</div>");
     }).join('');
@@ -4790,6 +4803,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         give: function give(id) {
           hush();
           sfx.pop();
+          S.nn = null;
           S.gift = id;
           S.snack = true;
           screenPlay();
@@ -5684,8 +5698,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var wmCount = function wmCount(k) {
     return Math.min(RAT, (store.wm || {})[k] || 0);
   };
+  var worldReady = function worldReady(k) {
+    return k >= (store.m0 || 0) && !(store.chests || {})[k] && (far().l > PERIODES[k][1] || (store.wm || {})[k] >= RAT);
+  };
   var chestReady = function chestReady(k) {
-    return !(store.chests || {})[k] && (k >= (store.m0 || 0) ? far().l > PERIODES[k][1] || (store.wm || {})[k] >= RAT : k === nextSkipped() && (store.rat || 0) >= RAT);
+    return !(store.chests || {})[k] && (k >= (store.m0 || 0) ? worldReady(k) : k === nextSkipped() && (store.rat || 0) >= RAT && ![0, 1, 2, 3, 4].some(worldReady));
   };
   var PR = 112.5;
   var pathPts = function pathPts() {
@@ -5832,10 +5849,14 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var locks = nr >= 0 ? "<div class=\"abs\" style=\"".concat(pos(1355, 345, 200), "text-align:center\">").concat(range(RAT).map(function (i) {
       return "<i class=\"rlock".concat(i < nr ? ' on' : '', "\" style=\"").concat(i < nr ? "background:".concat(M.col, ";") : '', "\"></i>");
     }).join(''), "</div>") : '';
-    var gn = after ? after.gained.reduce(function (a, id) {
+    var gn = after ? after.gained.filter(function (id) {
+      return list.some(function (x) {
+        return x.id === id;
+      });
+    }).reduce(function (a, id) {
       return a + nStars(id) - (after.prev[id] || 0);
     }, 0) : 0;
-    var bubTxt = after ? (gn > 1 ? gn + ' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
+    var bubTxt = after && after.test ? 'Je sais où tu en es !' : after ? (gn > 1 ? gn + ' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
     var nextBtn = after ? "<div class=\"f btn peach\" data-act=\"cont\" style=\"".concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"Mes cartes\">Mes cartes !</div>") : '';
     var nav = after ? '' : "<div class=\"f round".concat(k === 0 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k - 1, "\" data-dir=\"-1\" style=\"").concat(pos(1130, 40, 96, 96), "\" data-say=\"Monde d'avant\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f round").concat(k >= here ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k + 1, "\" data-dir=\"1\" style=\"").concat(pos(1474, 40, 96, 96), "\" data-say=\"Monde suivant\">").concat(iconSvg('next', A.fg, 1), "</div>");
     show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp).concat(after ? '' : "<div id=\"scap\" class=\"abs scap\" style=\"".concat(pos(300, 812, 1000), "color:").concat(M.col, "\"></div>"), "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
@@ -5891,7 +5912,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       later(function () {
         return sfx.good();
       }, 500);
-      var sp = (gn > 1 ? "Bravo".concat(NOM(), " ! ").concat(gn, " étoiles de plus sur le chemin.") : gn === 1 ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
+      var sp = after.test ? "Bravo".concat(NOM(), " ! Maintenant je sais où tu en es.") + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '') : (gn > 1 ? "Bravo".concat(NOM(), " ! ").concat(gn, " étoiles de plus sur le chemin.") : gn === 1 ? "Bravo".concat(NOM(), " ! Une étoile de plus sur le chemin.") : "Bravo".concat(NOM(), " !")) + (after.moved ? " ".concat(c.name, " avance !") : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
       later(function () {
         return say(sp);
       }, 600);
@@ -5906,14 +5927,15 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var st = store.stars || (store.stars = {}),
       gained = [],
       prev = {},
-      f0 = far().l;
+      f0 = far().l,
+      wasTest = !!S.place;
     var ids = [];
     if (S.free) ids.push([S.free.id, S.free.t === 'c' ? 'calc' : 'lect']);else {
       if (S.kind !== 'calc') ids.push([LECONS[lecon()][0], 'lect']);
       if (S.kind !== 'read') ids.push([MATHS[leconMath()][0], 'calc']);
     }
     ids.forEach(function (x) {
-      var rs = (S.res || []).filter(function (r) {
+      var rs = wasTest ? [] : (S.res || []).filter(function (r) {
         return r.a === x[1];
       });
       if (!rs.length) return;
@@ -5928,29 +5950,41 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         gained.push(x[0]);
       }
     });
-    if (nextSkipped() >= 0 && (store.rat || 0) < RAT) store.rat = (store.rat || 0) + 1;
     {
       var w = monde(f0),
         wm = store.wm || (store.wm = {});
       if (w >= (store.m0 || 0) && (wm[w] || 0) < RAT) wm[w] = (wm[w] || 0) + 1;
     }
+    if (nextSkipped() >= 0 && (store.rat || 0) < RAT && ![0, 1, 2, 3, 4].some(worldReady)) store.rat = (store.rat || 0) + 1;
     if (!S.free) adapt();
     var f = far();
     save();
     var ready = [0, 1, 2, 3, 4].filter(chestReady);
+    var kk = ready.length ? ready[0] : monde(f.l);
+    for (var q = 0; q < gained.length; q++) for (var _w = 0; _w < 5; _w++) if (q === 0 && STONES[_w].some(function (x) {
+      return x.id === gained[0];
+    })) kk = _w;
     _screenPath({
-      k: ready.length ? ready[0] : monde(f.l),
+      k: kk,
       after: {
         gained: gained,
         prev: prev,
         moved: f.l > f0,
+        test: wasTest,
         next: next
       }
     });
   }
   var drawStar = function drawStar() {
     var out = [];
-    for (var s = 0; s < 3; s++) out.push(pickCard(s < 2 ? rollRarity(true) : Math.random() < .8 ? 'epique' : 'legendaire', out));
+    for (var s = 0; s < 3; s++) {
+      var r = void 0;
+      if (s < 2) {
+        var x = Math.random() * 100;
+        r = x < 78 ? 'rare' : x < 98 ? 'epique' : 'legendaire';
+      } else r = Math.random() < .85 ? 'epique' : 'legendaire';
+      out.push(pickCard(r, out));
+    }
     return out;
   };
   function openChest(k, next) {
