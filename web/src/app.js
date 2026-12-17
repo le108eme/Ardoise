@@ -489,8 +489,27 @@ const joinFamily = (code, cb) => fetchDoc(code, (e, rem) => { if (e) return cb(e
   lsSet(KCODE, code); lsSet(KBASE, null); syncNow(cb); });
 const leaveFamily = () => { lsSet(KCODE, null); lsSet(KBASE, null); };
 const fmtCode = c => c ? c.slice(0,3)+' '+c.slice(3,6)+' '+c.slice(6) : '';
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncSoon(300); });
-window.__ardoiseReprise = () => syncSoon(300);
+/* --- Mise à jour disponible : le jeu compare sa version (injectée par build.js depuis AndroidManifest.xml)
+   au fichier version.json publié avec chaque version sur GitHub Pages. Silencieux sans réseau ou en cas d'erreur. --- */
+const APP_V = window.ARDOISE_V || {code:0, nom:''};
+const MAJ_URL = 'https://le108eme.github.io/Ardoise/';
+const MAJ_DL = 'le108eme.github.io/Ardoise/ardoise.apk';   /* adresse à taper dans Downloader */
+const ANDROID = !!window.ArdoiseMaj;                          /* pont de l'app Android (MainActivity) */
+let maj = null, majVu = 0;                                    /* maj = {code, nom} quand une version plus récente est en ligne */
+const majDot = () => '<i class="majdot"></i>';
+const checkMaj = () => {
+  if (!APP_V.code || Date.now() - majVu < 3600000) return; majVu = Date.now();
+  http('GET', MAJ_URL + 'version.json?t=' + Date.now(), null, (s, t) => {
+    if (s !== 200) { majVu = 0; return; }
+    let v = null; try { v = JSON.parse(t); } catch (e) {}
+    if (!v || !(+v.versionCode > APP_V.code)) return;
+    maj = {code: +v.versionCode, nom: String(v.version || '')};
+    const g = scr.querySelector('[data-act=reg]'); if (g && !g.querySelector('.majdot')) g.insertAdjacentHTML('beforeend', majDot());
+  });
+};
+setTimeout(checkMaj, 4000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { syncSoon(300); checkMaj(); } });
+window.__ardoiseReprise = () => { syncSoon(300); checkMaj(); };
 setInterval(() => { if (!document.hidden) syncSoon(0); }, 120000);
 const setLecon = () => { const m = /lecon=([^&?#]+)/.exec(location.hash + location.search); if (m) { store.lecon = decodeURIComponent(m[1]); save(); } };
 const SHOW_ALL = /[?&]toutes/.test(location.search) || location.hash==='#toutes';
@@ -787,7 +806,7 @@ function screenWake() {
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
     ${profil==='admin'?'<div class="abs testbadge" style="left:40px;top:36px">Admin</div>':''}
-    <div class="f round reg" data-act="reg" style="${pos(1440,60,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}</div>
+    <div class="f round reg" data-act="reg" style="${pos(1440,60,96,96)}" data-say="Réglages">${iconSvg('gear','#8a8296',1)}${maj?majDot():''}</div>
     <div class="f btn peach" data-act="wake" style="${pos(500,755,600)}font-size:48px" data-say="Jouer avec ${c.name}">Jouer avec ${c.name}</div>
     <div class="f round" data-act="path" style="${pos(1170,760,110,110)}" data-say="Le chemin">${iconSvg('flag',A.butter)}</div>
     <div class="f round" data-act="album" style="${pos(1340,760,110,110)}" data-say="Mon album">${iconSvg('album',A.peach)}${dot(freshOf().length)}</div>`,
@@ -1569,10 +1588,37 @@ function screenReglages() {
     ['suivi','Suivi',`<div class="rgico">${iconSvg('chart',A.mint)}</div>`,A.mint]];
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Réglages</div>
     ${T.map((t,i)=>`<div class="f tile rgt" data-act="${t[0]}" data-say="${t[1]}" style="${pos(110+i*355,250,310,420)}border-color:${t[3]};">${t[2]}<div class="rglab" style="color:${t[3]}">${t[1]}</div></div>`).join('')}
-    <div class="abs small" style="${pos(0,760,1600)}text-align:center;font-size:32px;color:${A.muted}">Pour les grands</div>`,
+    ${maj ? `<div class="abs majtxt" style="${pos(110,745,820)}">Une nouvelle version d’Ardoise est prête${maj.nom?` (${maj.nom})`:''}.</div>
+      <div class="f btn lilac" data-act="maj" data-say="Mettre à jour" style="${pos(960,720,520)}">Mettre à jour</div>`
+    : `<div class="abs small" style="${pos(0,760,1600)}text-align:center;font-size:32px;color:${A.muted}">Pour les grands</div>`}
+    ${APP_V.nom ? `<div class="abs small" style="${pos(1180,860,380)}text-align:right;font-size:24px;color:${A.muted}">Version ${APP_V.nom}</div>` : ''}`,
     {horsJeu:1, focus:'.rgt', back:screenWake, actions:{back:screenWake, comp:()=>screenChoose(false, screenReglages),
-      kid:()=>screenName(screenReglages, screenReglages), dev:()=>screenAppareils(), suivi:()=>screenSuivi()}});
-  later(()=>say('Réglages.'), 300);
+      kid:()=>screenName(screenReglages, screenReglages), dev:()=>screenAppareils(), suivi:()=>screenSuivi(), maj:()=>screenMaj()}});
+  later(()=>say(maj ? 'Réglages. Une nouvelle version est prête.' : 'Réglages.'), 300);
+}
+/* --- Mise à jour (parents) : web = recharger la page ; Android = télécharger l'APK puis l'installeur d'Android demande confirmation --- */
+const MAJ_ETAT = {dl:p=>`Téléchargement… ${p} %`, ok:()=>'Confirme l’installation sur l’écran d’Android. La progression est gardée.',
+  web:()=>'Le navigateur s’est ouvert : installe ardoise.apk.', err:()=>`Ça n’a pas marché. Dans l’app Downloader, tape :<br><b>${MAJ_DL}</b>`};
+function screenMaj() {
+  hush(); if (!maj) return screenReglages();
+  const back = screenReglages;
+  const txt = `Version ${maj.nom || maj.code} disponible${APP_V.nom ? ` (ici : ${APP_V.nom})` : ''}.<br>Rien n’est perdu : cartes, chemin et progression restent.`;
+  const go = () => {
+    if (ANDROID) { const st = $('majst'); if (st) st.innerHTML = 'Téléchargement…';
+      window.__ardoiseMajEtat = (e, p) => { const el = $('majst'); if (el && MAJ_ETAT[e]) el.innerHTML = MAJ_ETAT[e](p); if (e === 'err') say('Le téléchargement n’a pas marché.'); };
+      try { window.ArdoiseMaj.installer(MAJ_URL + 'ardoise.apk'); } catch (e) { window.__ardoiseMajEtat('err'); }
+      return; }
+    /* web, iPad : on recharge la page sans le cache (adresse nouvelle) */
+    location.replace(location.protocol + '//' + location.host + location.pathname + '?maj=' + maj.code);
+  };
+  show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.fg}">Mise à jour</div>
+    <div class="abs devtxt" style="${pos(200,230,1200)}">${txt}</div>
+    <div id="majst" class="abs devtxt small" style="${pos(200,430,1200)}">${ANDROID ? 'Android te demandera de confirmer l’installation.' : 'Le jeu va se recharger.'}</div>
+    <div class="f btn lilac" data-act="go" data-say="${ANDROID ? 'Installer' : 'Mettre à jour'}" style="${pos(250,600,520)}">${ANDROID ? 'Installer' : 'Mettre à jour'}</div>
+    <div class="f btn ghost" data-act="back" data-say="Plus tard" style="${pos(830,600,520)}">Plus tard</div>
+    ${ANDROID ? `<div class="abs devtxt small" style="${pos(200,790,1200)}">Sinon, dans l’app Downloader : ${MAJ_DL}</div>` : ''}`,
+    {horsJeu:1, focus:'[data-act=go]', back, actions:{back, go}});
+  later(()=>say(`Une nouvelle version d’Ardoise est prête. ${ANDROID ? 'Installer' : 'Mettre à jour'} ?`), 300);
 }
 /* --- Appareils (parents) : code famille pour partager la progression de l'enfant entre la télé et l'iPad --- */
 const syncTxt = () => sync.busy ? 'Synchronisation…' : sync.err === 'net' ? 'Pas de connexion pour l’instant, nouvel essai tout seul.'
