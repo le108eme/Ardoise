@@ -197,6 +197,24 @@ svg{display:block}
 @keyframes popin{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @-webkit-keyframes sweep{0%{left:-70%}60%,100%{left:130%}}
 @keyframes sweep{0%{left:-70%}60%,100%{left:130%}}
+/* effets : épique = étincelles + lueur rose qui respire ; légendaire = rayons dorés qui tournent + étincelles + lueur dorée */
+.fx{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2}
+.tw{position:absolute;width:12%;height:9%;opacity:0;-webkit-animation:tw 2.4s ease-in-out infinite;animation:tw 2.4s ease-in-out infinite}
+.tw svg{display:block;width:100%;height:100%}
+.r-epique .tw path{fill:#ffe3ea}
+.r-legendaire .tw path{fill:#fff3c4}
+.rays{position:absolute;left:-40%;top:-40%;width:180%;height:180%;opacity:.32;-webkit-animation:spin 16s linear infinite;animation:spin 16s linear infinite}
+.rays svg{display:block;width:100%;height:100%}
+.r-epique{-webkit-animation:gpink 2.8s ease-in-out infinite;animation:gpink 2.8s ease-in-out infinite}
+.r-legendaire{-webkit-animation:ggold 2.2s ease-in-out infinite;animation:ggold 2.2s ease-in-out infinite}
+@-webkit-keyframes tw{0%,100%{opacity:0;-webkit-transform:scale(.3) rotate(0)}50%{opacity:1;-webkit-transform:scale(1) rotate(45deg)}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@-webkit-keyframes gpink{0%,100%{box-shadow:0 0 36px 6px rgba(255,156,176,.22)}50%{box-shadow:0 0 70px 18px rgba(255,156,176,.55)}}
+@keyframes gpink{0%,100%{box-shadow:0 0 36px 6px rgba(255,156,176,.22)}50%{box-shadow:0 0 70px 18px rgba(255,156,176,.55)}}
+@-webkit-keyframes ggold{0%,100%{box-shadow:0 0 60px 12px rgba(255,211,106,.35)}50%{box-shadow:0 0 110px 30px rgba(255,211,106,.75)}}
+@keyframes ggold{0%,100%{box-shadow:0 0 60px 12px rgba(255,211,106,.35)}50%{box-shadow:0 0 110px 30px rgba(255,211,106,.75)}}
 @-webkit-keyframes shake{0%,100%{-webkit-transform:rotate(0)}25%{-webkit-transform:rotate(-4deg) translateX(-6px)}75%{-webkit-transform:rotate(4deg) translateX(6px)}}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateX(-6px)}75%{transform:rotate(4deg) translateX(6px)}}
 @-webkit-keyframes rip{0%{-webkit-transform:scale(1);opacity:1}100%{-webkit-transform:scale(1.6);opacity:0}}
@@ -2700,6 +2718,19 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var collection = function collection(x, y) {
     return "<div class=\"abs pill\" style=\"".concat(pos(x || 40, y || 40, 250, 84), "\"><div class=\"abs\" style=\"").concat(pos(18, 12, 60, 60), "\">").concat(iconSvg('album', A.peach), "</div><div class=\"abs\" style=\"left:92px;top:18px;font-size:40px;font-weight:600;color:").concat(A.peach, "\">").concat(ownedCount(), " / ").concat(GIFT_IDS.length, "</div></div>");
   };
+  var TWSTAR = '<svg viewBox="0 0 20 20"><path d="M10 0 Q11 9 20 10 Q11 11 10 20 Q9 11 0 10 Q9 9 10 0Z"/></svg>';
+  var TWPOS = {
+    epique: [[8, 8, 0], [78, 14, .8], [14, 44, 1.6], [82, 48, .4], [50, 4, 1.2]],
+    legendaire: [[6, 6, 0], [80, 10, .6], [10, 40, 1.2], [84, 44, 1.8], [46, 2, .3], [88, 28, 1.5], [2, 24, .9]]
+  };
+  var cardFx = function cardFx(r) {
+    return TWPOS[r] ? "<div class=\"fx\">".concat(TWPOS[r].map(function (p) {
+      return "<i class=\"tw\" style=\"left:".concat(p[0], "%;top:").concat(p[1], "%;-webkit-animation-delay:").concat(p[2], "s;animation-delay:").concat(p[2], "s\">").concat(TWSTAR, "</i>");
+    }).join(''), "</div>") : '';
+  };
+  var RAYS = "<div class=\"rays\"><svg viewBox=\"-50 -50 100 100\">".concat(range(12).map(function (i) {
+    return "<path d=\"M0 0 L-5 -50 L5 -50Z\" fill=\"#ffe7a8\" opacity=\".5\" transform=\"rotate(".concat(i * 30, ")\"/>");
+  }).join(''), "</svg></div>");
   var gems = function gems(r) {
     return range(4).map(function (i) {
       return "<i class=\"gem".concat(i < RAR[r].n ? ' on' : '', "\"></i>");
@@ -2708,7 +2739,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var cardFace = function cardFace(id, small) {
     var G = GIFTS[id],
       r = G.r;
-    return "<div class=\"face\"><div class=\"art\"><div class=\"glowbg\"></div>".concat(giftSvg(id), "</div><div class=\"cname\" style=\"font-size:").concat(G.name.length > 14 ? small ? 19 : 26 : G.name.length > 10 ? small ? 22 : 30 : small ? 30 : 40, "px\">").concat(G.name, "</div>\n    ").concat(small ? '' : "<div class=\"rar\">".concat(RAR[r].label, "</div>"), "<div class=\"gems\">").concat(gems(r), "</div>").concat(GIFTS[id].type === 'miam' ? "<div class=\"dup".concat(stock(id) ? '' : ' empty', "\">").concat(stock(id), "</div>") : stock(id) > 1 && !small ? "<div class=\"dup\">×".concat(stock(id), "</div>") : '', "</div>");
+    return "<div class=\"face\"><div class=\"art\"><div class=\"glowbg\"></div>".concat(r === 'legendaire' ? RAYS : '').concat(giftSvg(id), "</div>").concat(cardFx(r), "<div class=\"cname\" style=\"font-size:").concat(G.name.length > 14 ? small ? 19 : 26 : G.name.length > 10 ? small ? 22 : 30 : small ? 30 : 40, "px\">").concat(G.name, "</div>\n    ").concat(small ? '' : "<div class=\"rar\">".concat(RAR[r].label, "</div>"), "<div class=\"gems\">").concat(gems(r), "</div>").concat(GIFTS[id].type === 'miam' ? "<div class=\"dup".concat(stock(id) ? '' : ' empty', "\">").concat(stock(id), "</div>") : stock(id) > 1 && !small ? "<div class=\"dup\">×".concat(stock(id), "</div>") : '', "</div>");
   };
   var cardBack = function cardBack() {
     return "<div class=\"back\"><div class=\"emb\">".concat(compSvg(cid(), 'happy', 'up', []), "</div></div>");

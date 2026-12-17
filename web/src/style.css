@@ -186,6 +186,24 @@ svg{display:block}
 @keyframes popin{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @-webkit-keyframes sweep{0%{left:-70%}60%,100%{left:130%}}
 @keyframes sweep{0%{left:-70%}60%,100%{left:130%}}
+/* effets : épique = étincelles + lueur rose qui respire ; légendaire = rayons dorés qui tournent + étincelles + lueur dorée */
+.fx{position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;z-index:2}
+.tw{position:absolute;width:12%;height:9%;opacity:0;-webkit-animation:tw 2.4s ease-in-out infinite;animation:tw 2.4s ease-in-out infinite}
+.tw svg{display:block;width:100%;height:100%}
+.r-epique .tw path{fill:#ffe3ea}
+.r-legendaire .tw path{fill:#fff3c4}
+.rays{position:absolute;left:-40%;top:-40%;width:180%;height:180%;opacity:.32;-webkit-animation:spin 16s linear infinite;animation:spin 16s linear infinite}
+.rays svg{display:block;width:100%;height:100%}
+.r-epique{-webkit-animation:gpink 2.8s ease-in-out infinite;animation:gpink 2.8s ease-in-out infinite}
+.r-legendaire{-webkit-animation:ggold 2.2s ease-in-out infinite;animation:ggold 2.2s ease-in-out infinite}
+@-webkit-keyframes tw{0%,100%{opacity:0;-webkit-transform:scale(.3) rotate(0)}50%{opacity:1;-webkit-transform:scale(1) rotate(45deg)}}
+@keyframes tw{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:1;transform:scale(1) rotate(45deg)}}
+@-webkit-keyframes spin{to{-webkit-transform:rotate(360deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@-webkit-keyframes gpink{0%,100%{box-shadow:0 0 36px 6px rgba(255,156,176,.22)}50%{box-shadow:0 0 70px 18px rgba(255,156,176,.55)}}
+@keyframes gpink{0%,100%{box-shadow:0 0 36px 6px rgba(255,156,176,.22)}50%{box-shadow:0 0 70px 18px rgba(255,156,176,.55)}}
+@-webkit-keyframes ggold{0%,100%{box-shadow:0 0 60px 12px rgba(255,211,106,.35)}50%{box-shadow:0 0 110px 30px rgba(255,211,106,.75)}}
+@keyframes ggold{0%,100%{box-shadow:0 0 60px 12px rgba(255,211,106,.35)}50%{box-shadow:0 0 110px 30px rgba(255,211,106,.75)}}
 @-webkit-keyframes shake{0%,100%{-webkit-transform:rotate(0)}25%{-webkit-transform:rotate(-4deg) translateX(-6px)}75%{-webkit-transform:rotate(4deg) translateX(6px)}}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) translateX(-6px)}75%{transform:rotate(4deg) translateX(6px)}}
 @-webkit-keyframes rip{0%{-webkit-transform:scale(1);opacity:1}100%{-webkit-transform:scale(1.6);opacity:0}}
