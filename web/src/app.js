@@ -113,6 +113,7 @@ const COMP_IDS = ['pingouin','renard','capybara','axolotl','chouette'];
 
 const accHead = (cid, acc, m) => { const e=COMP[cid].eyes; let o='';
   if (has(acc,'lunettes') && m!=='sleep') o += `<g stroke="${A.butter}" stroke-width="3.5" fill="none"><circle cx="${e[0]}" cy="${e[2]}" r="11"/><circle cx="${e[1]}" cy="${e[2]}" r="11"/><path d="M${e[0]+11} ${e[2]-1} H${e[1]-11}"/></g>`;
+  if (has(acc,'soleil') && m!=='sleep') o += `<g fill="#2a1f3d" stroke="${A.butter}" stroke-width="3"><circle cx="${e[0]}" cy="${e[2]}" r="11"/><circle cx="${e[1]}" cy="${e[2]}" r="11"/><path d="M${e[0]+11} ${e[2]-1} H${e[1]-11}" fill="none"/></g><path d="M${e[0]-6} ${e[2]-5} l5 -2 M${e[1]-6} ${e[2]-5} l5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/>`;
   acc.forEach(a=>{ if (WEAR[a]) o += WEAR[a](); });
   return o; };
 const headOf = (cid,m,acc) => COMP[cid].head(m||'open') + accHead(cid, acc||[], m);
@@ -123,11 +124,13 @@ const bodyOf = (cid,m,acc,pose,noHead) => {
       ? `<path d="M72 118 Q112 112 104 74 Q96 92 74 100Z" fill="${F(c.tail)}"/><path d="M104 74 Q108 86 100 92 Q98 82 104 74Z" fill="#fff1e6"/>`
       : `<path d="M70 120 Q104 128 108 100 Q96 110 72 108Z" fill="${F(c.tail)}"/>`) : '';
   const owlFeathers = cid==='chouette' ? `<path d="M40 100 q4 4 8 0 M52 100 q4 4 8 0 M46 110 q4 4 8 0 M40 120 q4 4 8 0 M52 120 q4 4 8 0" stroke="#c98a5e" stroke-width="2.5" fill="none" stroke-linecap="round"/>` : '';
+  const neck = (has(acc,'papillon')?NECK.papillon():'') + (has(acc,'collier')?NECK.collier():'');
+  const slip = has(acc,'pantoufles') ? `<ellipse cx="36" cy="129" rx="14" ry="7" fill="${F(A.pink)}"/><ellipse cx="64" cy="129" rx="14" ry="7" fill="${F(A.pink)}"/><circle cx="30" cy="125" r="4" fill="${F('#fff1e6')}"/><circle cx="58" cy="125" r="4" fill="${F('#fff1e6')}"/>` : '';
   const scarf = has(acc,'echarpe') ? `<rect x="22" y="80" width="56" height="13" rx="6.5" fill="${F(A.mint)}"/><rect x="58" y="86" width="12" height="26" rx="5" fill="${F(A.mint)}"/>` : '';
-  return `${noHead?'':'<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>'}${has(acc,'cape')?CAPEB:''}${tail}${fl}${flip(fl)}
+  return `${noHead?'':'<ellipse cx="50" cy="134" rx="40" ry="7" fill="url(#shadow)"/>'}${has(acc,'ailes')?WINGS:''}${has(acc,'cape')?CAPEB:''}${tail}${fl}${flip(fl)}
     <ellipse cx="50" cy="104" rx="32" ry="28" fill="${F(c.main)}"/><ellipse cx="50" cy="108" rx="21" ry="22" fill="${F(c.belly)}"/>${owlFeathers}
     <ellipse cx="38" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/><ellipse cx="62" cy="130" rx="10" ry="5" fill="${F(c.feet)}"/>
-    ${has(acc,'cape')?CAPEF:''}${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${scarf}${noHead?'':headOf(cid,m,acc)}`;
+    ${has(acc,'cape')?CAPEF:''}${has(acc,'bottes')?`<g transform="translate(17 104) scale(.66 .36)">${BOOTS()}</g>`:''}${slip}${scarf}${neck}${noHead?'':headOf(cid,m,acc)}`;
 };
 const PB = {x:-12,y:-16,w:124,h:154};
 const compSvg = (cid,m,pose,acc) => `<svg viewBox="${PB.x} ${PB.y} ${PB.w} ${PB.h}" xmlns="http://www.w3.org/2000/svg">${bodyOf(cid,m,acc,pose)}</svg>`;
@@ -135,7 +138,7 @@ const zz = (x,y,c,op) => `<text x="${x}" y="${y}" font-family="Fredoka, sans-ser
 
 /* ================= cadeaux = cartes ================= */
 /* emplacements des tenues : une seule tenue par emplacement */
-const SLOT = {bonnet:'tete',casquette:'tete',chapeau:'tete',couronne:'tete',noeud:'oreille',fleur:'oreille',echarpe:'cou',lunettes:'yeux',cape:'dos',bottes:'pieds'};
+const SLOT = {bonnet:'tete',casquette:'tete',chapeau:'tete',couronne:'tete',noeud:'oreille',fleur:'oreille',echarpe:'cou',lunettes:'yeux',cape:'dos',bottes:'pieds',toque:'tete',fleurscouronne:'tete',cowboy:'tete',soleil:'yeux',collier:'cou',papillon:'cou',pantoufles:'pieds',ailes:'dos'};
 const WEAR = {
   bonnet:()=>`<path d="M15 34 Q50 -8 85 34Z" fill="${F('#ff8a7a')}"/><rect x="12" y="26" width="76" height="13" rx="6.5" fill="${F('#fff1e6')}"/><circle cx="50" cy="4" r="8" fill="${F('#fff1e6')}"/>`,
   casquette:()=>`<path d="M18 34 Q50 -2 82 34Z" fill="${F(A.mint)}"/><path d="M48 30 Q80 24 100 36 Q80 42 48 36Z" fill="${F('#46598c')}"/><circle cx="50" cy="12" r="4" fill="${F('#46598c')}"/>`,
@@ -143,7 +146,15 @@ const WEAR = {
   couronne:()=>`<g transform="translate(0 -6)"><path d="M26 30 L22 6 L37 18 L50 0 L63 18 L78 6 L74 30Z" fill="${F(A.gold)}"/><circle cx="50" cy="16" r="4" fill="${F(A.pink)}"/><circle cx="35" cy="23" r="3" fill="${F(A.mint)}"/><circle cx="65" cy="23" r="3" fill="${F(A.lilac)}"/></g>`,
   noeud:()=>`<g transform="translate(58 -2) scale(.42)">${BOW()}</g>`,
   fleur:()=>`<g transform="translate(2 2) scale(.36)">${FLOWER()}</g>`,
+  toque:()=>`<rect x="27" y="22" width="46" height="16" rx="4" fill="${F('#fff1e6')}"/><circle cx="31" cy="15" r="13" fill="${F('#fff1e6')}"/><circle cx="50" cy="9" r="15" fill="${F('#fff1e6')}"/><circle cx="69" cy="15" r="13" fill="${F('#fff1e6')}"/><path d="M27 30 H73" stroke="#000" stroke-opacity=".12" stroke-width="3"/>`,
+  fleurscouronne:()=>[[20,30,A.pink],[33,19,A.butter],[50,14,A.lilac],[67,19,A.peach],[80,30,A.pink]].map(f=>`<g>${range(5).map(i=>{const a=i*Math.PI*2/5;return `<circle cx="${(f[0]+Math.cos(a)*6.5).toFixed(1)}" cy="${(f[1]+Math.sin(a)*6.5).toFixed(1)}" r="5.5" fill="${F(f[2])}"/>`}).join('')}<circle cx="${f[0]}" cy="${f[1]}" r="4.5" fill="${F('#fff1e6')}"/></g>`).join('')+`<path d="M14 34 Q50 4 86 34" stroke="${A.mint}" stroke-width="4" fill="none" opacity=".7"/>`,
+  cowboy:()=>`<path d="M31 30 Q29 4 50 8 Q71 4 69 30Z" fill="${F('#b0764a')}"/><path d="M31 25 H69" stroke="${A.butter}" stroke-width="5"/><ellipse cx="50" cy="32" rx="46" ry="9" fill="${F('#c98a5e')}"/>`,
 };
+const NECK = {
+  papillon:()=>`<path d="M50 88 L33 79 V97Z M50 88 L67 79 V97Z" fill="${F(A.pink)}"/><circle cx="50" cy="88" r="5.5" fill="${F('#e0457f')}"/>`,
+  collier:()=>range(9).map(i=>`<circle cx="${(25+i*6.25).toFixed(1)}" cy="${(84+11*Math.sin(Math.PI*i/8)).toFixed(1)}" r="4.2" fill="${F('#fff1e6')}" stroke="#d8c9e8" stroke-width="1"/>`).join(''),
+};
+const WINGS = `<path d="M34 96 Q-22 84 -6 18 Q30 34 42 80Z M66 96 Q122 84 106 18 Q70 34 58 80Z" fill="${F('#cfe7ff')}" opacity=".95"/><path d="M32 90 Q-6 78 4 34 Q26 46 38 80Z M68 90 Q106 78 96 34 Q74 46 62 80Z" fill="#fff" opacity=".45"/>`;
 const BOW = () => `<path d="M50 40 L88 16 L88 64Z M50 40 L12 16 L12 64Z" fill="${F(A.pink)}"/><circle cx="50" cy="40" r="11" fill="${F('#e0457f')}"/>`;
 const FLOWER = () => `${range(6).map(i=>{const a=i*Math.PI/3;return `<circle cx="${(50+Math.cos(a)*24).toFixed(1)}" cy="${(50+Math.sin(a)*24).toFixed(1)}" r="18" fill="${F(A.pink)}"/>`}).join('')}<circle cx="50" cy="50" r="15" fill="${F(A.butter)}"/>`;
 const BOOTS = () => `<path d="M22 20 H44 V70 H56 Q62 70 62 78 V86 H22Z" fill="${F(A.butter)}"/><path d="M52 20 H74 V70 H86 Q92 70 92 78 V86 H52Z" fill="${F(A.butter)}" opacity=".9"/><path d="M22 30 H44 M52 30 H74" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`;
@@ -178,6 +189,15 @@ const GIFTS = {
     svg:()=>`<rect x="47" y="54" width="7" height="44" rx="3" fill="${F(A.fg)}"/>${[[34,A.pink],[27,A.peach],[20,A.butter],[13,A.mint],[6,A.lilac]].map(c=>`<circle cx="50" cy="36" r="${c[0]}" fill="${F(c[1])}"/>`).join('')}`},
   feu:{type:'miam',r:'legendaire',cat:'jouer',art:"le feu d'artifice",name:"Feu d'artifice",verb:'Allumer',line:'Waouh ! Regarde toutes ces étoiles !',
     svg:()=>`<path d="M44 40 H56 V86 H44Z" fill="${F('#ff8a7a')}"/><path d="M44 40 L50 26 L56 40Z" fill="${F(A.gold)}"/><path d="M50 86 V98" stroke="${A.butter}" stroke-width="3"/>${range(8).map(i=>{const a=i*Math.PI/4;return `<line x1="${(50+Math.cos(a)*30).toFixed(1)}" y1="${(22+Math.sin(a)*18).toFixed(1)}" x2="${(50+Math.cos(a)*44).toFixed(1)}" y2="${(22+Math.sin(a)*26).toFixed(1)}" stroke="${[A.pink,A.butter,A.mint,A.lilac][i%4]}" stroke-width="5" stroke-linecap="round"/>`}).join('')}`},
+
+  banane:{type:'miam',r:'commune',cat:'manger',art:'la banane',name:'Banane',verb:'Donner',line:'Une banane ! Je pèle et je croque !',
+    svg:()=>`<path d="M18 30 Q30 92 86 66 Q84 78 66 86 Q30 98 12 38Z" fill="${F('#ffe08a')}"/><path d="M18 30 Q16 20 22 16 L30 22Q24 26 24 34Z" fill="#8a6a3a"/><path d="M86 66 L90 62" stroke="#5a3a20" stroke-width="5" stroke-linecap="round"/>`},
+  pizza:{type:'miam',r:'commune',cat:'manger',art:'la pizza',name:'Pizza',verb:'Donner',line:'Miam, une part de pizza !',
+    svg:()=>`<path d="M50 94 L10 26 Q50 4 90 26Z" fill="${F('#ffd08a')}"/><path d="M10 26 Q50 4 90 26" stroke="#e0a060" stroke-width="9" fill="none" stroke-linecap="round"/>${[[36,40],[60,38],[48,62]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6.5" fill="${F('#ff8a7a')}"/>`).join('')}<circle cx="52" cy="46" r="2.5" fill="${A.mint}"/>`},
+  cupcake:{type:'miam',r:'rare',cat:'manger',art:'le cupcake',name:'Cupcake',verb:'Donner',line:'Un cupcake avec une cerise ! Quel délice !',
+    svg:()=>`<path d="M22 54 H78 L70 92 Q68 96 62 96 H38 Q32 96 30 92Z" fill="${F(A.peach)}"/><path d="M34 56 L38 94 M50 56 V96 M66 56 L62 94" stroke="#000" stroke-opacity=".15" stroke-width="3"/><circle cx="34" cy="50" r="15" fill="${F(A.pink)}"/><circle cx="66" cy="50" r="15" fill="${F(A.pink)}"/><circle cx="50" cy="38" r="18" fill="${F('#ffc4dd')}"/><circle cx="50" cy="20" r="8" fill="${F('#ff6a7a')}"/><path d="M50 14 Q54 6 60 6" stroke="#5a8a4a" stroke-width="3" fill="none" stroke-linecap="round"/>`},
+  barbe:{type:'miam',r:'epique',cat:'manger',art:'la barbe à papa',name:'Barbe à papa',verb:'Donner',line:'Une barbe à papa, c’est un nuage sucré !',
+    svg:()=>`<rect x="47" y="56" width="6" height="42" rx="3" fill="${F(A.fg)}"/><circle cx="34" cy="44" r="20" fill="${F('#ffc4dd')}"/><circle cx="66" cy="44" r="20" fill="${F('#d9ccff')}"/><circle cx="50" cy="30" r="22" fill="${F('#ffc4dd')}"/><circle cx="50" cy="52" r="20" fill="${F('#d9ccff')}"/><path d="M34 40 Q44 34 54 42 M44 24 Q54 20 62 28" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
   /* ---- Tenues ---- */
   echarpe:{type:'tenue',r:'commune',cat:'habits',art:"l'écharpe",name:'Écharpe',verb:'Mettre',line:"Une écharpe toute douce, je n'ai plus froid !",
     svg:()=>`<rect x="8" y="28" width="84" height="22" rx="11" fill="${F(A.mint)}"/><rect x="56" y="38" width="20" height="54" rx="9" fill="${F(A.mint)}"/><path d="M60 92 V98 M66 92 V98 M72 92 V98" stroke="${A.mint}" stroke-width="3" stroke-linecap="round"/><path d="M20 30 V48 M34 30 V48" stroke="#000" stroke-opacity=".2" stroke-width="4"/>`},
@@ -199,6 +219,24 @@ const GIFTS = {
     svg:()=>`<g transform="translate(50 50) scale(1.75) translate(-50 -51)"><circle cx="37" cy="51" r="9" fill="${A.blue}" opacity=".25"/><circle cx="63" cy="51" r="9" fill="${A.blue}" opacity=".25"/><g stroke="${A.butter}" stroke-width="3.5" fill="none"><circle cx="37" cy="51" r="11"/><circle cx="63" cy="51" r="11"/><path d="M48 50 H52"/></g></g>`},
   couronne:{type:'tenue',r:'legendaire',cat:'habits',art:'la couronne',name:'Couronne',verb:'Mettre',line:'Une couronne ! Je suis le roi de la chambre !',
     svg:()=>`<g transform="translate(0 14)"><path d="M14 66 L6 14 L32 38 L50 6 L68 38 L94 14 L86 66Z" fill="${F(A.gold)}"/><rect x="12" y="62" width="76" height="12" rx="6" fill="${F(A.gold)}"/><circle cx="50" cy="40" r="7" fill="${F(A.pink)}"/><circle cx="28" cy="52" r="5" fill="${F(A.mint)}"/><circle cx="72" cy="52" r="5" fill="${F(A.lilac)}"/></g>`},
+
+  /* ---- Tenues (suite) ---- */
+  toque:{type:'tenue',r:'commune',cat:'habits',art:'la toque de chef',name:'Toque de chef',verb:'Mettre',line:'Je suis un grand chef cuisinier !',
+    svg:()=>`<g transform="translate(0 40)">${WEAR.toque()}</g>`},
+  papillon:{type:'tenue',r:'commune',cat:'habits',art:'le nœud papillon',name:'Nœud papillon',verb:'Mettre',line:'Un nœud papillon, je suis très élégant !',
+    svg:()=>`<g transform="translate(0 -30)">${NECK.papillon()}</g>`},
+  pantoufles:{type:'tenue',r:'commune',cat:'habits',art:'les pantoufles',name:'Pantoufles',verb:'Mettre',line:'Des pantoufles toutes douces pour mes pieds !',
+    svg:()=>`<g transform="translate(0 -40)"><ellipse cx="30" cy="129" rx="22" ry="12" fill="${F(A.pink)}"/><ellipse cx="72" cy="129" rx="22" ry="12" fill="${F(A.pink)}"/><circle cx="20" cy="120" r="7" fill="${F('#fff1e6')}"/><circle cx="62" cy="120" r="7" fill="${F('#fff1e6')}"/></g>`},
+  collier:{type:'tenue',r:'commune',cat:'habits',art:'le collier de perles',name:'Collier de perles',verb:'Mettre',line:'Un collier de perles, comme une princesse !',
+    svg:()=>`<g transform="translate(0 -28) scale(1)">${NECK.collier()}</g>`},
+  cowboy:{type:'tenue',r:'rare',cat:'habits',art:'le chapeau de cow-boy',name:'Chapeau de cow-boy',verb:'Mettre',line:'Youhou ! Je suis un cow-boy !',
+    svg:()=>`<g transform="translate(0 36)">${WEAR.cowboy()}</g>`},
+  soleil:{type:'tenue',r:'rare',cat:'habits',art:'les lunettes de soleil',name:'Lunettes de soleil',verb:'Mettre',line:'Avec mes lunettes de soleil, je suis trop cool !',
+    svg:()=>`<g transform="translate(50 50) scale(1.75) translate(-50 -51)"><g fill="#2a1f3d" stroke="${A.butter}" stroke-width="3"><circle cx="37" cy="51" r="11"/><circle cx="63" cy="51" r="11"/><path d="M48 50 H52" fill="none"/></g><path d="M31 46 l5 -2 M57 46 l5 -2" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".6"/></g>`},
+  fleurscouronne:{type:'tenue',r:'epique',cat:'habits',art:'la couronne de fleurs',name:'Couronne de fleurs',verb:'Mettre',line:'Une couronne de fleurs, c’est le printemps sur ma tête !',
+    svg:()=>`<g transform="translate(0 40)">${WEAR.fleurscouronne()}</g>`},
+  ailes:{type:'tenue',r:'legendaire',cat:'habits',art:'les ailes de fée',name:'Ailes de fée',verb:'Mettre',line:'J’ai des ailes ! Je vole comme une fée !',
+    svg:()=>`<g transform="translate(0 -16)">${WINGS}</g>`},
   /* ---- Déco : reste dans la chambre ---- */
   balle:{type:'deco',r:'commune',cat:'jouer',art:'la balle',name:'Balle',verb:'Lancer',line:'Hop ! Hop ! Je rattrape la balle !',slot:[1010,730,80],
     svg:()=>g(8,8,2.1,ICON.ball(FI(A.mint)))},
@@ -220,6 +258,24 @@ const GIFTS = {
     svg:()=>`<path d="M50 4 L80 40 L50 76 L20 40Z" fill="${F(A.lilac)}"/><path d="M50 4 V76 M20 40 H80" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M50 76 Q38 84 50 90 Q62 96 46 102" stroke="${A.fg}" stroke-width="3" fill="none"/><path d="M44 84 l-8 -5 v10z M54 94 l8 -5 v10z" fill="${A.pink}"/>`},
   ciel:{type:'deco',r:'legendaire',cat:'chambre',art:'le ciel étoilé',name:'Ciel étoilé',verb:'Allumer',line:'Waouh, il y a des étoiles partout dans ma chambre !',slot:[740,40,140],special:true,
     svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
+
+  /* ---- Déco (suite) ---- */
+  livre:{type:'deco',r:'commune',cat:'chambre',art:'la pile de livres',name:'Livres',verb:'Poser',line:'Des livres, on lit une histoire ?',slot:[470,690,100],
+    svg:()=>`<rect x="10" y="62" width="80" height="22" rx="5" fill="${F(A.lilac)}"/><rect x="16" y="40" width="68" height="22" rx="5" fill="${F(A.peach)}"/><rect x="22" y="18" width="56" height="22" rx="5" fill="${F(A.mint)}"/><path d="M20 73 H80 M26 51 H74 M32 29 H68" stroke="#000" stroke-opacity=".18" stroke-width="3"/>`},
+  lapin:{type:'deco',r:'commune',cat:'chambre',art:'le lapin en peluche',name:'Lapin en peluche',verb:'Poser',line:'Un lapin tout doux, bonjour !',slot:[350,625,100],
+    svg:()=>`<ellipse cx="36" cy="20" rx="8" ry="20" fill="${F('#f3e3cc')}"/><ellipse cx="64" cy="20" rx="8" ry="20" fill="${F('#f3e3cc')}"/><ellipse cx="36" cy="22" rx="3.5" ry="13" fill="${F(A.pink)}"/><ellipse cx="64" cy="22" rx="3.5" ry="13" fill="${F(A.pink)}"/><ellipse cx="50" cy="78" rx="26" ry="20" fill="${F('#f3e3cc')}"/><circle cx="50" cy="50" r="24" fill="${F('#f3e3cc')}"/><circle cx="41" cy="48" r="3.5" fill="#2a1712"/><circle cx="59" cy="48" r="3.5" fill="#2a1712"/><ellipse cx="50" cy="56" rx="4" ry="3" fill="${F(A.pink)}"/>`},
+  cubes:{type:'deco',r:'commune',cat:'jouer',art:'les cubes',name:'Cubes',verb:'Poser',line:'Je construis une tour avec les cubes !',slot:[900,690,110],
+    svg:()=>`<rect x="8" y="58" width="40" height="36" rx="5" fill="${F(A.peach)}"/><rect x="52" y="58" width="40" height="36" rx="5" fill="${F(A.mint)}"/><rect x="30" y="20" width="40" height="36" rx="5" fill="${F(A.lilac)}"/><text x="28" y="86" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">A</text><text x="64" y="86" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">B</text><text x="44" y="48" font-family="Fredoka, sans-serif" font-weight="600" font-size="26" fill="#1a1020" opacity=".55">C</text>`},
+  tambour:{type:'deco',r:'commune',cat:'jouer',art:'le tambour',name:'Tambour',verb:'Jouer',line:'Boum boum boum ! Je joue du tambour !',slot:[970,610,100],
+    svg:()=>`<ellipse cx="50" cy="32" rx="38" ry="12" fill="${F('#fff1e6')}"/><path d="M12 32 V76 Q12 90 50 90 Q88 90 88 76 V32 Q88 44 50 44 Q12 44 12 32Z" fill="${F(A.pink)}"/><path d="M20 46 L36 86 M40 48 L52 90 M62 48 L50 90 M80 46 L66 86" stroke="${A.butter}" stroke-width="3" opacity=".8"/><path d="M62 6 L44 30 M82 12 L58 30" stroke="${A.fg}" stroke-width="4" stroke-linecap="round"/>`},
+  fusee:{type:'deco',r:'rare',cat:'chambre',art:'le poster de fusée',name:'Poster de fusée',verb:'Accrocher',line:'Une fusée ! Trois, deux, un, décollage !',slot:[1110,200,150],
+    svg:()=>`<rect x="14" y="8" width="72" height="86" rx="8" fill="#2a2150" stroke="${F('#9c6b50')}" stroke-width="5"/><path d="M50 22 Q64 40 60 64 H40 Q36 40 50 22Z" fill="${F('#fff1e6')}"/><circle cx="50" cy="44" r="6" fill="${F(A.blue)}"/><path d="M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z" fill="${F(A.pink)}"/><path d="M44 66 Q50 82 56 66Z" fill="${F(A.butter)}"/>${[[24,20],[76,28],[28,80],[74,74]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${A.butter}"/>`).join('')}`},
+  telescope:{type:'deco',r:'rare',cat:'chambre',art:'le télescope',name:'Télescope',verb:'Poser',line:'Je regarde les étoiles avec mon télescope !',slot:[205,535,135],
+    svg:()=>`<path d="M50 60 L26 96 M50 60 L74 96 M50 60 V96" stroke="${F('#9c6b50')}" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="rotate(-28 50 50)"><rect x="16" y="38" width="52" height="20" rx="7" fill="${F(A.lilac)}"/><rect x="62" y="34" width="22" height="28" rx="6" fill="${F(A.gold)}"/><rect x="8" y="42" width="14" height="12" rx="4" fill="${F('#46598c')}"/></g>`},
+  lune:{type:'deco',r:'epique',cat:'chambre',art:'la lune lumineuse',name:'Lune lumineuse',verb:'Accrocher',line:'Ma lune me tient compagnie la nuit !',slot:[1290,210,130],
+    svg:()=>`<circle cx="50" cy="50" r="46" fill="url(#warm)"/>${icon('moon',14,14,72,A.butter)}${g(66,22,.3,ICON.star(FI(A.butter)))}`},
+  arc:{type:'deco',r:'legendaire',cat:'chambre',art:'l’arc-en-ciel',name:'Arc-en-ciel',verb:'Accrocher',line:'Un arc-en-ciel dans ma chambre ! Quelle chance !',slot:[880,120,190],
+    svg:()=>`${[['#ff8a7a',44],['#ffd08a',36],['#ffe08a',28],['#8fe3cf',20],['#8fb8ff',12],['#b9a2ff',4]].map(c=>`<path d="M${50-c[1]-4} 82 A${c[1]+4} ${c[1]+4} 0 0 1 ${50+c[1]+4} 82" stroke="${c[0]}" stroke-width="8" fill="none"/>`).join('')}<ellipse cx="16" cy="84" rx="14" ry="9" fill="#fff1e6"/><ellipse cx="84" cy="84" rx="14" ry="9" fill="#fff1e6"/>`},
 };
 const GIFT_IDS = Object.keys(GIFTS);
 const TYPES = {miam:{ico:'sparkle',art:'glace',label:'Surprises',long:'Elles s’utilisent une fois',col:A.peach,say:'Les surprises'},
@@ -380,7 +436,7 @@ const starrySky = () => { let o=''; let sd=3; const r=()=>{ sd=(sd*9301+49297)%2
   for(let i=0;i<34;i++){ const x=480+r()*1100, y=20+r()*240, s=10+r()*22; o+=`<g class="blink" style="-webkit-animation-delay:${(i%6)*.3}s;animation-delay:${(i%6)*.3}s">${g(x,y,s/40,ICON.star(FI(A.butter)))}</g>`; }
   return `<rect x="460" width="1140" height="320" fill="url(#moonglow)" opacity=".5"/>`+o; };
 /* horloge murale : vraie heure */
-const CLK = [1460,120,58];
+const CLK = [1325,108,58];
 const clkAngles = () => { const d=new Date(), m=d.getMinutes()+d.getSeconds()/60; return [((d.getHours()%12)+m/60)*30, m*6]; };
 const clockSvg = () => { const [cx,cy,r]=CLK, a=clkAngles();
   return `<g><circle cx="${cx+6}" cy="${cy+10}" r="${r}" fill="#000" opacity=".35"/>
@@ -410,17 +466,22 @@ const roomSvg = (o) => {
     <rect x="1100" y="560" width="440" height="160" rx="40" fill="${F('#7d5440')}"/><rect x="1480" y="400" width="66" height="320" rx="33" fill="${F('#9c6b50')}"/>
     <rect x="1110" y="520" width="420" height="64" rx="32" fill="${F('#f6f1ea')}"/>
     <rect x="1378" y="462" width="136" height="74" rx="37" fill="${F('#fff1e6')}"/>
-    ${o.noClock?'':o.clockAt?`<g transform="translate(${o.clockAt})">${clockSvg()}</g>`:clockSvg()}`;
+    ${o.noClock?'':clockSvg()}`;
   if (deco('ciel')) back += starrySky();
   GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
   if (deco('guirlande')) back += guirlandeRoom();
   let bed = '';
-  /* endormi : le corps est couché sur le côté sous la couverture, la tête repose sur l'oreiller */
-  if (sleep) bed += `<g transform="translate(1450 505) scale(1.5) rotate(90) translate(-50 -50)">${bodyOf(cid(),'sleep',store.worn.filter(a=>a==='echarpe'),'',true)}</g>`;
-  const r = sleep?1428:1468, r2 = sleep?1400:1440;
-  const bt = sleep?522:548; bed += `<path d="M1110 ${bt} H${r2} Q${r} ${bt} ${r} ${bt+30} V660 Q${r} 690 ${r2} 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
+  /* endormi : couché sous la couverture, la tête sur l'oreiller, une patte posée sur la couverture */
+  if (sleep) { const c = COMP[cid()];
+    bed += `<path d="M1110 566 H1318 Q1372 528 1436 534 Q1480 540 1480 584 V660 Q1480 690 1450 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
+    ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${606+(i%2)*38}" r="7" fill="#fff" opacity=".35"/>`).join('')}
+    <path d="M1330 566 Q1372 530 1436 536" stroke="#fff" stroke-opacity=".25" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="1388" cy="556" rx="24" ry="13" transform="rotate(-18 1388 556)" fill="${F(c.arm)}"/>
+    <g transform="translate(1444 486) scale(1.4) rotate(-8) translate(-50 -50)">${headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille'))}</g>`;
+  } else {
+    bed += `<path d="M1110 548 H1440 Q1468 548 1468 578 V660 Q1468 690 1440 690 H1140 Q1110 690 1110 660Z" fill="${F(A.lilac)}"/>
     ${range(5).map(i=>`<circle cx="${1160+i*55}" cy="${600+(i%2)*40}" r="7" fill="#fff" opacity=".35"/>`).join('')}`;
-  if (sleep) bed += `<g transform="translate(1452 492) scale(1.4) rotate(-10) translate(-50 -50)">${headOf(cid(),'sleep',store.worn.filter(a=>SLOT[a]==='tete'||SLOT[a]==='oreille'))}</g>`;
+  }
   const win = `<circle cx="290" cy="250" r="300" fill="url(#moonglow)"/>
     <rect x="122" y="102" width="336" height="296" rx="50" fill="${F('#7d5440')}"/>
     <rect x="134" y="114" width="312" height="272" rx="40" fill="url(#sky)"/>
@@ -622,7 +683,7 @@ function screenWake() {
   if (!store.comp) return store.child || store.nameAsked ? screenChoose(true) : (store.nameAsked = 1, save(), screenName(()=>screenChoose(true)));
   hush(); const c = CP();
   pet.x = rnd(400, 900);
-  show(`<div class="layer">${roomSvg({clockAt:'-135 -12'})}</div><div class="layer vignette"></div>
+  show(`<div class="layer">${roomSvg()}</div><div class="layer vignette"></div>
     <div id="walker" class="f pet" data-act="poke" data-say="${c.name}" style="${pos(pet.x,PET_Y,PET_W,PET_W*PB.h/PB.w)}">
       <div id="flip" class="flip${pet.dir<0?' left':''}"><div id="pompon" class="breathe" style="${pos(0,0,PET_W,PET_W*PB.h/PB.w)}">${compSvg(cid(),'open','',store.worn)}</div></div></div>
     ${bubble('bub',0,250,520,'',null,true)}
@@ -1153,12 +1214,17 @@ function answer(i, el) {
 /* --- 4. Les paquets de cartes --- */
 const rollRarity = luck => { const t = luck ? {rare:70,epique:24,legendaire:6} : {commune:70,rare:22,epique:7,legendaire:1};
   let x = Math.random()*100; for (const k in t) { x -= t[k]; if (x < 0) return k; } return 'rare'; };
+/* Une carte : tenues et déco ne sortent jamais en double tant qu'il en reste à gagner (seules les surprises se répètent). */
+const canWin = id => GIFTS[id].type==='miam' || !owns(id);
+const pickCard = (r, out) => {
+  let pool = GIFT_IDS.filter(id=>GIFTS[id].r===r && !has(out,id) && canWin(id));
+  if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id) && canWin(id) && RAR[GIFTS[id].r].n >= RAR[r].n);
+  if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id) && canWin(id));
+  if (!pool.length) pool = GIFT_IDS.filter(id=>GIFTS[id].type==='miam' && !has(out,id));
+  if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id));
+  return pick(pool); };
 const drawPack = () => { const out=[];
-  for (let s=0;s<3;s++) { const r = rollRarity(s===2);
-    let pool = GIFT_IDS.filter(id=>GIFTS[id].r===r && !has(out,id));
-    const fresh = pool.filter(id=>!owns(id)); if (fresh.length && Math.random()<.75) pool = fresh;
-    if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id));
-    out.push(pick(pool)); }
+  for (let s=0;s<3;s++) out.push(pickCard(rollRarity(s===2), out));
   return out; };
 const PACKS = [['peach','Paquet pêche'],['mint','Paquet menthe'],['lilac','Paquet lilas']];
 function screenPacks() {
@@ -1213,7 +1279,10 @@ function screenAlbum(type, focusId, msg) {
   const tabs = ['miam','tenue','deco'].map((k,i)=>`<div class="f tab${k===type?' on':''}" data-act="tab" data-arg="${k}" data-say="${TYPES[k].say}" style="${pos(520+i*350,40,300,100)}${k===type?`background:${TYPES[k].col};`:`color:${TYPES[k].col};`}"><span class="tico">${k===type?iconSvg(TYPES[k].ico,'#1a1020',1):iconSvg(TYPES[k].ico,TYPES[k].col)}</span>${TYPES[k].label}${k!=='miam'?dot(freshOf(k).length):''}</div>`).join('');
   const use = id => type==='miam' && owns(id) && stock(id)>0;
   const tog = id => type!=='miam' && owns(id);
-  const cards = ids.map((id,k)=>`<div class="${use(id)||tog(id)?'f ':''}card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''}"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:tog(id)?` data-act="toggle" data-arg="${id}" data-say="${GIFTS[id].art}${isOn(id)?(type==='tenue'?', portée':', posée'):''}"`:''} style="${pos(135+(k%5)*275,178+Math.floor(k/5)*350,235,318)}"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div>${tog(id)&&isOn(id)?`<i class="onb">${iconSvg('check','#1a1020',1)}</i>`:''}${tog(id)&&store.fresh&&store.fresh[id]&&!isOn(id)?dot(1):''}</div>`).join('');
+  const cards = ids.map((id,k)=>{ const act = use(id) || tog(id), x = 107+(k%6)*245, y = 172+Math.floor(k/6)*232;
+    const inner = `<div class="card mini${inAlbum(id)?' up r-'+GIFTS[id].r:''} sm" style="left:0;top:0;width:235px;height:318px"><div class="inner">${inAlbum(id)?cardFace(id,true):`<div class="back locked"><div class="q">?</div></div>`}</div></div>`;
+    const badges = `${tog(id)&&isOn(id)?`<i class="onb">${iconSvg('check','#1a1020',1)}</i>`:''}${tog(id)&&store.fresh&&store.fresh[id]&&!isOn(id)?dot(1):''}`;
+    return `<div class="${act?'f ':''}cw"${use(id)?` data-act="give" data-arg="${id}" data-say="${GIFTS[id].art}"`:tog(id)?` data-act="toggle" data-arg="${id}" data-say="${GIFTS[id].art}${isOn(id)?(type==='tenue'?', portée':', posée'):''}"`:''} style="${pos(x,y,160,216)}">${inner}${badges}</div>`; }).join('');
   show(`<div class="layer bgex"></div>${backBtn()}<div class="abs title" style="left:190px;top:52px;color:${A.peach}">Album</div>${tabs}
     <div class="abs small" style="${pos(0,862,1600)}text-align:center;font-size:30px;color:${T.col}">${T.long} · ${n} / ${ids.length}${type!=='miam'?' · OK pour '+(type==='tenue'?'mettre ou enlever':'poser ou enlever'):''}${SHOW_ALL?' · aperçu de toutes les cartes':''}</div>${cards}`,
     {focus:focusId ? `[data-arg="${focusId}"]` : `.tab.on`, back:screenWake, actions:{back:screenWake, tab:k=>screenAlbum(k),
@@ -1588,9 +1657,7 @@ function missionPath(next) {
 }
 /* Paquet étoile du coffre : 3 cartes, au moins rares, la dernière épique ou légendaire */
 const drawStar = () => { const out = [];
-  for (let s=0;s<3;s++) { const r = s<2 ? rollRarity(true) : (Math.random()<.8 ? 'epique' : 'legendaire');
-    let pool = GIFT_IDS.filter(id=>GIFTS[id].r===r && !has(out,id)); const fresh = pool.filter(id=>!owns(id)); if (fresh.length) pool = fresh;
-    if (!pool.length) pool = GIFT_IDS.filter(id=>!has(out,id)); out.push(pick(pool)); }
+  for (let s=0;s<3;s++) out.push(pickCard(s<2 ? rollRarity(true) : (Math.random()<.8 ? 'epique' : 'legendaire'), out));
   return out; };
 function openChest(k, next) {
   if (chestSkipped(k)) store.rat = 0;
@@ -1629,7 +1696,7 @@ function renderBoard() {
       <div class="bgrid">${ids.map(id=>{ const G=GIFTS[id];
         return `<div class="bitem"><div class="bcell"><div class="card mini up r-${G.r}" style="left:0;top:0;width:200px;height:280px"><div class="inner">${cardFace(id,true).replace(/<div class="dup[^"]*">[^<]*<\/div>/,'')}</div></div></div>
           <p><b>${G.name}</b><br>${RAR[G.r].label} · ${k==='tenue'?'Se porte '+SLOTNAME[SLOT[id]]:USE[k]}<br><i>« ${G.line} »</i></p></div>`; }).join('')}</div></section>`; };
-  b.innerHTML = `<header><h1>Planche des cartes</h1><p>Les 30 cadeaux du prototype, rangés par album. Chaque album compte 5 communes, 3 rares, 1 épique et 1 légendaire.
+  b.innerHTML = `<header><h1>Planche des cartes</h1><p>Les ${GIFT_IDS.length} cartes du jeu, rangées par album : 14 surprises, 18 tenues et 18 déco. Tenues et déco ne sortent jamais en double tant qu’il en reste à gagner ; seules les surprises se répètent.
     Un paquet donne 3 cartes : les deux premières sont communes à 70 %, rares à 22 %, épiques à 7 % et légendaires à 1 %. La troisième est au moins rare (70 % rare, 24 % épique, 6 % légendaire).</p>
     <a class="blink2" href="#">Retour au jeu</a> <a class="blink2 alt" href="#compagnons">Planche des compagnons</a></header>${['miam','tenue','deco'].map(sec).join('')}`;
 }
