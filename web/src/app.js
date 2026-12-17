@@ -1633,9 +1633,9 @@ function screenPath(opt) {
   const comp = cp ? `<div id="pompon" class="${after&&after.moved?'hop2':'breathe'}" style="${pos(cp.x-60,cp.y-112,120,120*PB.h/PB.w)}z-index:3">${compSvg(cid(),after?'happy':'open',after?'up':'',store.worn)}</div>` : '';
   const dots = MONDES.map((m,j)=>{ const fin = j < here, lk = j > here;
     return `<i class="mdot${j===k?' on':''}${fin?' fin':''}${lk?' lk':''}" style="${lk?'':`background:${m.col};`}">${fin?iconSvg('check','#1a1020',1):lk?iconSvg('lock','#6f6878',1):''}</i>`; }).join('');
-  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1370,172,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
+  const chest = `<div class="f chest${ready?' ready':''}${opened?' open':''}" data-act="chest" data-say="${ready?'Le coffre ! Ouvre-le':opened?'Coffre ouvert':'Le coffre du bout du chemin'}" style="${pos(1370,160,170,170)}">${chestSvg(cst, M.col)}${opened?`<i class="cchk">${iconSvg('check','#1a1020',1)}</i>`:''}</div>`;
   const nr = chestSkipped(k) && !ready ? (k === nextSkipped() ? (store.rat||0) : 0) : -1;
-  const locks = nr >= 0 ? `<div class="abs" style="${pos(1355,357,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
+  const locks = nr >= 0 ? `<div class="abs" style="${pos(1355,345,200)}text-align:center">${range(RAT).map(i=>`<i class="rlock${i<nr?' on':''}" style="${i<nr?`background:${M.col};`:''}"></i>`).join('')}</div>` : '';
   const gn = after ? after.gained.reduce((a,id)=>a+nStars(id)-(after.prev[id]||0),0) : 0;
   const bubTxt = after ? (gn > 1 ? gn+' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:'+A.mint+'">On avance !</span>' : '') : '';
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
