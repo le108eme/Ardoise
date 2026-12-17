@@ -1,5 +1,9 @@
 # Ardoise
 
+![Ardoise](visuels/banniere-tv.png)
+
+Icône et bannière : dossier [`visuels/`](visuels/) (`icone-512.png`, `icone.svg` vectoriel, `banniere-tv.png`).
+
 Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missions de lecture et de calcul, des cartes à collectionner.
 
 - `docs/index.html` : le jeu (version web, pour iPad et iPhone). Publié sur https://le108eme.github.io/Ardoise/
