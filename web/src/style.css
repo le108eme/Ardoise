@@ -356,3 +356,5 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 
 .scap{text-align:center;font-size:38px;font-weight:600;line-height:64px;height:64px;opacity:0;-webkit-transition:opacity .2s;transition:opacity .2s;pointer-events:none}
 .scap.on{opacity:1}
+.stone.armed{-webkit-transform:scale(1.06);transform:scale(1.06);box-shadow:0 0 0 5px #000,0 0 0 11px #fff,0 0 40px 14px rgba(255,255,255,.3)!important}
+.stone.armed .pstars,.kbd .stone.focus .pstars{bottom:-50px}
