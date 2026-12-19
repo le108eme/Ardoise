@@ -184,6 +184,12 @@ const RAR = {
   epique:{label:'Épique', n:3},
   legendaire:{label:'Légendaire', n:4},
 };
+/* morceaux de déco animés dans la chambre (voir fxPart) ; la carte les dessine fixes */
+const PLANTE_F = `<path d="M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z" fill="${F(A.mint)}"/>`;
+const PLANTE_P = `<path d="M28 60 H72 L66 98 H34Z" fill="${F(A.peach)}"/><rect x="24" y="56" width="52" height="10" rx="5" fill="${F('#e89870')}"/>`;
+const KITE = () => `<path d="M50 4 L80 40 L50 76 L20 40Z" fill="${F(A.lilac)}"/><path d="M50 4 V76 M20 40 H80" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M50 76 Q38 84 50 90 Q62 96 46 102" stroke="${A.fg}" stroke-width="3" fill="none"/><path d="M44 84 l-8 -5 v10z M54 94 l8 -5 v10z" fill="${A.pink}"/>`;
+const FLAME = () => `<path d="M44 66 Q50 82 56 66Z" fill="${F(A.butter)}"/>`;
+const SNOWG = [[30,32],[46,24],[66,30],[70,50],[28,54],[58,40]];
 const GIFTS = {
   /* ---- Miam : consommables ---- */
   poisson:{type:'miam',r:'commune',cat:'manger',art:'le poisson',name:'Poisson',verb:'Donner',line:"Miam ! Le poisson, c'est mon préféré !",
@@ -290,7 +296,8 @@ const GIFTS = {
   balle:{type:'deco',r:'commune',cat:'jouer',art:'la balle',name:'Balle',verb:'Lancer',line:'Hop ! Hop ! Je rattrape la balle !',slot:[220,720,80],
     svg:()=>g(8,8,2.1,ICON.ball(FI(A.mint)))},
   plante:{type:'deco',r:'commune',cat:'chambre',art:'la plante',name:'Plante',verb:'Poser',line:"Une plante ! Je vais bien m'en occuper.",slot:[40,560,170],
-    svg:()=>`<path d="M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z" fill="${F(A.mint)}"/><path d="M28 60 H72 L66 98 H34Z" fill="${F(A.peach)}"/><rect x="24" y="56" width="52" height="10" rx="5" fill="${F('#e89870')}"/>`},
+    svg:room=>room?'':PLANTE_F+PLANTE_P,
+    fx:s=>fxPart(s,10,0,80,66,PLANTE_F,anim('fxSway2',7,-2)+orig('50% 94%'))+fxPart(s,20,52,60,50,PLANTE_P)},
   coussin:{type:'deco',r:'commune',cat:'chambre',art:'le coussin',name:'Coussin',verb:'Poser',line:'Un coussin tout moelleux pour m’asseoir !',slot:[300,700,130],
     svg:()=>`<path d="M14 30 Q14 14 30 14 H70 Q86 14 86 30 V70 Q86 86 70 86 H30 Q14 86 14 70Z" fill="${F(A.pink)}"/><circle cx="50" cy="50" r="5" fill="#e0457f"/><path d="M14 30 L6 22 M86 30 L94 22 M14 70 L6 78 M86 70 L94 78" stroke="${A.pink}" stroke-width="5" stroke-linecap="round"/>`},
   doudou:{type:'deco',r:'commune',cat:'chambre',art:'le doudou',name:'Doudou ours',verb:'Poser',line:'Un doudou pour faire des câlins la nuit !',slot:[1170,410,120],
@@ -298,13 +305,17 @@ const GIFTS = {
   cadre:{type:'deco',r:'commune',cat:'chambre',art:'le tableau',name:'Tableau',verb:'Accrocher',line:'Un beau tableau avec des montagnes !',slot:[545,60,135],
     svg:()=>`<rect x="8" y="16" width="84" height="68" rx="10" fill="${F('#9c6b50')}"/><rect x="16" y="24" width="68" height="52" rx="6" fill="#2a2150"/><path d="M16 76 L38 44 L52 62 L64 50 L84 76Z" fill="${F(A.mint)}"/><circle cx="68" cy="36" r="7" fill="${F(A.butter)}"/>`},
   lampe:{type:'deco',r:'rare',cat:'chambre',art:'la lampe étoile',name:'Lampe étoile',verb:'Poser',line:'Une étoile qui brille pour la nuit !',slot:[760,190,110],
-    svg:()=>`<circle cx="50" cy="40" r="40" fill="url(#warm)"/>${g(18,8,1.6,ICON.star(FI(A.butter)))}<rect x="46" y="72" width="8" height="18" rx="3" fill="${A.dim}"/><rect x="30" y="88" width="40" height="10" rx="5" fill="${F(A.dim)}"/>`},
+    fx:s=>fxPart(s,10,0,80,80,`<circle cx="50" cy="40" r="40" fill="url(#warm)"/>`,anim('fxGlow',6,-1)),
+    svg:room=>`${room?'':`<circle cx="50" cy="40" r="40" fill="url(#warm)"/>`}${g(18,8,1.6,ICON.star(FI(A.butter)))}<rect x="46" y="72" width="8" height="18" rx="3" fill="${A.dim}"/><rect x="30" y="88" width="40" height="10" rx="5" fill="${F(A.dim)}"/>`},
   guirlande:{type:'deco',r:'rare',cat:'chambre',art:'la guirlande',name:'Guirlande',verb:'Accrocher',line:'Ma chambre est toute belle !',slot:[960,10,100],special:true,
     svg:()=>`<path d="M4 30 Q27 62 50 30 Q73 62 96 30" stroke="${A.dim}" stroke-width="3" fill="none"/>${[[14,40,A.peach],[30,50,A.butter],[50,32,A.mint],[70,50,A.lilac],[86,40,A.pink]].map(p=>`<circle cx="${p[0]}" cy="${p[1]+8}" r="8" fill="${F(p[2])}"/>`).join('')}`},
   bocal:{type:'deco',r:'rare',cat:'chambre',art:'le poisson rouge',name:'Poisson rouge',verb:'Poser',line:'Bonjour petit poisson ! Tu t’appelles Bulle ?',slot:[655,205,98],
-    svg:()=>`<path d="M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z" fill="${A.blue}" fill-opacity=".25" stroke="${A.blue}" stroke-width="4"/><path d="M14 46 H86" stroke="${A.blue}" stroke-width="3" opacity=".6"/>${g(28,50,1.1,ICON.fish(FI('#ff8a7a')))}${shine(28,36,8,4)}`},
+    svg:room=>`<path d="M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z" fill="${A.blue}" fill-opacity=".25" stroke="${A.blue}" stroke-width="4"/><path d="M14 46 H86" stroke="${A.blue}" stroke-width="3" opacity=".6"/>${room?'':g(28,50,1.1,ICON.fish(FI('#ff8a7a')))}${shine(28,36,8,4)}`,
+    fx:s=>fxPart(s,26,54,48,36,g(28,50,1.1,ICON.fish(FI('#ff8a7a'))),anim('fxFish',18,0))
+      +fxPart(s,36,56,8,8,`<circle cx="40" cy="60" r="2.6" fill="none" stroke="#fff" stroke-width="1.4"/>`,'opacity:0;'+anim('fxBub',9,-3,'ease-out'))},
   cerfvolant:{type:'deco',r:'epique',cat:'jouer',art:'le cerf-volant',name:'Cerf-volant',verb:'Faire voler',line:'Regarde, il vole tout en haut !',slot:[1440,172,100],
-    svg:()=>`<path d="M50 4 L80 40 L50 76 L20 40Z" fill="${F(A.lilac)}"/><path d="M50 4 V76 M20 40 H80" stroke="#000" stroke-opacity=".3" stroke-width="3"/><path d="M50 76 Q38 84 50 90 Q62 96 46 102" stroke="${A.fg}" stroke-width="3" fill="none"/><path d="M44 84 l-8 -5 v10z M54 94 l8 -5 v10z" fill="${A.pink}"/>`},
+    svg:room=>room?'':KITE(),
+    fx:s=>fxPart(s,0,0,100,106,KITE(),anim('fxSway3',6,-1)+orig('50% 4%'))},
   ciel:{type:'deco',r:'legendaire',cat:'chambre',art:'le ciel étoilé',name:'Ciel étoilé',verb:'Allumer',line:'Waouh, il y a des étoiles partout dans ma chambre !',slot:[740,40,140],special:true,
     svg:()=>`<circle cx="50" cy="50" r="46" fill="#2a2150"/>${icon('moon',26,22,40,A.butter)}${[[70,28,10],[74,64,8],[38,72,7],[20,48,5]].map(p=>g(p[0]-p[2],p[1]-p[2],p[2]/20,ICON.star(FI(A.butter)))).join('')}`},
 
@@ -318,11 +329,13 @@ const GIFTS = {
   tambour:{type:'deco',r:'rare',cat:'jouer',art:'le tambour',name:'Tambour',verb:'Jouer',line:'Boum boum boum ! Je joue du tambour !',slot:[990,610,100],
     svg:()=>`<ellipse cx="50" cy="32" rx="38" ry="12" fill="${F('#fff1e6')}"/><path d="M12 32 V76 Q12 90 50 90 Q88 90 88 76 V32 Q88 44 50 44 Q12 44 12 32Z" fill="${F(A.pink)}"/><path d="M20 46 L36 86 M40 48 L52 90 M62 48 L50 90 M80 46 L66 86" stroke="${A.butter}" stroke-width="3" opacity=".8"/><path d="M62 6 L44 30 M82 12 L58 30" stroke="${A.fg}" stroke-width="4" stroke-linecap="round"/>`},
   fusee:{type:'deco',r:'rare',cat:'chambre',art:'le poster de fusée',name:'Poster de fusée',verb:'Accrocher',line:'Une fusée ! Trois, deux, un, décollage !',slot:[1110,200,150],
-    svg:()=>`<rect x="14" y="8" width="72" height="86" rx="8" fill="#2a2150" stroke="${F('#9c6b50')}" stroke-width="5"/><path d="M50 22 Q64 40 60 64 H40 Q36 40 50 22Z" fill="${F('#fff1e6')}"/><circle cx="50" cy="44" r="6" fill="${F(A.blue)}"/><path d="M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z" fill="${F(A.pink)}"/><path d="M44 66 Q50 82 56 66Z" fill="${F(A.butter)}"/>${[[24,20],[76,28],[28,80],[74,74]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${A.butter}"/>`).join('')}`},
+    fx:s=>fxPart(s,42,64,16,20,FLAME(),anim('fxFlame',1.8,0)+orig('50% 10%')),
+    svg:room=>`<rect x="14" y="8" width="72" height="86" rx="8" fill="#2a2150" stroke="${F('#9c6b50')}" stroke-width="5"/><path d="M50 22 Q64 40 60 64 H40 Q36 40 50 22Z" fill="${F('#fff1e6')}"/><circle cx="50" cy="44" r="6" fill="${F(A.blue)}"/><path d="M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z" fill="${F(A.pink)}"/>${room?'':FLAME()}${[[24,20],[76,28],[28,80],[74,74]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="${A.butter}"/>`).join('')}`},
   telescope:{type:'deco',r:'epique',cat:'chambre',art:'le télescope',name:'Télescope',verb:'Poser',line:'Je regarde les étoiles avec mon télescope !',slot:[215,520,125],
     svg:()=>`<path d="M50 60 L26 96 M50 60 L74 96 M50 60 V96" stroke="${F('#9c6b50')}" stroke-width="5" stroke-linecap="round" fill="none"/><g transform="rotate(-28 50 50)"><rect x="16" y="38" width="52" height="20" rx="7" fill="${F(A.lilac)}"/><rect x="62" y="34" width="22" height="28" rx="6" fill="${F(A.gold)}"/><rect x="8" y="42" width="14" height="12" rx="4" fill="${F('#46598c')}"/></g>`},
   lune:{type:'deco',r:'epique',cat:'chambre',art:'la lune lumineuse',name:'Lune lumineuse',verb:'Accrocher',line:'Ma lune me tient compagnie la nuit !',slot:[1290,210,130],
-    svg:()=>`<circle cx="50" cy="50" r="46" fill="url(#warm)"/>${icon('moon',14,14,72,A.butter)}${g(66,22,.3,ICON.star(FI(A.butter)))}`},
+    svg:room=>`${room?'':`<circle cx="50" cy="50" r="46" fill="url(#warm)"/>`}${icon('moon',14,14,72,A.butter)}${room?'':g(66,22,.3,ICON.star(FI(A.butter)))}`,
+    fx:s=>fxPart(s,4,4,92,92,`<circle cx="50" cy="50" r="46" fill="url(#warm)"/>`,anim('fxGlow',8,-2))+fxPart(s,66,22,12,12,g(66,22,.3,ICON.star(FI(A.butter))),anim('fxTw',4.4,-1))},
   arc:{type:'deco',r:'legendaire',cat:'chambre',art:'l’arc-en-ciel',name:'Arc-en-ciel',verb:'Accrocher',line:'Un arc-en-ciel dans ma chambre ! Quelle chance !',slot:[880,120,190],
     svg:()=>`${[['#ff8a7a',44],['#ffd08a',36],['#ffe08a',28],['#8fe3cf',20],['#8fb8ff',12],['#b9a2ff',4]].map(c=>`<path d="M${50-c[1]-4} 82 A${c[1]+4} ${c[1]+4} 0 0 1 ${50+c[1]+4} 82" stroke="${c[0]}" stroke-width="8" fill="none"/>`).join('')}<ellipse cx="16" cy="84" rx="14" ry="9" fill="#fff1e6"/><ellipse cx="84" cy="84" rx="14" ry="9" fill="#fff1e6"/>`},
   cactus:{type:'deco',r:'commune',cat:'chambre',art:'le cactus',name:'Cactus',verb:'Poser',line:'Un cactus ! Il pique un peu, attention !',slot:[40,560,170],
@@ -334,7 +347,8 @@ const GIFTS = {
   champignon:{type:'deco',r:'epique',cat:'chambre',art:'la lampe champignon',name:'Lampe champignon',verb:'Poser',line:'Une lampe champignon, comme dans la forêt !',slot:[760,190,110],
     svg:()=>`<rect x="40" y="50" width="20" height="40" rx="8" fill="${F('#fff1e6')}"/><path d="M10 54 Q10 12 50 12 Q90 12 90 54Z" fill="${F('#ff8a7a')}"/>${[[30,32,7],[58,24,6],[72,42,5],[44,44,4]].map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="#fff1e6"/>`).join('')}<ellipse cx="50" cy="92" rx="24" ry="5" fill="${F('#7d5440')}"/>`},
   boule:{type:'deco',r:'epique',cat:'chambre',art:'la boule à neige',name:'Boule à neige',verb:'Poser',line:'Je secoue la boule, il neige !',slot:[655,205,98],
-    svg:()=>`<path d="M22 78 H78 L72 96 H28Z" fill="${F('#7d5440')}"/><circle cx="50" cy="48" r="34" fill="${A.blue}" fill-opacity=".25" stroke="#cfe7ff" stroke-width="3"/><path d="M36 74 L50 44 L64 74Z" fill="${F(A.mint)}"/><rect x="47" y="70" width="6" height="8" fill="#7d5440"/>${[[30,32],[46,24],[66,30],[70,50],[28,54],[58,40]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff"/>`).join('')}<path d="M30 30 Q36 20 46 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
+    fx:s=>SNOWG.map((p,i)=>fxPart(s,p[0]-4,p[1]-4,8,8,`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff"/>`,anim('fxFlake',4.6+(i%3)*.7,-i*.9,'linear'))).join(''),
+    svg:room=>`<path d="M22 78 H78 L72 96 H28Z" fill="${F('#7d5440')}"/><circle cx="50" cy="48" r="34" fill="${A.blue}" fill-opacity=".25" stroke="#cfe7ff" stroke-width="3"/><path d="M36 74 L50 44 L64 74Z" fill="${F(A.mint)}"/><rect x="47" y="70" width="6" height="8" fill="#7d5440"/>${room?'':SNOWG.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.5" fill="#fff"/>`).join('')}<path d="M30 30 Q36 20 46 18" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/>`},
   aurore:{type:'deco',r:'legendaire',cat:'chambre',art:'l’aurore boréale',name:'Aurore boréale',verb:'Allumer',line:'Des lumières qui dansent au plafond ! C’est magique !',slot:[740,40,140],special:true,
     svg:()=>`<rect x="6" y="6" width="88" height="88" rx="16" fill="#0b0818"/>${[[A.mint,30],[A.lilac,46],[A.pink,62]].map(c=>`<path d="M8 ${c[1]} Q30 ${c[1]-22} 50 ${c[1]} T92 ${c[1]}" stroke="${c[0]}" stroke-width="9" fill="none" stroke-linecap="round" opacity=".8"/>`).join('')}${[[20,16],[70,14],[84,80],[30,84]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2" fill="#fff"/>`).join('')}`},
 };
@@ -532,15 +546,38 @@ const ownedCount = () => GIFT_IDS.filter(owns).length;
 const cid = () => store.comp || 'pingouin';
 const CP = () => COMP[cid()];
 
+/* ================= animations douces du décor =================
+   Chaque morceau animé est un petit calque HTML (div + svg) posé au-dessus du dessin fixe.
+   On n'anime que transform et opacity : la scène n'est jamais redessinée (fluide sur TV et vieil iPad).
+   Réglage « réduire les animations » : rien ne bouge, chaque morceau reste à sa place, visible. */
+const fxOn = () => !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const n1 = v => Math.round(v*10)/10;
+const anim = (name, dur, delay, ease) => { const v = `${name} ${n1(dur)}s ${ease||'ease-in-out'} ${n1(delay||0)}s infinite`; return `-webkit-animation:${v};animation:${v};`; };
+const orig = o => `-webkit-transform-origin:${o};transform-origin:${o};`;
+/* calque animé : boîte (L,T,W,H) en px de la scène, dessin dans le repère vb (par défaut le même) */
+const fxBox = (L,T,W,H,inner,st,vb) => `<div class="fx" style="left:${n1(L)}px;top:${n1(T)}px;width:${n1(W)}px;height:${n1(H)}px;${st||''}"><svg viewBox="${vb||[n1(L),n1(T),n1(W),n1(H)].join(' ')}" xmlns="http://www.w3.org/2000/svg">${inner}</svg></div>`;
+/* idem pour un morceau de déco : (x,y,w,h) dans le repère 100x100 de la carte, posé à sa place (slot) */
+const fxPart = (s,x,y,w,h,inner,st) => { const u = s[2]/100; return fxBox(s[0]+x*u, s[1]+y*u, w*u, h*u, inner, st, [x,y,w,h].join(' ')); };
+const starAt = (x,y,s,c) => g(x,y,s/40,ICON.star(FI(c||A.butter)));
+
 /* ================= chambre ================= */
-const guirlandeRoom = () => { let o=`<path d="M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30" stroke="#3a3444" stroke-width="5" fill="none"/>`;
-  const cols=[A.peach,A.butter,A.mint,A.lilac,A.pink];
-  for(let i=0;i<13;i++){ const x=500+i*690/12, fr=((x-500)%230)/230, y=30+160*fr*(1-fr); o+=`<circle class="blink" style="-webkit-animation-delay:${(i%4)*.25}s;animation-delay:${(i%4)*.25}s" cx="${x.toFixed(0)}" cy="${(y+14).toFixed(0)}" r="13" fill="${F(cols[i%5])}"/>`; }
-  return o; };
-const auroraRoom = () => [[A.mint,70,.22],[A.lilac,110,.18],[A.pink,150,.14]].map((c,i)=>`<path d="M-20 ${c[1]} Q200 ${c[1]-70} 420 ${c[1]} T860 ${c[1]} T1300 ${c[1]} T1740 ${c[1]}" stroke="${c[0]}" stroke-width="${46-i*8}" fill="none" stroke-linecap="round" opacity="${c[2]}"/>`).join('');
-const starrySky = () => { let o=''; let sd=3; const r=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
-  for(let i=0;i<34;i++){ const x=480+r()*1100, y=20+r()*240, s=10+r()*22; o+=`<g class="blink" style="-webkit-animation-delay:${(i%6)*.3}s;animation-delay:${(i%6)*.3}s">${g(x,y,s/40,ICON.star(FI(A.butter)))}</g>`; }
-  return `<rect x="460" width="1140" height="320" fill="url(#moonglow)" opacity=".5"/>`+o; };
+const GUIRL = range(13).map(i=>{ const x=500+i*690/12, fr=((x-500)%230)/230; return [x, 30+160*fr*(1-fr)+14, [A.peach,A.butter,A.mint,A.lilac,A.pink][i%5]]; });
+const guirlandeRoom = () => `<path d="M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30" stroke="#3a3444" stroke-width="5" fill="none"/>`;
+/* ampoules : leur lumière monte et descend doucement, en vague le long du fil */
+const guirlandeFx = () => GUIRL.map((b,i)=>fxBox(b[0]-30, b[1]-30, 60, 60,
+  `<circle cx="${n1(b[0])}" cy="${n1(b[1])}" r="24" fill="${b[2]}" opacity=".12"/><circle cx="${n1(b[0])}" cy="${n1(b[1])}" r="13" fill="${F(b[2])}"/>`,
+  anim('fxBulb', 5.2, -(13-i)*.4))).join('');
+const AURORE = [[A.mint,70,.22],[A.lilac,110,.18],[A.pink,150,.14]];
+const auroraRoom = () => '';
+/* aurore : les rubans ondulent lentement de gauche à droite */
+const auroraFx = () => AURORE.map((c,i)=>fxBox(-200, c[1]-70, 2000, 140,
+  `<path d="M-900 ${c[1]} Q-680 ${c[1]-70} -460 ${c[1]} T-20 ${c[1]} T420 ${c[1]} T860 ${c[1]} T1300 ${c[1]} T1740 ${c[1]}" stroke="${c[0]}" stroke-width="${46-i*8}" fill="none" stroke-linecap="round" opacity="${c[2]}"/>`,
+  anim('fxAur', 16+i*3, -i*5))).join('');
+const SKY = (()=>{ const a=[]; let sd=3; const r=()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
+  for(let i=0;i<34;i++) a.push([480+r()*1100, 20+r()*240, 10+r()*22]); return a; })();
+const starrySky = () => `<rect x="460" width="1140" height="320" fill="url(#moonglow)" opacity=".5"/>`;
+/* ciel étoilé : chaque étoile scintille à son rythme */
+const starrySkyFx = () => SKY.map((p,i)=>fxBox(p[0], p[1], p[2], p[2], ICON.star(FI(A.butter)), anim('fxTw', 3.4+(i%5)*.9, -((i*1.7)%6)), '0 0 40 40')).join('');
 /* horloge murale : vraie heure */
 const CLK = [1325,108,58];
 const clkAngles = () => { const d=new Date(), m=d.getMinutes()+d.getSeconds()/60; return [((d.getHours()%12)+m/60)*30, m*6]; };
@@ -577,15 +614,17 @@ const roomSvg = (o) => {
     <path d="M0 640 H1600" stroke="#2e2433" stroke-width="5"/>
     <ellipse cx="760" cy="752" rx="420" ry="56" fill="#000" opacity=".35"/>
     <ellipse cx="760" cy="745" rx="400" ry="52" fill="url(#rug)"/><ellipse cx="760" cy="745" rx="330" ry="34" fill="none" stroke="${A.peach}" stroke-opacity=".35" stroke-width="7" stroke-dasharray="2 20" stroke-linecap="round"/>
-    ${lamp?`<circle cx="815" cy="260" r="260" fill="url(#warm)"/>`:''}
     <rect x="540" y="300" width="340" height="20" rx="10" fill="${F('#7d5440')}"/>
     <rect x="565" y="226" width="26" height="74" rx="6" fill="${F(A.mint)}"/><rect x="597" y="240" width="26" height="60" rx="6" fill="${F(A.peach)}"/><rect x="629" y="232" width="22" height="68" rx="6" fill="${F(A.lilac)}" transform="rotate(8 640 300)"/>
     ${BED_FRAME()}
     ${o.noClock?'':clockSvg()}`;
-  if (deco('ciel')) back += starrySky();
-  if (deco('aurore')) back += auroraRoom();
-  GIFT_IDS.forEach(id=>{ if(GIFTS[id].type==='deco' && !GIFTS[id].special && deco(id)){ const s=GIFTS[id].slot; back+=g(s[0],s[1],s[2]/100,GIFTS[id].svg()); }});
-  if (deco('guirlande')) back += guirlandeRoom();
+  /* fx : morceaux animés, posés au-dessus du dessin fixe (même ordre que le dessin) */
+  /* deux étages : le ciel étoilé et l'aurore animés passent sous la déco ; les autres morceaux animés sont au-dessus */
+  let fxLow = '', fx = lamp ? fxBox(555,0,520,520,`<circle cx="815" cy="260" r="260" fill="url(#warm)"/>`,anim('fxGlow',9,-3)) : '', front = '';
+  if (deco('ciel')) { back += starrySky(); fxLow += starrySkyFx(); }
+  if (deco('aurore')) { back += auroraRoom(); fxLow += auroraFx(); }
+  GIFT_IDS.forEach(id=>{ const G=GIFTS[id]; if(G.type==='deco' && !G.special && deco(id)){ const s=G.slot; front+=g(s[0],s[1],s[2]/100,G.svg(true)); if(G.fx) fx+=G.fx(s); }});
+  if (deco('guirlande')) { front += guirlandeRoom(); fx += guirlandeFx(); }
   let bed = '';
   if (sleep) bed += bedSleep(cid(), store.worn);
   else {
@@ -597,8 +636,12 @@ const roomSvg = (o) => {
     <rect x="134" y="114" width="312" height="272" rx="40" fill="url(#sky)"/>
     ${icon('moon',300,140,100,A.butter)}<circle cx="190" cy="180" r="5" fill="${A.butter}"/><circle cx="230" cy="300" r="4" fill="${A.butter}"/><circle cx="390" cy="330" r="6" fill="${A.butter}"/><circle cx="170" cy="350" r="3" fill="${A.butter}"/>
     <path d="M290 114 V386 M134 250 H446" stroke="#7d5440" stroke-width="9"/>`;
+  const dim = sleep ? ' style="opacity:.45"' : '';
+  if (!fxLow) return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#000"/>
+    <g opacity="${sleep?.45:1}">${back}${front}</g>${win}<g opacity="${sleep?.92:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>${fx?`<div class="fxs"${dim}>${fx}</div>`:''}`;
   return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><rect width="1600" height="900" fill="#000"/>
-    <g opacity="${sleep?.45:1}">${back}</g>${win}<g opacity="${sleep?.92:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>`;
+    <g opacity="${sleep?.45:1}">${back}</g></svg><div class="fxs"${dim}>${fxLow}</div>
+    <svg class="fxtop" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><g opacity="${sleep?.45:1}">${front}</g>${win}<g opacity="${sleep?.92:1}">${bed}</g>${sleep?`<g class="zz">${zz(1330,350,A.lilac,1)}</g>`:''}</svg>${fx?`<div class="fxs"${dim}>${fx}</div>`:''}`;
 };
 
 /* ================= son et voix ================= */
@@ -1822,21 +1865,40 @@ const ptAt = d => { for (let k=0;k<SEGS.length;k++) { const s = SEGS[k];
       const a = Math.PI/2 - d/PR; return {x:s.cx + s.dir*Math.cos(a)*PR, y:s.cy + Math.sin(a)*PR}; }
     d -= s.len; } };
 const pathD = `M200 710 H1330 A${PR} ${PR} 0 0 0 1330 485 H270 A${PR} ${PR} 0 0 1 270 260 H1450`;
-const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 = mix(c,'#000000',.86); let o = '';
+/* les 5 mondes : fond fixe, puis les morceaux animés (fx), puis le chemin, puis la neige qui tombe devant.
+   Jardin : les fleurs éclosent doucement. Rivière : l'eau coule lentement. Forêt : les arbres se balancent comme dans une brise.
+   Montagne : la neige tombe. Ciel : les étoiles scintillent, une étoile filante passe de temps en temps (startShooting). */
+const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 = mix(c,'#000000',.86); let o = '', fx = '', top = '';
   let sd = 7+k; const r = ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
   if (k===0) { o += `<path d="M0 820 Q300 720 620 800 T1200 780 T1600 760 V900 H0Z" fill="${dk}"/><path d="M0 860 Q400 800 800 860 T1600 840 V900 H0Z" fill="${dk2}"/>`;
-    for (let i=0;i<14;i++) o += `<circle cx="${(r()*1600).toFixed(0)}" cy="${(800+r()*80).toFixed(0)}" r="${(5+r()*6).toFixed(0)}" fill="${pick([A.pink,A.butter,A.mint])}" opacity=".5"/>`; }
-  if (k===1) { for (let i=0;i<4;i++) o += `<path d="M0 ${770+i*36} Q200 ${750+i*36} 400 ${770+i*36} T800 ${770+i*36} T1200 ${770+i*36} T1600 ${770+i*36} V900 H0Z" fill="${i%2?dk2:dk}" opacity=".9"/>`; }
+    for (let i=0;i<14;i++) { const x = r()*1600, y = 800+r()*80, rr = 5+r()*6;
+      fx += fxBox(x-rr-2, y-rr-2, rr*2+4, rr*2+4, `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="${pick([A.pink,A.butter,A.mint])}" opacity=".5"/>`, anim('fxBloom', 5+(i%4)*1.3, -i*1.1)); } }
+  if (k===1) { for (let i=0;i<4;i++) { const y = 770+i*36;
+      fx += fxBox(0, y-20, 2400, 900-(y-20), `<path d="M0 ${y} Q200 ${y-20} 400 ${y} T800 ${y} T1200 ${y} T1600 ${y} T2000 ${y} T2400 ${y} V900 H0Z" fill="${i%2?dk2:dk}" opacity=".9"/>`, anim('fxFlow', 70-i*9, -i*13, 'linear')); } }
   if (k===2) { for (let i=0;i<22;i++) { const x = i*78 - 20 + r()*30, h = 140 + r()*160, y = 900;
-      o += `<path d="M${x.toFixed(0)} ${y} L${(x+50).toFixed(0)} ${(y-h).toFixed(0)} L${(x+100).toFixed(0)} ${y}Z" fill="${i%2?dk:dk2}"/>`; } }
-  if (k===3) { o += `<path d="M-50 900 L300 520 L520 760 L800 420 L1080 740 L1330 500 L1650 900Z" fill="${dk2}"/><path d="M300 520 L250 574 L300 560 L345 570Z M800 420 L740 486 L800 470 L860 488Z M1330 500 L1285 548 L1330 538 L1372 550Z" fill="${mix(c,'#ffffff',.3)}" opacity=".25"/>`; }
-  if (k===4) { for (let i=0;i<40;i++) o += g(r()*1600, r()*880, (6+r()*14)/40, ICON.star(A.butter)).replace('<g ', `<g opacity="${(.15+r()*.35).toFixed(2)}" `);
+      fx += fxBox(x, y-h, 100, h, `<path d="M${n1(x)} ${y} L${n1(x+50)} ${n1(y-h)} L${n1(x+100)} ${y}Z" fill="${i%2?dk:dk2}"/>`, anim('fxSway1', 6.5+(i%3)*.8, -(x/1600)*6)+orig('50% 100%')); } }
+  if (k===3) { o += `<path d="M-50 900 L300 520 L520 760 L800 420 L1080 740 L1330 500 L1650 900Z" fill="${dk2}"/><path d="M300 520 L250 574 L300 560 L345 570Z M800 420 L740 486 L800 470 L860 488Z M1330 500 L1285 548 L1330 538 L1372 550Z" fill="${mix(c,'#ffffff',.3)}" opacity=".25"/>`;
+    for (let i=0;i<36;i++) { const x = r()*1600, y = -10, rr = 2+r()*3.5, d = 16+r()*14;
+      top += fxBox(x-rr, y-rr, rr*2, rr*2, `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="#fff" opacity="${n1(.25+r()*.35)}"/>`, anim(i%2?'fxSnow':'fxSnow2', d, -r()*d, 'linear')); } }
+  if (k===4) { for (let i=0;i<40;i++) { const x = r()*1600, y = r()*880, z = 6+r()*14, op = .15+r()*.35;
+      fx += fxBox(x, y, z, z, `<g opacity="${n1(op*100)/100}">${ICON.star(A.butter)}</g>`, anim('fxTw', 3.2+(i%5)*.9, -((i*1.3)%5)), '0 0 40 40'); }
     o += icon('moon',1460,560,120,A.butter); }
   return `<svg viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="mglow"><stop offset="0" stop-color="${c}" stop-opacity=".22"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs>
-    <rect width="1600" height="900" fill="#07060a"/><ellipse cx="800" cy="300" rx="1000" ry="520" fill="url(#mglow)"/>${o}
+    <rect width="1600" height="900" fill="#07060a"/><ellipse cx="800" cy="300" rx="1000" ry="520" fill="url(#mglow)"/>${o}</svg>
+    ${fx?`<div class="fxs">${fx}</div>`:''}
+    <svg class="fxtop" viewBox="0 0 1600 900" xmlns="http://www.w3.org/2000/svg">
     <path d="${pathD}" stroke="#000" stroke-opacity=".45" stroke-width="92" fill="none" stroke-linecap="round" transform="translate(0 10)"/>
     <path d="${pathD}" stroke="${mix(c,'#1a1420',.72)}" stroke-width="84" fill="none" stroke-linecap="round"/>
-    <path d="${pathD}" stroke="${c}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/></svg>`; };
+    <path d="${pathD}" stroke="${c}" stroke-opacity=".28" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="3 26"/></svg>
+    ${top?`<div class="fxs">${top}</div>`:''}`; };
+/* ciel : de temps en temps, une étoile filante traverse le haut du ciel, au hasard */
+const startShooting = () => { if (!fxOn()) return;
+  const next = () => later(()=>{ const box = scr.querySelector('.mfx .fxs'); if (!box) return;
+    const x = 420 + Math.random()*1000, y = 40 + Math.random()*200, d = document.createElement('div');
+    d.className = 'fx shoot'; d.style.left = x+'px'; d.style.top = y+'px';
+    d.innerHTML = `<svg viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="shg" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${A.butter}"/><stop offset="1" stop-color="${A.butter}" stop-opacity="0"/></linearGradient></defs><path d="M8 92 L190 8" stroke="url(#shg)" stroke-width="5" stroke-linecap="round"/><circle cx="8" cy="92" r="5" fill="${A.butter}"/></svg>`;
+    box.appendChild(d); later(()=>{ if (d.parentNode) d.parentNode.removeChild(d); }, 2000); next(); }, 7000 + Math.random()*11000);
+  next(); };
 const chestSvg = (st, col) => { const open = st > 0; return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
   <ellipse cx="50" cy="92" rx="42" ry="7" fill="#000" opacity=".45"/>
   ${st===1 ? `<path d="M50 44 L22 -4 M50 44 L50 -8 M50 44 L78 -4" stroke="${A.butter}" stroke-width="7" stroke-linecap="round" opacity=".35"/>` : ''}
@@ -1875,7 +1937,7 @@ function screenPath(opt) {
   const nextBtn = after ? `<div class="f btn peach" data-act="cont" style="${pos(1080,36,480)}height:100px;line-height:100px;font-size:46px" data-say="Mes cartes">Mes cartes !</div>` : '';
   const nav = after ? '' : `<div class="f round${k===0?' off':''}" data-act="mk" data-arg="${k-1}" data-dir="-1" style="${pos(1130,40,96,96)}" data-say="Monde d'avant">${iconSvg('back',A.fg,1)}</div>
     <div class="f round${k>=here?' off':''}" data-act="mk" data-arg="${k+1}" data-dir="1" style="${pos(1474,40,96,96)}" data-say="Monde suivant">${iconSvg('next',A.fg,1)}</div>`;
-  show(`<div class="layer">${mondeSvg(k)}</div>${after?'':backBtn()}
+  show(`<div class="layer mfx">${mondeSvg(k)}</div>${after?'':backBtn()}
     <div class="abs title" style="left:${after?60:190}px;top:46px;color:${M.col}">${M.nom}</div>
     <div class="abs small" style="left:${after?62:192}px;top:122px;font-size:30px;color:${A.muted}">Le chemin de ${c.name}</div>
     ${after?'':`<div class="abs mdots" style="${pos(1240,72,224)}">${dots}</div>`}${nav}
@@ -1889,6 +1951,7 @@ function screenPath(opt) {
         hush(); sfx.pop(); S.free = {t:el.getAttribute('data-t'), id:el.getAttribute('data-id')}; S.kind = S.free.t==='c' ? 'calc' : 'read'; startMission(); },
       chest:()=>{ if (after) { hush(); return after.next(); } if (chestReady(k)) openChest(k, after ? after.next : ()=>screenPath({k:k})); else say(opened ? 'Ce coffre est déjà ouvert. Les cartes sont dans ton album.' : chestSkipped(k) ? (k === nextSkipped() ? `Encore ${RAT-(store.rat||0)} mission${RAT-(store.rat||0)>1?'s':''} et ce coffre est à toi !` : 'Ce coffre viendra après les autres. Continue les missions !') : k > here ? 'Ce coffre est plus loin. Continue les missions !' : `Encore ${RAT-wmCount(k)} mission${RAT-wmCount(k)>1?'s':''} et ce coffre est à toi !`); },
       cont:()=>{ hush(); after.next(); }}});
+  if (k === 4) startShooting();
   if (after) { later(()=>sfx.good(), 500);
     const sp = after.test ? `Bravo${NOM()} ! Maintenant je sais où tu en es.` + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '') : (gn > 1 ? `Bravo${NOM()} ! ${gn} étoiles de plus sur le chemin.` : gn === 1 ? `Bravo${NOM()} ! Une étoile de plus sur le chemin.` : `Bravo${NOM()} !`) + (after.moved ? ` ${c.name} avance !` : '') + (ready ? ' Et regarde : le coffre est à toi ! On l’ouvre juste après tes cartes.' : '');
     later(()=>say(sp), 600); }

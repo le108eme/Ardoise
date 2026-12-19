@@ -406,3 +406,44 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 #board .sbtn:active{background:#8fe3cf;color:#1a1020}
 .majdot{position:absolute;z-index:6;right:-4px;top:-4px;width:34px;height:34px;border-radius:17px;background:#b9a6ff;border:4px solid #1a1020;box-sizing:border-box}
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
+
+/* animations douces du décor (mondes du chemin, déco de la chambre) : petits calques, transform et opacity seulement */
+.fxs{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.layer .fx svg{display:block;width:100%;height:100%;overflow:visible}
+.layer svg.fxtop{position:absolute;left:0;top:0}
+@-webkit-keyframes fxTw{0%,100%{opacity:1;-webkit-transform:scale(1)}50%{opacity:.4;-webkit-transform:scale(.82)}}
+@keyframes fxTw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+@-webkit-keyframes fxBloom{0%,100%{opacity:.75;-webkit-transform:scale(.8)}50%{opacity:1;-webkit-transform:scale(1.12)}}
+@keyframes fxBloom{0%,100%{opacity:.75;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
+@-webkit-keyframes fxFlow{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-800px)}}
+@keyframes fxFlow{from{transform:translateX(0)}to{transform:translateX(-800px)}}
+@-webkit-keyframes fxSway1{0%,100%{-webkit-transform:rotate(-1deg)}50%{-webkit-transform:rotate(1.2deg)}}
+@keyframes fxSway1{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}
+@-webkit-keyframes fxSway2{0%,100%{-webkit-transform:rotate(-2deg)}50%{-webkit-transform:rotate(2deg)}}
+@keyframes fxSway2{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@-webkit-keyframes fxSway3{0%,100%{-webkit-transform:rotate(-3.5deg)}50%{-webkit-transform:rotate(3.5deg)}}
+@keyframes fxSway3{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@-webkit-keyframes fxSnow{from{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(14px,460px)}to{-webkit-transform:translate(0,920px)}}
+@keyframes fxSnow{from{transform:translate(0,0)}50%{transform:translate(14px,460px)}to{transform:translate(0,920px)}}
+@-webkit-keyframes fxSnow2{from{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(-14px,460px)}to{-webkit-transform:translate(0,920px)}}
+@keyframes fxSnow2{from{transform:translate(0,0)}50%{transform:translate(-14px,460px)}to{transform:translate(0,920px)}}
+@-webkit-keyframes fxBulb{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes fxBulb{0%,100%{opacity:1}50%{opacity:.45}}
+@-webkit-keyframes fxGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes fxGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@-webkit-keyframes fxAur{0%,100%{opacity:1;-webkit-transform:translateX(-40px)}50%{opacity:.6;-webkit-transform:translateX(40px)}}
+@keyframes fxAur{0%,100%{opacity:1;transform:translateX(-40px)}50%{opacity:.6;transform:translateX(40px)}}
+@-webkit-keyframes fxFish{0%,100%{-webkit-transform:translate(10px,0) scaleX(1)}23%{-webkit-transform:translate(0,-3px) scaleX(1)}46%{-webkit-transform:translate(-10px,0) scaleX(1)}50%{-webkit-transform:translate(-10px,0) scaleX(-1)}73%{-webkit-transform:translate(0,2px) scaleX(-1)}96%{-webkit-transform:translate(10px,0) scaleX(-1)}}
+@keyframes fxFish{0%,100%{transform:translate(10px,0) scaleX(1)}23%{transform:translate(0,-3px) scaleX(1)}46%{transform:translate(-10px,0) scaleX(1)}50%{transform:translate(-10px,0) scaleX(-1)}73%{transform:translate(0,2px) scaleX(-1)}96%{transform:translate(10px,0) scaleX(-1)}}
+@-webkit-keyframes fxBub{0%{opacity:0;-webkit-transform:translateY(0)}5%{opacity:.8}30%{opacity:0;-webkit-transform:translateY(-12px)}100%{opacity:0;-webkit-transform:translateY(-12px)}}
+@keyframes fxBub{0%{opacity:0;transform:translateY(0)}5%{opacity:.8}30%{opacity:0;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-12px)}}
+@-webkit-keyframes fxFlake{0%{opacity:0;-webkit-transform:translateY(-11px)}20%,75%{opacity:1}100%{opacity:0;-webkit-transform:translateY(13px)}}
+@keyframes fxFlake{0%{opacity:0;transform:translateY(-11px)}20%,75%{opacity:1}100%{opacity:0;transform:translateY(13px)}}
+@-webkit-keyframes fxFlame{0%,100%{-webkit-transform:scaleY(1)}50%{-webkit-transform:scaleY(.72)}}
+@keyframes fxFlame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.72)}}
+.shoot{width:200px;height:100px;opacity:0;-webkit-animation:fxShoot 1.5s ease-out 1 forwards;animation:fxShoot 1.5s ease-out 1 forwards}
+@-webkit-keyframes fxShoot{0%{opacity:0;-webkit-transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;-webkit-transform:translate(-360px,180px)}}
+@keyframes fxShoot{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(-360px,180px)}}
+/* réglage « réduire les animations » : tout reste immobile (la bulle et l'étoile filante restent cachées) */
+@media (prefers-reduced-motion: reduce){.fx{-webkit-animation:none!important;animation:none!important}}
