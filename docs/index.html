@@ -421,9 +421,50 @@ body.boardmode{background:#0b0910;background:radial-gradient(ellipse at 50% 0%,#
 #board .sbtn:active{background:#8fe3cf;color:#1a1020}
 .majdot{position:absolute;z-index:6;right:-4px;top:-4px;width:34px;height:34px;border-radius:17px;background:#b9a6ff;border:4px solid #1a1020;box-sizing:border-box}
 .majtxt{font-size:34px;line-height:1.3;color:#d6caff;text-align:right;padding-top:30px}
+
+/* animations douces du décor (mondes du chemin, déco de la chambre) : petits calques, transform et opacity seulement */
+.fxs{position:absolute;left:0;top:0;width:1600px;height:900px;pointer-events:none}
+.fx{position:absolute;pointer-events:none}
+.layer .fx svg{display:block;width:100%;height:100%;overflow:visible}
+.layer svg.fxtop{position:absolute;left:0;top:0}
+@-webkit-keyframes fxTw{0%,100%{opacity:1;-webkit-transform:scale(1)}50%{opacity:.4;-webkit-transform:scale(.82)}}
+@keyframes fxTw{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+@-webkit-keyframes fxBloom{0%,100%{opacity:.75;-webkit-transform:scale(.8)}50%{opacity:1;-webkit-transform:scale(1.12)}}
+@keyframes fxBloom{0%,100%{opacity:.75;transform:scale(.8)}50%{opacity:1;transform:scale(1.12)}}
+@-webkit-keyframes fxFlow{from{-webkit-transform:translateX(0)}to{-webkit-transform:translateX(-800px)}}
+@keyframes fxFlow{from{transform:translateX(0)}to{transform:translateX(-800px)}}
+@-webkit-keyframes fxSway1{0%,100%{-webkit-transform:rotate(-1deg)}50%{-webkit-transform:rotate(1.2deg)}}
+@keyframes fxSway1{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.2deg)}}
+@-webkit-keyframes fxSway2{0%,100%{-webkit-transform:rotate(-2deg)}50%{-webkit-transform:rotate(2deg)}}
+@keyframes fxSway2{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+@-webkit-keyframes fxSway3{0%,100%{-webkit-transform:rotate(-3.5deg)}50%{-webkit-transform:rotate(3.5deg)}}
+@keyframes fxSway3{0%,100%{transform:rotate(-3.5deg)}50%{transform:rotate(3.5deg)}}
+@-webkit-keyframes fxSnow{from{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(14px,460px)}to{-webkit-transform:translate(0,920px)}}
+@keyframes fxSnow{from{transform:translate(0,0)}50%{transform:translate(14px,460px)}to{transform:translate(0,920px)}}
+@-webkit-keyframes fxSnow2{from{-webkit-transform:translate(0,0)}50%{-webkit-transform:translate(-14px,460px)}to{-webkit-transform:translate(0,920px)}}
+@keyframes fxSnow2{from{transform:translate(0,0)}50%{transform:translate(-14px,460px)}to{transform:translate(0,920px)}}
+@-webkit-keyframes fxBulb{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes fxBulb{0%,100%{opacity:1}50%{opacity:.45}}
+@-webkit-keyframes fxGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@keyframes fxGlow{0%,100%{opacity:1}50%{opacity:.55}}
+@-webkit-keyframes fxAur{0%,100%{opacity:1;-webkit-transform:translateX(-40px)}50%{opacity:.6;-webkit-transform:translateX(40px)}}
+@keyframes fxAur{0%,100%{opacity:1;transform:translateX(-40px)}50%{opacity:.6;transform:translateX(40px)}}
+@-webkit-keyframes fxFish{0%,100%{-webkit-transform:translate(10px,0) scaleX(1)}23%{-webkit-transform:translate(0,-3px) scaleX(1)}46%{-webkit-transform:translate(-10px,0) scaleX(1)}50%{-webkit-transform:translate(-10px,0) scaleX(-1)}73%{-webkit-transform:translate(0,2px) scaleX(-1)}96%{-webkit-transform:translate(10px,0) scaleX(-1)}}
+@keyframes fxFish{0%,100%{transform:translate(10px,0) scaleX(1)}23%{transform:translate(0,-3px) scaleX(1)}46%{transform:translate(-10px,0) scaleX(1)}50%{transform:translate(-10px,0) scaleX(-1)}73%{transform:translate(0,2px) scaleX(-1)}96%{transform:translate(10px,0) scaleX(-1)}}
+@-webkit-keyframes fxBub{0%{opacity:0;-webkit-transform:translateY(0)}5%{opacity:.8}30%{opacity:0;-webkit-transform:translateY(-12px)}100%{opacity:0;-webkit-transform:translateY(-12px)}}
+@keyframes fxBub{0%{opacity:0;transform:translateY(0)}5%{opacity:.8}30%{opacity:0;transform:translateY(-12px)}100%{opacity:0;transform:translateY(-12px)}}
+@-webkit-keyframes fxFlake{0%{opacity:0;-webkit-transform:translateY(-11px)}20%,75%{opacity:1}100%{opacity:0;-webkit-transform:translateY(13px)}}
+@keyframes fxFlake{0%{opacity:0;transform:translateY(-11px)}20%,75%{opacity:1}100%{opacity:0;transform:translateY(13px)}}
+@-webkit-keyframes fxFlame{0%,100%{-webkit-transform:scaleY(1)}50%{-webkit-transform:scaleY(.72)}}
+@keyframes fxFlame{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.72)}}
+.shoot{width:200px;height:100px;opacity:0;-webkit-animation:fxShoot 1.5s ease-out 1 forwards;animation:fxShoot 1.5s ease-out 1 forwards}
+@-webkit-keyframes fxShoot{0%{opacity:0;-webkit-transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;-webkit-transform:translate(-360px,180px)}}
+@keyframes fxShoot{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(-360px,180px)}}
+/* réglage « réduire les animations » : tout reste immobile (la bulle et l'étoile filante restent cachées) */
+@media (prefers-reduced-motion: reduce){.fx{-webkit-animation:none!important;animation:none!important}}
 </style></head>
 <body><div id="stage"><div id="screen"></div></div>
-<script>window.ARDOISE_V={"code":26,"nom":"1.15"};
+<script>window.ARDOISE_V={"code":27,"nom":"1.16"};
 function _slicedToArray(e, i) { return _iterableToArrayLimit(e, i) || _unsupportedIterableToArray(e, i) || _nonIterableRest(); }
 function _nonIterableRest() { throw new TypeError("Invalid attempt to destructure non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method."); }
 function _unsupportedIterableToArray(t, e) { if (t) { if ("string" == typeof t) return _arrayLikeToArray(t, e); var o = {}.toString.call(t).slice(8, -1); return "Object" === o && t.constructor && (o = t.constructor.name), "Map" === o || "Set" === o ? Array.from(t) : "Arguments" === o || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(o) ? _arrayLikeToArray(t, e) : void 0; } }
@@ -890,6 +931,15 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       n: 4
     }
   };
+  var PLANTE_F = "<path d=\"M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z\" fill=\"".concat(F(A.mint), "\"/>");
+  var PLANTE_P = "<path d=\"M28 60 H72 L66 98 H34Z\" fill=\"".concat(F(A.peach), "\"/><rect x=\"24\" y=\"56\" width=\"52\" height=\"10\" rx=\"5\" fill=\"").concat(F('#e89870'), "\"/>");
+  var KITE = function KITE() {
+    return "<path d=\"M50 4 L80 40 L50 76 L20 40Z\" fill=\"".concat(F(A.lilac), "\"/><path d=\"M50 4 V76 M20 40 H80\" stroke=\"#000\" stroke-opacity=\".3\" stroke-width=\"3\"/><path d=\"M50 76 Q38 84 50 90 Q62 96 46 102\" stroke=\"").concat(A.fg, "\" stroke-width=\"3\" fill=\"none\"/><path d=\"M44 84 l-8 -5 v10z M54 94 l8 -5 v10z\" fill=\"").concat(A.pink, "\"/>");
+  };
+  var FLAME = function FLAME() {
+    return "<path d=\"M44 66 Q50 82 56 66Z\" fill=\"".concat(F(A.butter), "\"/>");
+  };
+  var SNOWG = [[30, 32], [46, 24], [66, 30], [70, 50], [28, 54], [58, 40]];
   var GIFTS = {
     poisson: {
       type: 'miam',
@@ -1523,8 +1573,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Poser',
       line: "Une plante ! Je vais bien m'en occuper.",
       slot: [40, 560, 170],
-      svg: function svg() {
-        return "<path d=\"M50 62 Q20 50 18 18 Q44 26 50 62Z M50 62 Q80 50 84 20 Q56 26 50 62Z M50 62 Q46 30 52 6 Q62 32 50 62Z\" fill=\"".concat(F(A.mint), "\"/><path d=\"M28 60 H72 L66 98 H34Z\" fill=\"").concat(F(A.peach), "\"/><rect x=\"24\" y=\"56\" width=\"52\" height=\"10\" rx=\"5\" fill=\"").concat(F('#e89870'), "\"/>");
+      svg: function svg(room) {
+        return room ? '' : PLANTE_F + PLANTE_P;
+      },
+      fx: function fx(s) {
+        return fxPart(s, 10, 0, 80, 66, PLANTE_F, anim('fxSway2', 7, -2) + orig('50% 94%')) + fxPart(s, 20, 52, 60, 50, PLANTE_P);
       }
     },
     coussin: {
@@ -1575,8 +1628,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Poser',
       line: 'Une étoile qui brille pour la nuit !',
       slot: [760, 190, 110],
-      svg: function svg() {
-        return "<circle cx=\"50\" cy=\"40\" r=\"40\" fill=\"url(#warm)\"/>".concat(g(18, 8, 1.6, ICON.star(FI(A.butter))), "<rect x=\"46\" y=\"72\" width=\"8\" height=\"18\" rx=\"3\" fill=\"").concat(A.dim, "\"/><rect x=\"30\" y=\"88\" width=\"40\" height=\"10\" rx=\"5\" fill=\"").concat(F(A.dim), "\"/>");
+      fx: function fx(s) {
+        return fxPart(s, 10, 0, 80, 80, "<circle cx=\"50\" cy=\"40\" r=\"40\" fill=\"url(#warm)\"/>", anim('fxGlow', 6, -1));
+      },
+      svg: function svg(room) {
+        return "".concat(room ? '' : "<circle cx=\"50\" cy=\"40\" r=\"40\" fill=\"url(#warm)\"/>").concat(g(18, 8, 1.6, ICON.star(FI(A.butter))), "<rect x=\"46\" y=\"72\" width=\"8\" height=\"18\" rx=\"3\" fill=\"").concat(A.dim, "\"/><rect x=\"30\" y=\"88\" width=\"40\" height=\"10\" rx=\"5\" fill=\"").concat(F(A.dim), "\"/>");
       }
     },
     guirlande: {
@@ -1604,8 +1660,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Poser',
       line: 'Bonjour petit poisson ! Tu t’appelles Bulle ?',
       slot: [655, 205, 98],
-      svg: function svg() {
-        return "<path d=\"M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z\" fill=\"".concat(A.blue, "\" fill-opacity=\".25\" stroke=\"").concat(A.blue, "\" stroke-width=\"4\"/><path d=\"M14 46 H86\" stroke=\"").concat(A.blue, "\" stroke-width=\"3\" opacity=\".6\"/>").concat(g(28, 50, 1.1, ICON.fish(FI('#ff8a7a')))).concat(shine(28, 36, 8, 4));
+      svg: function svg(room) {
+        return "<path d=\"M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z\" fill=\"".concat(A.blue, "\" fill-opacity=\".25\" stroke=\"").concat(A.blue, "\" stroke-width=\"4\"/><path d=\"M14 46 H86\" stroke=\"").concat(A.blue, "\" stroke-width=\"3\" opacity=\".6\"/>").concat(room ? '' : g(28, 50, 1.1, ICON.fish(FI('#ff8a7a')))).concat(shine(28, 36, 8, 4));
+      },
+      fx: function fx(s) {
+        return fxPart(s, 26, 54, 48, 36, g(28, 50, 1.1, ICON.fish(FI('#ff8a7a'))), anim('fxFish', 18, 0)) + fxPart(s, 36, 56, 8, 8, "<circle cx=\"40\" cy=\"60\" r=\"2.6\" fill=\"none\" stroke=\"#fff\" stroke-width=\"1.4\"/>", 'opacity:0;' + anim('fxBub', 9, -3, 'ease-out'));
       }
     },
     cerfvolant: {
@@ -1617,8 +1676,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Faire voler',
       line: 'Regarde, il vole tout en haut !',
       slot: [1440, 172, 100],
-      svg: function svg() {
-        return "<path d=\"M50 4 L80 40 L50 76 L20 40Z\" fill=\"".concat(F(A.lilac), "\"/><path d=\"M50 4 V76 M20 40 H80\" stroke=\"#000\" stroke-opacity=\".3\" stroke-width=\"3\"/><path d=\"M50 76 Q38 84 50 90 Q62 96 46 102\" stroke=\"").concat(A.fg, "\" stroke-width=\"3\" fill=\"none\"/><path d=\"M44 84 l-8 -5 v10z M54 94 l8 -5 v10z\" fill=\"").concat(A.pink, "\"/>");
+      svg: function svg(room) {
+        return room ? '' : KITE();
+      },
+      fx: function fx(s) {
+        return fxPart(s, 0, 0, 100, 106, KITE(), anim('fxSway3', 6, -1) + orig('50% 4%'));
       }
     },
     ciel: {
@@ -1698,8 +1760,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Accrocher',
       line: 'Une fusée ! Trois, deux, un, décollage !',
       slot: [1110, 200, 150],
-      svg: function svg() {
-        return "<rect x=\"14\" y=\"8\" width=\"72\" height=\"86\" rx=\"8\" fill=\"#2a2150\" stroke=\"".concat(F('#9c6b50'), "\" stroke-width=\"5\"/><path d=\"M50 22 Q64 40 60 64 H40 Q36 40 50 22Z\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"50\" cy=\"44\" r=\"6\" fill=\"").concat(F(A.blue), "\"/><path d=\"M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z\" fill=\"").concat(F(A.pink), "\"/><path d=\"M44 66 Q50 82 56 66Z\" fill=\"").concat(F(A.butter), "\"/>").concat([[24, 20], [76, 28], [28, 80], [74, 74]].map(function (p) {
+      fx: function fx(s) {
+        return fxPart(s, 42, 64, 16, 20, FLAME(), anim('fxFlame', 1.8, 0) + orig('50% 10%'));
+      },
+      svg: function svg(room) {
+        return "<rect x=\"14\" y=\"8\" width=\"72\" height=\"86\" rx=\"8\" fill=\"#2a2150\" stroke=\"".concat(F('#9c6b50'), "\" stroke-width=\"5\"/><path d=\"M50 22 Q64 40 60 64 H40 Q36 40 50 22Z\" fill=\"").concat(F('#fff1e6'), "\"/><circle cx=\"50\" cy=\"44\" r=\"6\" fill=\"").concat(F(A.blue), "\"/><path d=\"M40 56 L30 70 L40 66Z M60 56 L70 70 L60 66Z\" fill=\"").concat(F(A.pink), "\"/>").concat(room ? '' : FLAME()).concat([[24, 20], [76, 28], [28, 80], [74, 74]].map(function (p) {
           return "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2.5\" fill=\"").concat(A.butter, "\"/>");
         }).join(''));
       }
@@ -1726,8 +1791,11 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Accrocher',
       line: 'Ma lune me tient compagnie la nuit !',
       slot: [1290, 210, 130],
-      svg: function svg() {
-        return "<circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"url(#warm)\"/>".concat(icon('moon', 14, 14, 72, A.butter)).concat(g(66, 22, .3, ICON.star(FI(A.butter))));
+      svg: function svg(room) {
+        return "".concat(room ? '' : "<circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"url(#warm)\"/>").concat(icon('moon', 14, 14, 72, A.butter)).concat(room ? '' : g(66, 22, .3, ICON.star(FI(A.butter))));
+      },
+      fx: function fx(s) {
+        return fxPart(s, 4, 4, 92, 92, "<circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"url(#warm)\"/>", anim('fxGlow', 8, -2)) + fxPart(s, 66, 22, 12, 12, g(66, 22, .3, ICON.star(FI(A.butter))), anim('fxTw', 4.4, -1));
       }
     },
     arc: {
@@ -1810,8 +1878,13 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       verb: 'Poser',
       line: 'Je secoue la boule, il neige !',
       slot: [655, 205, 98],
-      svg: function svg() {
-        return "<path d=\"M22 78 H78 L72 96 H28Z\" fill=\"".concat(F('#7d5440'), "\"/><circle cx=\"50\" cy=\"48\" r=\"34\" fill=\"").concat(A.blue, "\" fill-opacity=\".25\" stroke=\"#cfe7ff\" stroke-width=\"3\"/><path d=\"M36 74 L50 44 L64 74Z\" fill=\"").concat(F(A.mint), "\"/><rect x=\"47\" y=\"70\" width=\"6\" height=\"8\" fill=\"#7d5440\"/>").concat([[30, 32], [46, 24], [66, 30], [70, 50], [28, 54], [58, 40]].map(function (p) {
+      fx: function fx(s) {
+        return SNOWG.map(function (p, i) {
+          return fxPart(s, p[0] - 4, p[1] - 4, 8, 8, "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2.5\" fill=\"#fff\"/>"), anim('fxFlake', 4.6 + i % 3 * .7, -i * .9, 'linear'));
+        }).join('');
+      },
+      svg: function svg(room) {
+        return "<path d=\"M22 78 H78 L72 96 H28Z\" fill=\"".concat(F('#7d5440'), "\"/><circle cx=\"50\" cy=\"48\" r=\"34\" fill=\"").concat(A.blue, "\" fill-opacity=\".25\" stroke=\"#cfe7ff\" stroke-width=\"3\"/><path d=\"M36 74 L50 44 L64 74Z\" fill=\"").concat(F(A.mint), "\"/><rect x=\"47\" y=\"70\" width=\"6\" height=\"8\" fill=\"#7d5440\"/>").concat(room ? '' : SNOWG.map(function (p) {
           return "<circle cx=\"".concat(p[0], "\" cy=\"").concat(p[1], "\" r=\"2.5\" fill=\"#fff\"/>");
         }).join(''), "<path d=\"M30 30 Q36 20 46 18\" stroke=\"#fff\" stroke-width=\"3\" fill=\"none\" stroke-linecap=\"round\" opacity=\".6\"/>");
       }
@@ -2396,36 +2469,68 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
   var CP = function CP() {
     return COMP[cid()];
   };
-  var guirlandeRoom = function guirlandeRoom() {
-    var o = "<path d=\"M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30\" stroke=\"#3a3444\" stroke-width=\"5\" fill=\"none\"/>";
-    var cols = [A.peach, A.butter, A.mint, A.lilac, A.pink];
-    for (var i = 0; i < 13; i++) {
-      var x = 500 + i * 690 / 12,
-        fr = (x - 500) % 230 / 230,
-        y = 30 + 160 * fr * (1 - fr);
-      o += "<circle class=\"blink\" style=\"-webkit-animation-delay:".concat(i % 4 * .25, "s;animation-delay:").concat(i % 4 * .25, "s\" cx=\"").concat(x.toFixed(0), "\" cy=\"").concat((y + 14).toFixed(0), "\" r=\"13\" fill=\"").concat(F(cols[i % 5]), "\"/>");
-    }
-    return o;
+  var fxOn = function fxOn() {
+    return !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   };
-  var auroraRoom = function auroraRoom() {
-    return [[A.mint, 70, .22], [A.lilac, 110, .18], [A.pink, 150, .14]].map(function (c, i) {
-      return "<path d=\"M-20 ".concat(c[1], " Q200 ").concat(c[1] - 70, " 420 ").concat(c[1], " T860 ").concat(c[1], " T1300 ").concat(c[1], " T1740 ").concat(c[1], "\" stroke=\"").concat(c[0], "\" stroke-width=\"").concat(46 - i * 8, "\" fill=\"none\" stroke-linecap=\"round\" opacity=\"").concat(c[2], "\"/>");
+  var n1 = function n1(v) {
+    return Math.round(v * 10) / 10;
+  };
+  var anim = function anim(name, dur, delay, ease) {
+    var v = "".concat(name, " ").concat(n1(dur), "s ").concat(ease || 'ease-in-out', " ").concat(n1(delay || 0), "s infinite");
+    return "-webkit-animation:".concat(v, ";animation:").concat(v, ";");
+  };
+  var orig = function orig(o) {
+    return "-webkit-transform-origin:".concat(o, ";transform-origin:").concat(o, ";");
+  };
+  var fxBox = function fxBox(L, T, W, H, inner, st, vb) {
+    return "<div class=\"fx\" style=\"left:".concat(n1(L), "px;top:").concat(n1(T), "px;width:").concat(n1(W), "px;height:").concat(n1(H), "px;").concat(st || '', "\"><svg viewBox=\"").concat(vb || [n1(L), n1(T), n1(W), n1(H)].join(' '), "\" xmlns=\"http://www.w3.org/2000/svg\">").concat(inner, "</svg></div>");
+  };
+  var fxPart = function fxPart(s, x, y, w, h, inner, st) {
+    var u = s[2] / 100;
+    return fxBox(s[0] + x * u, s[1] + y * u, w * u, h * u, inner, st, [x, y, w, h].join(' '));
+  };
+  var starAt = function starAt(x, y, s, c) {
+    return g(x, y, s / 40, ICON.star(FI(c || A.butter)));
+  };
+  var GUIRL = range(13).map(function (i) {
+    var x = 500 + i * 690 / 12,
+      fr = (x - 500) % 230 / 230;
+    return [x, 30 + 160 * fr * (1 - fr) + 14, [A.peach, A.butter, A.mint, A.lilac, A.pink][i % 5]];
+  });
+  var guirlandeRoom = function guirlandeRoom() {
+    return "<path d=\"M500 30 Q615 110 730 30 Q845 110 960 30 Q1075 110 1190 30\" stroke=\"#3a3444\" stroke-width=\"5\" fill=\"none\"/>";
+  };
+  var guirlandeFx = function guirlandeFx() {
+    return GUIRL.map(function (b, i) {
+      return fxBox(b[0] - 30, b[1] - 30, 60, 60, "<circle cx=\"".concat(n1(b[0]), "\" cy=\"").concat(n1(b[1]), "\" r=\"24\" fill=\"").concat(b[2], "\" opacity=\".12\"/><circle cx=\"").concat(n1(b[0]), "\" cy=\"").concat(n1(b[1]), "\" r=\"13\" fill=\"").concat(F(b[2]), "\"/>"), anim('fxBulb', 5.2, -(13 - i) * .4));
     }).join('');
   };
-  var starrySky = function starrySky() {
-    var o = '';
+  var AURORE = [[A.mint, 70, .22], [A.lilac, 110, .18], [A.pink, 150, .14]];
+  var auroraRoom = function auroraRoom() {
+    return '';
+  };
+  var auroraFx = function auroraFx() {
+    return AURORE.map(function (c, i) {
+      return fxBox(-200, c[1] - 70, 2000, 140, "<path d=\"M-900 ".concat(c[1], " Q-680 ").concat(c[1] - 70, " -460 ").concat(c[1], " T-20 ").concat(c[1], " T420 ").concat(c[1], " T860 ").concat(c[1], " T1300 ").concat(c[1], " T1740 ").concat(c[1], "\" stroke=\"").concat(c[0], "\" stroke-width=\"").concat(46 - i * 8, "\" fill=\"none\" stroke-linecap=\"round\" opacity=\"").concat(c[2], "\"/>"), anim('fxAur', 16 + i * 3, -i * 5));
+    }).join('');
+  };
+  var SKY = function () {
+    var a = [];
     var sd = 3;
     var r = function r() {
       sd = (sd * 9301 + 49297) % 233280;
       return sd / 233280;
     };
-    for (var i = 0; i < 34; i++) {
-      var x = 480 + r() * 1100,
-        y = 20 + r() * 240,
-        s = 10 + r() * 22;
-      o += "<g class=\"blink\" style=\"-webkit-animation-delay:".concat(i % 6 * .3, "s;animation-delay:").concat(i % 6 * .3, "s\">").concat(g(x, y, s / 40, ICON.star(FI(A.butter))), "</g>");
-    }
-    return "<rect x=\"460\" width=\"1140\" height=\"320\" fill=\"url(#moonglow)\" opacity=\".5\"/>" + o;
+    for (var i = 0; i < 34; i++) a.push([480 + r() * 1100, 20 + r() * 240, 10 + r() * 22]);
+    return a;
+  }();
+  var starrySky = function starrySky() {
+    return "<rect x=\"460\" width=\"1140\" height=\"320\" fill=\"url(#moonglow)\" opacity=\".5\"/>";
+  };
+  var starrySkyFx = function starrySkyFx() {
+    return SKY.map(function (p, i) {
+      return fxBox(p[0], p[1], p[2], p[2], ICON.star(FI(A.butter)), anim('fxTw', 3.4 + i % 5 * .9, -(i * 1.7 % 6)), '0 0 40 40');
+    }).join('');
   };
   var CLK = [1325, 108, 58];
   var clkAngles = function clkAngles() {
@@ -2476,16 +2581,30 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var lamp = deco('lampe') || deco('champignon');
     var back = "<rect width=\"1600\" height=\"640\" fill=\"url(#wall)\"/>\n    <path d=\"M122 398 L458 398 L670 640 L-30 640Z\" fill=\"url(#beam)\"/>\n    <rect y=\"640\" width=\"1600\" height=\"260\" fill=\"url(#floor)\"/>\n    ".concat(range(7).map(function (i) {
       return "<path d=\"M".concat(i * 260 - 40, " 640 L").concat(i * 310 - 230, " 900\" stroke=\"#000\" stroke-opacity=\".25\" stroke-width=\"3\"/>");
-    }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    ").concat(lamp ? "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>" : '', "\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    ").concat(BED_FRAME(), "\n    ").concat(o.noClock ? '' : clockSvg());
-    if (deco('ciel')) back += starrySky();
-    if (deco('aurore')) back += auroraRoom();
+    }).join(''), "\n    <path d=\"M0 640 H1600\" stroke=\"#2e2433\" stroke-width=\"5\"/>\n    <ellipse cx=\"760\" cy=\"752\" rx=\"420\" ry=\"56\" fill=\"#000\" opacity=\".35\"/>\n    <ellipse cx=\"760\" cy=\"745\" rx=\"400\" ry=\"52\" fill=\"url(#rug)\"/><ellipse cx=\"760\" cy=\"745\" rx=\"330\" ry=\"34\" fill=\"none\" stroke=\"").concat(A.peach, "\" stroke-opacity=\".35\" stroke-width=\"7\" stroke-dasharray=\"2 20\" stroke-linecap=\"round\"/>\n    <rect x=\"540\" y=\"300\" width=\"340\" height=\"20\" rx=\"10\" fill=\"").concat(F('#7d5440'), "\"/>\n    <rect x=\"565\" y=\"226\" width=\"26\" height=\"74\" rx=\"6\" fill=\"").concat(F(A.mint), "\"/><rect x=\"597\" y=\"240\" width=\"26\" height=\"60\" rx=\"6\" fill=\"").concat(F(A.peach), "\"/><rect x=\"629\" y=\"232\" width=\"22\" height=\"68\" rx=\"6\" fill=\"").concat(F(A.lilac), "\" transform=\"rotate(8 640 300)\"/>\n    ").concat(BED_FRAME(), "\n    ").concat(o.noClock ? '' : clockSvg());
+    var fxLow = '',
+      fx = lamp ? fxBox(555, 0, 520, 520, "<circle cx=\"815\" cy=\"260\" r=\"260\" fill=\"url(#warm)\"/>", anim('fxGlow', 9, -3)) : '',
+      front = '';
+    if (deco('ciel')) {
+      back += starrySky();
+      fxLow += starrySkyFx();
+    }
+    if (deco('aurore')) {
+      back += auroraRoom();
+      fxLow += auroraFx();
+    }
     GIFT_IDS.forEach(function (id) {
-      if (GIFTS[id].type === 'deco' && !GIFTS[id].special && deco(id)) {
-        var s = GIFTS[id].slot;
-        back += g(s[0], s[1], s[2] / 100, GIFTS[id].svg());
+      var G = GIFTS[id];
+      if (G.type === 'deco' && !G.special && deco(id)) {
+        var s = G.slot;
+        front += g(s[0], s[1], s[2] / 100, G.svg(true));
+        if (G.fx) fx += G.fx(s);
       }
     });
-    if (deco('guirlande')) back += guirlandeRoom();
+    if (deco('guirlande')) {
+      front += guirlandeRoom();
+      fx += guirlandeFx();
+    }
     var bed = '';
     if (sleep) bed += bedSleep(cid(), store.worn);else {
       bed += "<path d=\"M1110 548 H1440 Q1468 548 1468 578 V660 Q1468 690 1440 690 H1140 Q1110 690 1110 660Z\" fill=\"".concat(F(A.lilac), "\"/>\n    ").concat(range(5).map(function (i) {
@@ -2493,7 +2612,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
       }).join(''));
     }
     var win = "<circle cx=\"290\" cy=\"250\" r=\"300\" fill=\"url(#moonglow)\"/>\n    <rect x=\"122\" y=\"102\" width=\"336\" height=\"296\" rx=\"50\" fill=\"".concat(F('#7d5440'), "\"/>\n    <rect x=\"134\" y=\"114\" width=\"312\" height=\"272\" rx=\"40\" fill=\"url(#sky)\"/>\n    ").concat(icon('moon', 300, 140, 100, A.butter), "<circle cx=\"190\" cy=\"180\" r=\"5\" fill=\"").concat(A.butter, "\"/><circle cx=\"230\" cy=\"300\" r=\"4\" fill=\"").concat(A.butter, "\"/><circle cx=\"390\" cy=\"330\" r=\"6\" fill=\"").concat(A.butter, "\"/><circle cx=\"170\" cy=\"350\" r=\"3\" fill=\"").concat(A.butter, "\"/>\n    <path d=\"M290 114 V386 M134 250 H446\" stroke=\"#7d5440\" stroke-width=\"9\"/>");
-    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1600\" height=\"900\" fill=\"#000\"/>\n    <g opacity=\"".concat(sleep ? .45 : 1, "\">").concat(back, "</g>").concat(win, "<g opacity=\"").concat(sleep ? .92 : 1, "\">").concat(bed, "</g>").concat(sleep ? "<g class=\"zz\">".concat(zz(1330, 350, A.lilac, 1), "</g>") : '', "</svg>");
+    var dim = sleep ? ' style="opacity:.45"' : '';
+    if (!fxLow) return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1600\" height=\"900\" fill=\"#000\"/>\n    <g opacity=\"".concat(sleep ? .45 : 1, "\">").concat(back).concat(front, "</g>").concat(win, "<g opacity=\"").concat(sleep ? .92 : 1, "\">").concat(bed, "</g>").concat(sleep ? "<g class=\"zz\">".concat(zz(1330, 350, A.lilac, 1), "</g>") : '', "</svg>").concat(fx ? "<div class=\"fxs\"".concat(dim, ">").concat(fx, "</div>") : '');
+    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><rect width=\"1600\" height=\"900\" fill=\"#000\"/>\n    <g opacity=\"".concat(sleep ? .45 : 1, "\">").concat(back, "</g></svg><div class=\"fxs\"").concat(dim, ">").concat(fxLow, "</div>\n    <svg class=\"fxtop\" viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><g opacity=\"").concat(sleep ? .45 : 1, "\">").concat(front, "</g>").concat(win, "<g opacity=\"").concat(sleep ? .92 : 1, "\">").concat(bed, "</g>").concat(sleep ? "<g class=\"zz\">".concat(zz(1330, 350, A.lilac, 1), "</g>") : '', "</svg>").concat(fx ? "<div class=\"fxs\"".concat(dim, ">").concat(fx, "</div>") : '');
   };
   var ac = null;
   var audio = function audio() {
@@ -5770,7 +5891,9 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var c = MONDES[k].col,
       dk = mix(c, '#000000', .78),
       dk2 = mix(c, '#000000', .86);
-    var o = '';
+    var o = '',
+      fx = '',
+      top = '';
     var sd = 7 + k;
     var r = function r() {
       sd = (sd * 9301 + 49297) % 233280;
@@ -5778,27 +5901,70 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     };
     if (k === 0) {
       o += "<path d=\"M0 820 Q300 720 620 800 T1200 780 T1600 760 V900 H0Z\" fill=\"".concat(dk, "\"/><path d=\"M0 860 Q400 800 800 860 T1600 840 V900 H0Z\" fill=\"").concat(dk2, "\"/>");
-      for (var i = 0; i < 14; i++) o += "<circle cx=\"".concat((r() * 1600).toFixed(0), "\" cy=\"").concat((800 + r() * 80).toFixed(0), "\" r=\"").concat((5 + r() * 6).toFixed(0), "\" fill=\"").concat(pick([A.pink, A.butter, A.mint]), "\" opacity=\".5\"/>");
+      for (var i = 0; i < 14; i++) {
+        var x = r() * 1600,
+          y = 800 + r() * 80,
+          rr = 5 + r() * 6;
+        fx += fxBox(x - rr - 2, y - rr - 2, rr * 2 + 4, rr * 2 + 4, "<circle cx=\"".concat(n1(x), "\" cy=\"").concat(n1(y), "\" r=\"").concat(n1(rr), "\" fill=\"").concat(pick([A.pink, A.butter, A.mint]), "\" opacity=\".5\"/>"), anim('fxBloom', 5 + i % 4 * 1.3, -i * 1.1));
+      }
     }
     if (k === 1) {
-      for (var _i4 = 0; _i4 < 4; _i4++) o += "<path d=\"M0 ".concat(770 + _i4 * 36, " Q200 ").concat(750 + _i4 * 36, " 400 ").concat(770 + _i4 * 36, " T800 ").concat(770 + _i4 * 36, " T1200 ").concat(770 + _i4 * 36, " T1600 ").concat(770 + _i4 * 36, " V900 H0Z\" fill=\"").concat(_i4 % 2 ? dk2 : dk, "\" opacity=\".9\"/>");
+      for (var _i4 = 0; _i4 < 4; _i4++) {
+        var _y = 770 + _i4 * 36;
+        fx += fxBox(0, _y - 20, 2400, 900 - (_y - 20), "<path d=\"M0 ".concat(_y, " Q200 ").concat(_y - 20, " 400 ").concat(_y, " T800 ").concat(_y, " T1200 ").concat(_y, " T1600 ").concat(_y, " T2000 ").concat(_y, " T2400 ").concat(_y, " V900 H0Z\" fill=\"").concat(_i4 % 2 ? dk2 : dk, "\" opacity=\".9\"/>"), anim('fxFlow', 70 - _i4 * 9, -_i4 * 13, 'linear'));
+      }
     }
     if (k === 2) {
       for (var _i5 = 0; _i5 < 22; _i5++) {
-        var x = _i5 * 78 - 20 + r() * 30,
+        var _x = _i5 * 78 - 20 + r() * 30,
           h = 140 + r() * 160,
-          y = 900;
-        o += "<path d=\"M".concat(x.toFixed(0), " ").concat(y, " L").concat((x + 50).toFixed(0), " ").concat((y - h).toFixed(0), " L").concat((x + 100).toFixed(0), " ").concat(y, "Z\" fill=\"").concat(_i5 % 2 ? dk : dk2, "\"/>");
+          _y2 = 900;
+        fx += fxBox(_x, _y2 - h, 100, h, "<path d=\"M".concat(n1(_x), " ").concat(_y2, " L").concat(n1(_x + 50), " ").concat(n1(_y2 - h), " L").concat(n1(_x + 100), " ").concat(_y2, "Z\" fill=\"").concat(_i5 % 2 ? dk : dk2, "\"/>"), anim('fxSway1', 6.5 + _i5 % 3 * .8, -(_x / 1600) * 6) + orig('50% 100%'));
       }
     }
     if (k === 3) {
       o += "<path d=\"M-50 900 L300 520 L520 760 L800 420 L1080 740 L1330 500 L1650 900Z\" fill=\"".concat(dk2, "\"/><path d=\"M300 520 L250 574 L300 560 L345 570Z M800 420 L740 486 L800 470 L860 488Z M1330 500 L1285 548 L1330 538 L1372 550Z\" fill=\"").concat(mix(c, '#ffffff', .3), "\" opacity=\".25\"/>");
+      for (var _i6 = 0; _i6 < 36; _i6++) {
+        var _x2 = r() * 1600,
+          _y3 = -10,
+          _rr = 2 + r() * 3.5,
+          d = 16 + r() * 14;
+        top += fxBox(_x2 - _rr, _y3 - _rr, _rr * 2, _rr * 2, "<circle cx=\"".concat(n1(_x2), "\" cy=\"").concat(n1(_y3), "\" r=\"").concat(n1(_rr), "\" fill=\"#fff\" opacity=\"").concat(n1(.25 + r() * .35), "\"/>"), anim(_i6 % 2 ? 'fxSnow' : 'fxSnow2', d, -r() * d, 'linear'));
+      }
     }
     if (k === 4) {
-      for (var _i6 = 0; _i6 < 40; _i6++) o += g(r() * 1600, r() * 880, (6 + r() * 14) / 40, ICON.star(A.butter)).replace('<g ', "<g opacity=\"".concat((.15 + r() * .35).toFixed(2), "\" "));
+      for (var _i7 = 0; _i7 < 40; _i7++) {
+        var _x3 = r() * 1600,
+          _y4 = r() * 880,
+          z = 6 + r() * 14,
+          op = .15 + r() * .35;
+        fx += fxBox(_x3, _y4, z, z, "<g opacity=\"".concat(n1(op * 100) / 100, "\">").concat(ICON.star(A.butter), "</g>"), anim('fxTw', 3.2 + _i7 % 5 * .9, -(_i7 * 1.3 % 5)), '0 0 40 40');
+      }
       o += icon('moon', 1460, 560, 120, A.butter);
     }
-    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"mglow\"><stop offset=\"0\" stop-color=\"".concat(c, "\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"").concat(c, "\" stop-opacity=\"0\"/></radialGradient></defs>\n    <rect width=\"1600\" height=\"900\" fill=\"#07060a\"/><ellipse cx=\"800\" cy=\"300\" rx=\"1000\" ry=\"520\" fill=\"url(#mglow)\"/>").concat(o, "\n    <path d=\"").concat(pathD, "\" stroke=\"#000\" stroke-opacity=\".45\" stroke-width=\"92\" fill=\"none\" stroke-linecap=\"round\" transform=\"translate(0 10)\"/>\n    <path d=\"").concat(pathD, "\" stroke=\"").concat(mix(c, '#1a1420', .72), "\" stroke-width=\"84\" fill=\"none\" stroke-linecap=\"round\"/>\n    <path d=\"").concat(pathD, "\" stroke=\"").concat(c, "\" stroke-opacity=\".28\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"3 26\"/></svg>");
+    return "<svg viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\"><defs><radialGradient id=\"mglow\"><stop offset=\"0\" stop-color=\"".concat(c, "\" stop-opacity=\".22\"/><stop offset=\"1\" stop-color=\"").concat(c, "\" stop-opacity=\"0\"/></radialGradient></defs>\n    <rect width=\"1600\" height=\"900\" fill=\"#07060a\"/><ellipse cx=\"800\" cy=\"300\" rx=\"1000\" ry=\"520\" fill=\"url(#mglow)\"/>").concat(o, "</svg>\n    ").concat(fx ? "<div class=\"fxs\">".concat(fx, "</div>") : '', "\n    <svg class=\"fxtop\" viewBox=\"0 0 1600 900\" xmlns=\"http://www.w3.org/2000/svg\">\n    <path d=\"").concat(pathD, "\" stroke=\"#000\" stroke-opacity=\".45\" stroke-width=\"92\" fill=\"none\" stroke-linecap=\"round\" transform=\"translate(0 10)\"/>\n    <path d=\"").concat(pathD, "\" stroke=\"").concat(mix(c, '#1a1420', .72), "\" stroke-width=\"84\" fill=\"none\" stroke-linecap=\"round\"/>\n    <path d=\"").concat(pathD, "\" stroke=\"").concat(c, "\" stroke-opacity=\".28\" stroke-width=\"7\" fill=\"none\" stroke-linecap=\"round\" stroke-dasharray=\"3 26\"/></svg>\n    ").concat(top ? "<div class=\"fxs\">".concat(top, "</div>") : '');
+  };
+  var startShooting = function startShooting() {
+    if (!fxOn()) return;
+    var _next = function next() {
+      return later(function () {
+        var box = scr.querySelector('.mfx .fxs');
+        if (!box) return;
+        var x = 420 + Math.random() * 1000,
+          y = 40 + Math.random() * 200,
+          d = document.createElement('div');
+        d.className = 'fx shoot';
+        d.style.left = x + 'px';
+        d.style.top = y + 'px';
+        d.innerHTML = "<svg viewBox=\"0 0 200 100\" xmlns=\"http://www.w3.org/2000/svg\"><defs><linearGradient id=\"shg\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"".concat(A.butter, "\"/><stop offset=\"1\" stop-color=\"").concat(A.butter, "\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M8 92 L190 8\" stroke=\"url(#shg)\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"8\" cy=\"92\" r=\"5\" fill=\"").concat(A.butter, "\"/></svg>");
+        box.appendChild(d);
+        later(function () {
+          if (d.parentNode) d.parentNode.removeChild(d);
+        }, 2000);
+        _next();
+      }, 7000 + Math.random() * 11000);
+    };
+    _next();
   };
   var chestSvg = function chestSvg(st, col) {
     var open = st > 0;
@@ -5863,7 +6029,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
     var bubTxt = after && after.test ? 'Je sais où tu en es !' : after ? (gn > 1 ? gn + ' étoiles de plus !' : gn === 1 ? 'Une étoile de plus !' : 'Mission finie !') + (after.moved ? '<br><span style="color:' + A.mint + '">On avance !</span>' : '') : '';
     var nextBtn = after ? "<div class=\"f btn peach\" data-act=\"cont\" style=\"".concat(pos(1080, 36, 480), "height:100px;line-height:100px;font-size:46px\" data-say=\"Mes cartes\">Mes cartes !</div>") : '';
     var nav = after ? '' : "<div class=\"f round".concat(k === 0 ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k - 1, "\" data-dir=\"-1\" style=\"").concat(pos(1130, 40, 96, 96), "\" data-say=\"Monde d'avant\">").concat(iconSvg('back', A.fg, 1), "</div>\n    <div class=\"f round").concat(k >= here ? ' off' : '', "\" data-act=\"mk\" data-arg=\"").concat(k + 1, "\" data-dir=\"1\" style=\"").concat(pos(1474, 40, 96, 96), "\" data-say=\"Monde suivant\">").concat(iconSvg('next', A.fg, 1), "</div>");
-    show("<div class=\"layer\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp).concat(after ? '' : "<div id=\"scap\" class=\"abs scap\" style=\"".concat(pos(300, 812, 1000), "color:").concat(M.col, "\"></div>"), "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
+    show("<div class=\"layer mfx\">".concat(mondeSvg(k), "</div>").concat(after ? '' : backBtn(), "\n    <div class=\"abs title\" style=\"left:").concat(after ? 60 : 190, "px;top:46px;color:").concat(M.col, "\">").concat(M.nom, "</div>\n    <div class=\"abs small\" style=\"left:").concat(after ? 62 : 192, "px;top:122px;font-size:30px;color:").concat(A.muted, "\">Le chemin de ").concat(c.name, "</div>\n    ").concat(after ? '' : "<div class=\"abs mdots\" style=\"".concat(pos(1240, 72, 224), "\">").concat(dots, "</div>")).concat(nav, "\n    ").concat(stones).concat(chest).concat(locks).concat(comp).concat(after ? '' : "<div id=\"scap\" class=\"abs scap\" style=\"".concat(pos(300, 812, 1000), "color:").concat(M.col, "\"></div>"), "\n    ").concat(cp && after ? bubble('bub', Math.max(30, Math.min(1600 - 520, cp.x + 60)), Math.max(150, cp.y - 280), 460, bubTxt, A.mint) : '', "\n    ").concat(nextBtn), {
       focus: after ? '.btn' : opt.dir ? (opt.dir > 0 ? k < here : k > 0) ? '[data-dir="' + opt.dir + '"]' : (opt.dir > 0 ? k > 0 : k < here) ? '[data-dir="' + -opt.dir + '"]' : '[data-act=back]' : ready ? '.chest' : '[data-act=back]',
       back: after ? null : screenWake,
       actions: {
@@ -5912,6 +6078,7 @@ function _iterableToArrayLimit(r, l) { var t = null == r ? null : "undefined" !=
         }
       }
     });
+    if (k === 4) startShooting();
     if (after) {
       later(function () {
         return sfx.good();
