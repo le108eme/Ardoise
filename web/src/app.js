@@ -311,7 +311,7 @@ const GIFTS = {
     svg:()=>`<path d="M4 30 Q27 62 50 30 Q73 62 96 30" stroke="${A.dim}" stroke-width="3" fill="none"/>${[[14,40,A.peach],[30,50,A.butter],[50,32,A.mint],[70,50,A.lilac],[86,40,A.pink]].map(p=>`<circle cx="${p[0]}" cy="${p[1]+8}" r="8" fill="${F(p[2])}"/>`).join('')}`},
   bocal:{type:'deco',r:'rare',cat:'chambre',art:'le poisson rouge',name:'Poisson rouge',verb:'Poser',line:'Bonjour petit poisson ! Tu t’appelles Bulle ?',slot:[655,205,98],
     svg:room=>`<path d="M22 22 H78 Q96 44 90 66 Q84 92 50 92 Q16 92 10 66 Q4 44 22 22Z" fill="${A.blue}" fill-opacity=".25" stroke="${A.blue}" stroke-width="4"/><path d="M14 46 H86" stroke="${A.blue}" stroke-width="3" opacity=".6"/>${room?'':g(28,50,1.1,ICON.fish(FI('#ff8a7a')))}${shine(28,36,8,4)}`,
-    fx:s=>fxPart(s,26,54,48,36,g(28,50,1.1,ICON.fish(FI('#ff8a7a'))),anim('fxFish',18,0))
+    fx:s=>fxPart(s,26,54,48,36,g(28,50,1.1,ICON.fish(FI('#ff8a7a'))),anim('fxFish',14,0))
       +fxPart(s,36,56,8,8,`<circle cx="40" cy="60" r="2.6" fill="none" stroke="#fff" stroke-width="1.4"/>`,'opacity:0;'+anim('fxBub',9,-3,'ease-out'))},
   cerfvolant:{type:'deco',r:'epique',cat:'jouer',art:'le cerf-volant',name:'Cerf-volant',verb:'Faire voler',line:'Regarde, il vole tout en haut !',slot:[1440,172,100],
     svg:room=>room?'':KITE(),
@@ -1871,15 +1871,18 @@ const pathD = `M200 710 H1330 A${PR} ${PR} 0 0 0 1330 485 H270 A${PR} ${PR} 0 0 
 const mondeSvg = k => { const c = MONDES[k].col, dk = mix(c,'#000000',.78), dk2 = mix(c,'#000000',.86); let o = '', fx = '', top = '';
   let sd = 7+k; const r = ()=>{ sd=(sd*9301+49297)%233280; return sd/233280; };
   if (k===0) { o += `<path d="M0 820 Q300 720 620 800 T1200 780 T1600 760 V900 H0Z" fill="${dk}"/><path d="M0 860 Q400 800 800 860 T1600 840 V900 H0Z" fill="${dk2}"/>`;
-    for (let i=0;i<14;i++) { const x = r()*1600, y = 800+r()*80, rr = 5+r()*6;
-      fx += fxBox(x-rr-2, y-rr-2, rr*2+4, rr*2+4, `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="${pick([A.pink,A.butter,A.mint])}" opacity=".5"/>`, anim('fxBloom', 5+(i%4)*1.3, -i*1.1)); } }
+    for (let i=0;i<14;i++) { const x = r()*1600, y = 800+r()*80, rr = 5+r()*6, col = pick([A.pink,A.butter,A.mint]), R = rr*1.25;
+      const pet = range(5).map(q=>{ const a = q*Math.PI*2/5 - Math.PI/2; return `<circle cx="${n1(x+Math.cos(a)*R)}" cy="${n1(y+Math.sin(a)*R)}" r="${n1(rr*.85)}" fill="${col}"/>`; }).join('');
+      fx += fxBox(x-R*2.2, y-R*2.2, R*4.4, R*4.4, `<g opacity=".6">${pet}<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr*.6)}" fill="${A.butter}"/></g>`, anim('fxBloom', 5+(i%4)*1.3, -i*1.1)); } }
   if (k===1) { for (let i=0;i<4;i++) { const y = 770+i*36;
-      fx += fxBox(0, y-20, 2400, 900-(y-20), `<path d="M0 ${y} Q200 ${y-20} 400 ${y} T800 ${y} T1200 ${y} T1600 ${y} T2000 ${y} T2400 ${y} V900 H0Z" fill="${i%2?dk2:dk}" opacity=".9"/>`, anim('fxFlow', 70-i*9, -i*13, 'linear')); } }
+      fx += fxBox(0, y-24, 2400, 900-(y-24), `<path d="M0 ${y} Q200 ${y-36} 400 ${y} T800 ${y} T1200 ${y} T1600 ${y} T2000 ${y} T2400 ${y} V900 H0Z" fill="${i%2?dk2:dk}" opacity=".9"/>`, anim('fxFlow', 34-i*4, -i*7, 'linear')); }
+    for (let i=0;i<12;i++) { const x = 60+r()*1400, y = 790+r()*90, w = 24+r()*30;
+      fx += fxBox(x, y-4, w, 8, `<path d="M${n1(x+4)} ${n1(y)} H${n1(x+w-4)}" stroke="${mix(c,'#ffffff',.35)}" stroke-width="4" stroke-linecap="round"/>`, 'opacity:0;'+anim('fxGlint', 4.5+(i%4)*.8, -r()*5)); } }
   if (k===2) { for (let i=0;i<22;i++) { const x = i*78 - 20 + r()*30, h = 140 + r()*160, y = 900;
       fx += fxBox(x, y-h, 100, h, `<path d="M${n1(x)} ${y} L${n1(x+50)} ${n1(y-h)} L${n1(x+100)} ${y}Z" fill="${i%2?dk:dk2}"/>`, anim('fxSway1', 6.5+(i%3)*.8, -(x/1600)*6)+orig('50% 100%')); } }
   if (k===3) { o += `<path d="M-50 900 L300 520 L520 760 L800 420 L1080 740 L1330 500 L1650 900Z" fill="${dk2}"/><path d="M300 520 L250 574 L300 560 L345 570Z M800 420 L740 486 L800 470 L860 488Z M1330 500 L1285 548 L1330 538 L1372 550Z" fill="${mix(c,'#ffffff',.3)}" opacity=".25"/>`;
-    for (let i=0;i<36;i++) { const x = r()*1600, y = -10, rr = 2+r()*3.5, d = 16+r()*14;
-      top += fxBox(x-rr, y-rr, rr*2, rr*2, `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="#fff" opacity="${n1(.25+r()*.35)}"/>`, anim(i%2?'fxSnow':'fxSnow2', d, -r()*d, 'linear')); } }
+    for (let i=0;i<44;i++) { const x = r()*1600, y = -10, rr = 3+r()*4, d = 16+r()*14;
+      top += fxBox(x-rr, y-rr, rr*2, rr*2, `<circle cx="${n1(x)}" cy="${n1(y)}" r="${n1(rr)}" fill="#fff" opacity="${n1(.45+r()*.4)}"/>`, anim(i%2?'fxSnow':'fxSnow2', d, -r()*d, 'linear')); } }
   if (k===4) { for (let i=0;i<40;i++) { const x = r()*1600, y = r()*880, z = 6+r()*14, op = .15+r()*.35;
       fx += fxBox(x, y, z, z, `<g opacity="${n1(op*100)/100}">${ICON.star(A.butter)}</g>`, anim('fxTw', 3.2+(i%5)*.9, -((i*1.3)%5)), '0 0 40 40'); }
     o += icon('moon',1460,560,120,A.butter); }
