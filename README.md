@@ -11,6 +11,7 @@ Jeu éducatif pour une enfant de CP : un compagnon façon Tamagotchi, des missio
 - `android/` : l'enveloppe Android (WebView plein écran, voix Google en français, touche Retour). `build.sh` fabrique l'APK à partir de `docs/index.html`, donc le jeu reste un seul code.
 - `export/exercices.md` : la liste exhaustive des exercices (lecture et calcul), en tableaux. Se régénère avec `node export/export-exercices.js > export/exercices.md` après toute modification des exercices.
 - `web/` : sources du jeu (`src/app.js`, `src/style.css`). `node build.js` (avec `@babel/core` et `@babel/preset-env`) produit `dist/index.html`, compatible avec un ancien Safari, polices incluses.
+- `sync/` : la sauvegarde partagée entre appareils par code famille (Worker Cloudflare et base D1). Détails dans [`sync/README.md`](sync/README.md).
 
 ## Installer sur Google TV (Chromecast avec Google TV, Google TV Streamer)
 
